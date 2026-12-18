@@ -1687,7 +1687,7 @@ button,a,[role="button"],.mobile-link,.nav-link{touch-action:manipulation}
 }
 /* ==========================================================================
    V7 — Modern SaaS redesign
-   Neutral surface system, Inter typography, 12px cards, indigo action color.
+   Neutral surface system, Inter typography, 12px cards, cyan action color.
    This layer intentionally overrides the earlier visual experiments while
    preserving every class name, layout primitive, and piece of behavior.
    ========================================================================== */
@@ -1708,20 +1708,20 @@ button,a,[role="button"],.mobile-link,.nav-link{touch-action:manipulation}
   --line:rgba(255,255,255,.08);
   --line-strong:rgba(255,255,255,.14);
   --line-soft:rgba(255,255,255,.055);
-  --accent:#6366F1;
-  --accent-rgb:99,102,241;
-  --accent-fill-rgb:79,70,229;
-  --accent-strong-rgb:129,140,248;
-  --accent-alt:#A78BFA;
-  --accent-deep:#312E81;
-  --accent-pale:#C7D2FE;
-  --brass:#818CF8;
-  --brass-strong:#A5B4FC;
+  --accent:#06B6D4;
+  --accent-rgb:6,182,212;
+  --accent-fill-rgb:14,116,144;
+  --accent-strong-rgb:34,211,238;
+  --accent-alt:#67E8F9;
+  --accent-deep:#164E63;
+  --accent-pale:#CFFAFE;
+  --brass:#22D3EE;
+  --brass-strong:#67E8F9;
   --brass-soft:rgba(var(--accent-rgb),.14);
   --glow:rgba(var(--accent-rgb),.4);
   --glow-soft:rgba(var(--accent-rgb),.14);
-  --action:#4F46E5;
-  --action-hover:#4338CA;
+  --action:#0E7490;
+  --action-hover:#155E75;
   --fill-red:var(--action);
   --fill-red-hover:var(--action-hover);
   --fill-red-dim:rgba(var(--accent-fill-rgb),.5);
@@ -3039,12 +3039,33 @@ p{line-height:1.5}
   box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 12px -4px var(--swatch);
 }
 .accent-theme[aria-pressed="true"] .accent-swatch::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.accent-theme[data-accent-theme="indigo"]{--swatch:#4F46E5;--swatch-bright:#818CF8}
 .accent-theme[data-accent-theme="violet"]{--swatch:#7C3AED;--swatch-bright:#A78BFA}
 .accent-theme[data-accent-theme="emerald"]{--swatch:#047857;--swatch-bright:#34D399}
 .accent-theme[data-accent-theme="amber"]{--swatch:#B45309;--swatch-bright:#FBBF24}
 .accent-theme[data-accent-theme="rose"]{--swatch:#BE123C;--swatch-bright:#FB7185}
 .accent-theme[data-accent-theme="cyan"]{--swatch:#0E7490;--swatch-bright:#22D3EE}
+.accent-theme[data-accent-theme="custom"]{--swatch:#0E7490;--swatch-bright:#22D3EE}
+.accent-custom{
+  margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);
+}
+.accent-custom-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;font-size:12px;font-weight:500;color:var(--text-dim)}
+.accent-custom-preview{
+  width:22px;height:22px;border-radius:50%;background:var(--brass);flex:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 12px -4px var(--accent);
+}
+.accent-custom-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center}
+.accent-color-input{
+  width:44px;height:42px;padding:3px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);cursor:pointer;
+}
+.accent-color-input::-webkit-color-swatch-wrapper{padding:0}
+.accent-color-input::-webkit-color-swatch{border:0;border-radius:7px}
+.accent-color-input::-moz-color-swatch{border:0;border-radius:7px}
+.accent-custom-row .input{font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.accent-custom-row .input.is-invalid{border-color:var(--clay);box-shadow:0 0 0 3px rgba(248,113,113,.12)}
+.accent-custom .field-hint{margin-top:8px}
+.accent-custom .field-hint.is-invalid{color:var(--clay)}
 </style>
 </head>
 <body>
@@ -3443,14 +3464,13 @@ p{line-height:1.5}
       </div>
       <div class="onboard-form-wrap">
         <div class="modal-head">
-          <div class="modal-head-copy"><span class="eyebrow">A fresh start</span><h2 id="onboardingTitle">Begin with one honest goal.</h2><p>Choose a first goal and a daily focus target. Your progress is saved automatically.</p></div>
+          <div class="modal-head-copy"><span class="eyebrow">A fresh start</span><h2 id="onboardingTitle">Begin with one honest goal.</h2><p>Choose a first goal and a target date. Your progress is saved automatically.</p></div>
         </div>
         <form id="onboardingForm" class="onboard-form">
           <div class="form-grid">
             <div class="field span-2"><label for="onboardName">Your name</label><input class="input" id="onboardName" type="text" maxlength="28" placeholder="What should we call you?" autocomplete="nickname"></div>
             <div class="field span-2"><label for="onboardGoal">First goal</label><input class="input" id="onboardGoal" type="text" maxlength="90" placeholder="e.g. Learn Japanese to conversational level" required></div>
             <div class="field"><label for="onboardCategory">Area</label><select class="select" id="onboardCategory"></select></div>
-            <div class="field"><label for="onboardMinutes">Daily focus target</label><div class="input-unit"><input class="input" id="onboardMinutes" type="number" min="5" max="960" step="5" value="20" required><span class="unit">min</span></div></div>
             <div class="field"><label for="onboardTarget">Goal target</label><div class="input-unit"><input class="input" id="onboardTarget" type="number" min="1" max="10000" step="1" value="40" required><span class="unit">hrs</span></div></div>
             <div class="field"><label for="onboardDeadline">Target date <span class="muted">(optional)</span></label><input class="input" id="onboardDeadline" type="date"></div>
           </div>
@@ -3576,15 +3596,21 @@ p{line-height:1.5}
         <div class="settings-section">
           <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Your profile</div>
           <div class="form-grid">
-            <div class="field"><label for="settingsName">Name</label><input class="input" id="settingsName" type="text" maxlength="28"></div>
-            <div class="field"><label>Daily task cap</label><div class="input" style="display:flex;align-items:center;color:var(--muted)">5 tasks maximum</div></div>
-            <div class="field"><label for="settingsDailyMinutes">Daily focus target</label><div class="input-unit"><input class="input" id="settingsDailyMinutes" type="number" min="5" max="960" step="5" required><span class="unit">min</span></div></div>
-            <div class="field"><label>Weekly capacity</label><div class="input" style="display:flex;align-items:center;color:var(--muted)" id="settingsWeeklyRead">—</div></div>
+            <div class="field span-2"><label for="settingsName">Name</label><input class="input" id="settingsName" type="text" maxlength="28"></div>
           </div>
         </div>
         <div class="settings-section">
           <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>Appearance</div>
           <div class="accent-themes" id="accentThemes" role="group" aria-label="Accent theme"></div>
+          <div class="accent-custom" id="accentCustomPanel" hidden>
+            <div class="accent-custom-head"><label for="accentCustomHex">Custom hex color</label><span class="accent-custom-preview" id="accentCustomPreview" aria-hidden="true"></span></div>
+            <div class="accent-custom-row">
+              <input class="accent-color-input" id="accentCustomPicker" type="color" value="#f97316" aria-label="Pick custom accent color">
+              <input class="input" id="accentCustomHex" type="text" maxlength="7" placeholder="#F97316" spellcheck="false" autocomplete="off" aria-label="Custom accent hex code">
+              <button class="btn btn-ghost btn-sm" type="button" id="accentCustomApply">Apply</button>
+            </div>
+            <p class="field-hint" id="accentCustomHint">Enter a 6-digit hex code, like #14B8A6.</p>
+          </div>
         </div>
         <div class="settings-section">
           <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Your data</div>
@@ -3653,7 +3679,6 @@ const MIN_PLAN_TASKS = 3;
    completion alone no longer qualifies a day. */
 const DAILY_FOCUS_MINUTES = 20;
 const DAILY_FOCUS_HOURS = DAILY_FOCUS_MINUTES / 60;
-const MIN_FOCUS_MINUTES = 5;
 const MAX_SHIELDS = 2;
 const SHIELD_MILESTONES = [7, 30];
 const STREAK_RISK_HOUR = 20;
@@ -3856,15 +3881,14 @@ function createDefaultState() {
     version: 2,
     onboarded: false,
     profile: {
-      name: 'Hunter', createdAt: new Date().toISOString(), startDate: today, xp: 0, levelBest: 1,
-      dailyHoursTarget: DAILY_FOCUS_HOURS, dailyQuestCount: 5
+      name: 'Hunter', createdAt: new Date().toISOString(), startDate: today, xp: 0, levelBest: 1
     },
     goals: [], quests: [], sessions: [], recurring: [],
     precommits: [], forecasts: [], commitments: [], restDays: [],
     streak: { current: 0, best: 0, lastQualified: null },
     meta: {
       dailyBonuses: {}, dailyChecklist: {}, lastOpenedDate: today,
-      planBaseline: {}, targetLocks: {}, shields: 0, shieldMilestones: [], shieldUses: [], freezeWeeks: {},
+      planBaseline: {}, shields: 0, shieldMilestones: [], shieldUses: [], freezeWeeks: {},
       loot: [], lootRolls: {}, lootXp: {}, questAwards: {}, critQuests: {}, critAnnounced: {}, critHits: {}, mysteryWeeks: {}, mysteryNotified: {}, mysteryRelics: [],
       monthlyPass: {}, monthlyBadges: [], monthXp: {}, monthlyHonors: {},
       rankCode: 'F', rankExposedWarned: {},
@@ -4016,9 +4040,9 @@ function normalizeState(raw) {
   next.onboarded = Boolean(raw.onboarded);
   next.profile = Object.assign({}, base.profile, raw.profile || {});
   delete next.profile.ai;
+  delete next.profile.dailyHoursTarget;
+  delete next.profile.dailyQuestCount;
   next.profile.name = String(next.profile.name || 'Hunter').slice(0, 28);
-  next.profile.dailyHoursTarget = clamp(Number(next.profile.dailyHoursTarget) || DAILY_FOCUS_HOURS, MIN_FOCUS_MINUTES / 60, 16);
-  next.profile.dailyQuestCount = MAX_DAILY_TASKS;
   next.profile.xp = Math.max(0, Number(next.profile.xp) || 0);
   next.profile.levelBest = Math.max(
     1,
@@ -4066,14 +4090,8 @@ function normalizeState(raw) {
     return Object.fromEntries(Object.entries(source).filter(([key, entry]) => validDateKey(key) && Number.isFinite(Number(entry))).map(([key, entry]) => [key, Number(entry)]));
   };
   next.meta.planBaseline = cleanDayMap(next.meta.planBaseline);
-  next.meta.targetLocks = cleanDayMap(next.meta.targetLocks);
-  /* One-time alignment with the 20-minute streak rule: existing profiles move
-     to a 20-minute daily target, and today's locked target is reset to match. */
-  if (!next.meta.focusRuleMigrated) {
-    next.profile.dailyHoursTarget = DAILY_FOCUS_HOURS;
-    next.meta.targetLocks[todayKey()] = DAILY_FOCUS_HOURS;
-    next.meta.focusRuleMigrated = true;
-  }
+  delete next.meta.targetLocks;
+  delete next.meta.focusRuleMigrated;
   next.meta.precommitAwards = cleanDayMap(next.meta.precommitAwards);
   next.meta.shields = Math.round(clamp(Number(next.meta.shields) || 0, 0, MAX_SHIELDS));
   next.meta.shieldMilestones = Array.isArray(next.meta.shieldMilestones)
@@ -4222,40 +4240,210 @@ const LOCAL_STATE_KEY = 'sololevel.local.state.v1';
 const LOCAL_MODE_KEY = 'sololevel.local.mode.v1';
 const LOCAL_SWITCH_KEY = 'sololevel.local.switch.v1';
 const ACCENT_STORAGE_KEY = 'sololevel.accent.v1';
+const ACCENT_CUSTOM_KEY = 'sololevel.accent.custom.v1';
+const ACCENT_CUSTOM_DEFAULT = '#F97316';
+const ACCENT_CUSTOM_HINT = 'Enter a 6-digit hex code, like #14B8A6.';
+const ACCENT_CUSTOM_VARS = [
+  '--accent', '--accent-rgb', '--accent-fill-rgb', '--accent-strong-rgb',
+  '--accent-alt', '--accent-deep', '--accent-pale',
+  '--brass', '--brass-strong', '--action', '--action-hover'
+];
 const ACCENT_THEMES = [
-  { id: 'indigo', label: 'Indigo' },
+  { id: 'cyan', label: 'Cyan' },
   { id: 'violet', label: 'Violet' },
   { id: 'emerald', label: 'Emerald' },
   { id: 'amber', label: 'Amber' },
-  { id: 'rose', label: 'Rose' },
-  { id: 'cyan', label: 'Cyan' }
+  { id: 'rose', label: 'Rose' }
 ];
-let ACCENT_THEME = 'indigo';
+let ACCENT_THEME = 'cyan';
+let CUSTOM_ACCENT = ACCENT_CUSTOM_DEFAULT;
 let LOCAL_MODE = false;
 let localSaveFailed = false;
+function normalizeAccentHex(value) {
+  let raw = String(value || '').trim();
+  if (raw.startsWith('#')) raw = raw.slice(1);
+  if (/^[0-9a-f]{3}$/i.test(raw)) raw = raw.split('').map((c) => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(raw)) return null;
+  return '#' + raw.toUpperCase();
+}
+function isCustomAccent(value) {
+  return /^#[0-9A-F]{6}$/.test(String(value || ''));
+}
 function normalizeAccentTheme(value) {
-  return ACCENT_THEMES.some((theme) => theme.id === value) ? value : 'indigo';
+  const text = String(value || '').trim().toLowerCase();
+  if (ACCENT_THEMES.some((theme) => theme.id === text)) return text;
+  return normalizeAccentHex(value) || 'cyan';
 }
 function readAccentTheme() {
-  try { return normalizeAccentTheme(localStorage.getItem(ACCENT_STORAGE_KEY)); } catch { return 'indigo'; }
+  try { return normalizeAccentTheme(localStorage.getItem(ACCENT_STORAGE_KEY)); } catch { return 'cyan'; }
+}
+function readCustomAccentColor() {
+  try { return normalizeAccentHex(localStorage.getItem(ACCENT_CUSTOM_KEY)) || ACCENT_CUSTOM_DEFAULT; } catch { return ACCENT_CUSTOM_DEFAULT; }
+}
+function accentHexToRgb(hex) {
+  const normalized = normalizeAccentHex(hex);
+  if (!normalized) return null;
+  return [
+    parseInt(normalized.slice(1, 3), 16),
+    parseInt(normalized.slice(3, 5), 16),
+    parseInt(normalized.slice(5, 7), 16)
+  ];
+}
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map((value) => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function rgbToHsl(r, g, b) {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  let h = 0, s = 0;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
+    else if (max === gn) h = ((bn - rn) / d + 2) * 60;
+    else h = ((rn - gn) / d + 4) * 60;
+  }
+  return { h, s: s * 100, l: l * 100 };
+}
+function hslToRgb(h, s, l) {
+  const hue = ((h % 360) + 360) % 360;
+  const sat = Math.min(1, Math.max(0, s / 100));
+  const light = Math.min(1, Math.max(0, l / 100));
+  if (!sat) { const v = Math.round(light * 255); return [v, v, v]; }
+  const c = (1 - Math.abs(2 * light - 1)) * sat;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = light - c / 2;
+  let rp = 0, gp = 0, bp = 0;
+  if (hue < 60) [rp, gp, bp] = [c, x, 0];
+  else if (hue < 120) [rp, gp, bp] = [x, c, 0];
+  else if (hue < 180) [rp, gp, bp] = [0, c, x];
+  else if (hue < 240) [rp, gp, bp] = [0, x, c];
+  else if (hue < 300) [rp, gp, bp] = [x, 0, c];
+  else [rp, gp, bp] = [c, 0, x];
+  return [rp, gp, bp].map((value) => Math.round((value + m) * 255));
+}
+function accentRelativeLuminance(rgb) {
+  const channel = (value) => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return (0.2126 * channel(rgb[0])) + (0.7152 * channel(rgb[1])) + (0.0722 * channel(rgb[2]));
+}
+function accentWhiteContrast(rgb) {
+  return 1.05 / (accentRelativeLuminance(rgb) + 0.05);
+}
+function buildCustomAccentTokens(hex) {
+  const base = accentHexToRgb(hex) || accentHexToRgb(ACCENT_CUSTOM_DEFAULT);
+  const [r, g, b] = base;
+  const { h, s, l } = rgbToHsl(r, g, b);
+  const workSat = s < 8 ? s : Math.min(100, Math.max(48, s));
+  const brightL = Math.min(82, Math.max(58, l));
+  const bright = hslToRgb(h, workSat, brightL);
+  const strong = hslToRgb(h, workSat, Math.min(90, brightL + 10));
+  const alt = hslToRgb(h, workSat, Math.min(80, Math.max(60, l + 16)));
+  const deep = hslToRgb(h, workSat, Math.min(28, Math.max(8, l * 0.42)));
+  const pale = hslToRgb(h, Math.min(100, Math.max(40, workSat * 0.8)), 88);
+  let actionRgb = base.slice();
+  let actionL = l;
+  let guard = 0;
+  while (accentWhiteContrast(actionRgb) < 4.5 && actionL > 3 && guard < 100) {
+    actionL = Math.max(2, actionL - 1);
+    actionRgb = hslToRgb(h, s, actionL);
+    guard += 1;
+  }
+  const actionHover = hslToRgb(h, s, Math.max(0, actionL - 6));
+  return {
+    '--accent': rgbToHex(r, g, b),
+    '--accent-rgb': base.join(','),
+    '--accent-fill-rgb': actionRgb.join(','),
+    '--accent-strong-rgb': bright.join(','),
+    '--accent-alt': rgbToHex(...alt),
+    '--accent-deep': rgbToHex(...deep),
+    '--accent-pale': rgbToHex(...pale),
+    '--brass': rgbToHex(...bright),
+    '--brass-strong': rgbToHex(...strong),
+    '--action': rgbToHex(...actionRgb),
+    '--action-hover': rgbToHex(...actionHover)
+  };
+}
+function applyCustomAccentStyle(hex) {
+  const tokens = buildCustomAccentTokens(hex);
+  const rootStyle = document.documentElement.style;
+  ACCENT_CUSTOM_VARS.forEach((name) => rootStyle.setProperty(name, tokens[name]));
+}
+function clearCustomAccentStyle() {
+  const rootStyle = document.documentElement.style;
+  ACCENT_CUSTOM_VARS.forEach((name) => rootStyle.removeProperty(name));
+}
+function setAccentCustomHint(message, invalid) {
+  const hint = $('#accentCustomHint');
+  if (hint) {
+    hint.textContent = message || ACCENT_CUSTOM_HINT;
+    hint.classList.toggle('is-invalid', Boolean(invalid));
+  }
+  const input = $('#accentCustomHex');
+  if (input) {
+    input.classList.toggle('is-invalid', Boolean(invalid));
+    if (invalid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
 }
 function renderAccentThemePicker() {
   const host = $('#accentThemes');
   if (!host) return;
+  const items = ACCENT_THEMES.concat([{ id: 'custom', label: 'Custom' }]);
   if (!host.children.length) {
-    host.innerHTML = ACCENT_THEMES.map((theme) => `<button class="accent-theme" type="button" data-accent-theme="${theme.id}" aria-pressed="false"><span class="accent-swatch" aria-hidden="true"></span><span>${theme.label}</span></button>`).join('');
+    host.innerHTML = items.map((theme) => `<button class="accent-theme" type="button" data-accent-theme="${theme.id}" aria-pressed="false"><span class="accent-swatch" aria-hidden="true"></span><span>${theme.label}</span></button>`).join('');
   }
+  const selectedId = isCustomAccent(ACCENT_THEME) ? 'custom' : ACCENT_THEME;
   $$('.accent-theme', host).forEach((button) => {
-    button.setAttribute('aria-pressed', String(button.dataset.accentTheme === ACCENT_THEME));
+    const id = button.dataset.accentTheme;
+    button.setAttribute('aria-pressed', String(id === selectedId));
+    if (id === 'custom') {
+      const tokens = buildCustomAccentTokens(CUSTOM_ACCENT);
+      button.style.setProperty('--swatch', `rgb(${tokens['--accent-fill-rgb']})`);
+      button.style.setProperty('--swatch-bright', `rgb(${tokens['--accent-strong-rgb']})`);
+    }
   });
+  const panel = $('#accentCustomPanel');
+  if (panel) panel.hidden = !isCustomAccent(ACCENT_THEME);
+  const hexInput = $('#accentCustomHex');
+  if (hexInput) hexInput.value = CUSTOM_ACCENT;
+  const picker = $('#accentCustomPicker');
+  if (picker) picker.value = CUSTOM_ACCENT.toLowerCase();
+  const preview = $('#accentCustomPreview');
+  if (preview) preview.style.background = CUSTOM_ACCENT;
+  setAccentCustomHint(ACCENT_CUSTOM_HINT, false);
 }
 function applyAccentTheme(value, { persist = false } = {}) {
-  ACCENT_THEME = normalizeAccentTheme(value);
-  document.documentElement.dataset.accent = ACCENT_THEME;
+  const normalized = normalizeAccentTheme(value);
+  const custom = isCustomAccent(normalized);
+  ACCENT_THEME = normalized;
+  if (custom) {
+    CUSTOM_ACCENT = normalized;
+    document.documentElement.dataset.accent = 'custom';
+    applyCustomAccentStyle(normalized);
+  } else {
+    document.documentElement.dataset.accent = normalized;
+    clearCustomAccentStyle();
+  }
   if (persist) {
-    try { localStorage.setItem(ACCENT_STORAGE_KEY, ACCENT_THEME); } catch { /* noop */ }
+    try {
+      localStorage.setItem(ACCENT_STORAGE_KEY, ACCENT_THEME);
+      if (custom) localStorage.setItem(ACCENT_CUSTOM_KEY, CUSTOM_ACCENT);
+    } catch { /* noop */ }
   }
   renderAccentThemePicker();
+}
+function applyCustomAccentInput(value) {
+  const hex = normalizeAccentHex(value);
+  if (!hex) {
+    setAccentCustomHint('Use a 6-digit hex code, like #14B8A6.', true);
+    return false;
+  }
+  applyAccentTheme(hex, { persist: true });
+  return true;
 }
 function readLocalMode() {
   try { return localStorage.getItem(LOCAL_MODE_KEY) === 'local'; } catch { return false; }
@@ -4305,6 +4493,7 @@ function clearLocalData() {
     localStorage.removeItem(LOCAL_STATE_KEY);
     localStorage.removeItem(LOCAL_MODE_KEY);
     localStorage.removeItem(ACCENT_STORAGE_KEY);
+    localStorage.removeItem(ACCENT_CUSTOM_KEY);
     sessionStorage.removeItem(LOCAL_SWITCH_KEY);
   } catch { /* noop */ }
 }
@@ -4348,14 +4537,6 @@ function trackPlanBaseline() {
 }
 function planBaselineFor(date = todayKey()) {
   return Math.max(Number(state.meta.planBaseline[date]) || 0, questsForDate(date).length);
-}
-function targetForDay(date = todayKey()) {
-  const locked = Number(state.meta.targetLocks[date]);
-  return locked > 0 ? locked : state.profile.dailyHoursTarget;
-}
-function lockTargetFor(date = todayKey()) {
-  if (Number(state.meta.targetLocks[date]) > 0) return;
-  state.meta.targetLocks[date] = state.profile.dailyHoursTarget;
 }
 function isRestDay(date = todayKey()) { return state.restDays.includes(date); }
 function precommitForDate(date) { return state.precommits.find((entry) => entry.forDate === date) || null; }
@@ -4502,8 +4683,7 @@ function weeklyRankForm() {
   const key = todayKey();
   const week = weekStartKey(key);
   const stats = weekStats(week);
-  const dailyTarget = Math.max(MIN_FOCUS_MINUTES / 60, Number(state.profile.dailyHoursTarget) || DAILY_FOCUS_HOURS);
-  const targetHours = dailyTarget * WEEK_RANK_DAY_COUNT;
+  const targetHours = DAILY_FOCUS_HOURS * WEEK_RANK_DAY_COUNT;
   const qualifiedRatio = clamp(stats.qualifiedDays / WEEK_RANK_DAY_COUNT, 0, 1);
   const focusRatio = clamp(stats.hours / targetHours, 0, 1.15);
   const completionRatio = clamp(stats.tasksDone / Math.max(WEEK_RANK_MIN_TASKS, stats.tasksTotal), 0, 1);
@@ -4598,7 +4778,7 @@ function dayMetrics(key) {
   const quests = questsForDate(key);
   const done = quests.filter((quest) => quest.completed).length;
   const hours = hoursForDate(key);
-  const target = targetForDay(key);
+  const target = DAILY_FOCUS_HOURS;
   const allDone = quests.length > 0 && done === quests.length;
   const loggedMinutes = focusMinutesFor(hours);
   const hoursMet = loggedMinutes >= Math.round(target * 60);
@@ -4668,7 +4848,7 @@ function computeApex() {
   return { rating: Math.round(current), delta: Math.round(current - weekAgo), history, tier: apexTier(current), windowDays };
 }
 function computeBurnout() {
-  const target = targetForDay();
+  const target = DAILY_FOCUS_HOURS;
   const last7 = Array.from({ length: 7 }, (_, i) => hoursForDate(addDays(todayKey(), -i)));
   const last3 = Array.from({ length: 3 }, (_, i) => hoursForDate(addDays(todayKey(), -i)));
   const weekHours = sum(last7);
@@ -5563,7 +5743,6 @@ function syncGoalStatus({ announce = true } = {}) {
   return completed;
 }
 function settle({ announce = true } = {}) {
-  if (dayMetrics(todayKey()).active) lockTargetFor();
   syncGoalStatus({ announce });
   evaluateStreak({ announce });
   checkDailyBonus({ announce });
@@ -6676,7 +6855,7 @@ function focusChartHTML(days) {
   });
   const hasData = entries.some((entry) => entry.hours > 0 || entry.total > 0);
   if (!hasData) return '<div class="chart-empty">NO ACTIVITY IN THIS WINDOW · LOG A FOCUS SESSION OR CLEAR A CHALLENGE</div>';
-  const target = targetForDay();
+  const target = DAILY_FOCUS_HOURS;
   const maxHours = Math.max(1, target * 1.35, ...entries.map((entry) => entry.hours));
   const niceMax = Math.ceil(maxHours * 2) / 2;
   const W = 760, H = 260, left = 39, right = 724, top = 18, bottom = 208;
@@ -7498,23 +7677,15 @@ function toggleFocusTimer() {
 }
 function openSettingsModal() {
   $('#settingsName').value = state.profile.name;
-  $('#settingsDailyMinutes').value = Math.round(state.profile.dailyHoursTarget * 60);
-  updateWeeklyRead();
   renderAccentThemePicker();
   renderCloudSettings();
   openModal('settingsModal');
-}
-function updateWeeklyRead() {
-  const minutes = Number($('#settingsDailyMinutes').value) || 0;
-  const read = $('#settingsWeeklyRead');
-  if (read) read.textContent = minutes ? `${formatHours((minutes / 60) * 7)} / week capacity` : '—';
 }
 
 /* ---------- onboarding + settings ---------- */
 function skipOnboarding() {
   state.onboarded = true;
   state.profile.name = $('#onboardName').value.trim() || 'Hunter';
-  state.meta.focusRuleMigrated = true;
   closeModal('onboardingModal');
   saveState();
   renderAll();
@@ -7529,8 +7700,6 @@ function initializeFromOnboarding(event) {
   state.profile.name = name;
   state.profile.startDate = todayKey();
   state.profile.createdAt = new Date().toISOString();
-  state.profile.dailyHoursTarget = clamp((Number($('#onboardMinutes').value) || DAILY_FOCUS_MINUTES) / 60, MIN_FOCUS_MINUTES / 60, 16);
-  state.meta.focusRuleMigrated = true;
   const goal = normalizeGoal({
     id: uid('goal'), title, description: '', category: $('#onboardCategory').value,
     metric: 'hours', target: Math.max(1, Number($('#onboardTarget').value) || 40),
@@ -7546,22 +7715,11 @@ function initializeFromOnboarding(event) {
 }
 function saveSettings(event) {
   event.preventDefault();
-  const previousTarget = state.profile.dailyHoursTarget;
   const name = $('#settingsName').value.trim() || 'Hunter';
-  const target = clamp((Number($('#settingsDailyMinutes').value) || DAILY_FOCUS_MINUTES) / 60, MIN_FOCUS_MINUTES / 60, 16);
-  if (dayMetrics(todayKey()).active) lockTargetFor();
   state.profile.name = name;
-  state.profile.dailyHoursTarget = target;
-  state.profile.dailyQuestCount = MAX_DAILY_TASKS;
   closeModal('settingsModal');
   settle({ announce: true });
-  const targetLocked = Number(state.meta.targetLocks[todayKey()]) > 0;
-  const targetNote = target !== previousTarget
-    ? targetLocked
-      ? ` Today's target stays at ${formatHours(targetForDay())}; ${formatHours(target)} begins tomorrow.`
-      : ` Today's focus target is now ${formatHours(target)}.`
-    : '';
-  showToast('Configuration saved', `Your profile is up to date.${targetNote}`, 'success', 4600, 'settings');
+  showToast('Configuration saved', 'Your profile is up to date.', 'success', 4600, 'settings');
 }
 /* ---------- data reset ---------- */
 async function deleteProgressAndReset() {
@@ -9471,10 +9629,31 @@ function setupEventListeners() {
   $('#accentThemes').addEventListener('click', (event) => {
     const button = event.target.closest('[data-accent-theme]');
     if (!button) return;
-    applyAccentTheme(button.dataset.accentTheme, { persist: true });
+    const choice = button.dataset.accentTheme === 'custom' ? CUSTOM_ACCENT : button.dataset.accentTheme;
+    applyAccentTheme(choice, { persist: true });
   });
+  $('#accentCustomPicker').addEventListener('input', (event) => {
+    applyAccentTheme(event.target.value, { persist: true });
+  });
+  $('#accentCustomHex').addEventListener('input', (event) => {
+    const hex = normalizeAccentHex(event.target.value);
+    if (!hex) return;
+    const picker = $('#accentCustomPicker');
+    if (picker) picker.value = hex.toLowerCase();
+    const preview = $('#accentCustomPreview');
+    if (preview) preview.style.background = hex;
+    setAccentCustomHint(ACCENT_CUSTOM_HINT, false);
+  });
+  $('#accentCustomHex').addEventListener('change', (event) => {
+    if (event.target.value.trim()) applyCustomAccentInput(event.target.value);
+  });
+  $('#accentCustomHex').addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    applyCustomAccentInput(event.target.value);
+  });
+  $('#accentCustomApply').addEventListener('click', () => applyCustomAccentInput($('#accentCustomHex').value));
   $('#settingsForm').addEventListener('submit', saveSettings);
-  $('#settingsDailyMinutes').addEventListener('input', updateWeeklyRead);
   $('#deleteProgressBtn').addEventListener('click', deleteProgressAndReset);
   $('#deleteAccountBtn').addEventListener('click', cloudDeleteAccount);
 
@@ -9560,6 +9739,7 @@ function handleDayRollover() {
 }
 
 function init() {
+  CUSTOM_ACCENT = readCustomAccentColor();
   applyAccentTheme(readAccentTheme());
   LOCAL_MODE = readLocalMode();
   purgeLegacyLocalData();

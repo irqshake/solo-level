@@ -26,7 +26,7 @@ Go to **[irqshake.github.io/solo-level](https://irqshake.github.io/solo-level/)*
 Sign in with Google to sync progress across devices, or choose **Continue locally** to keep progress only in this browser.
 
 **3. Complete initialization**<br>
-Choose your hunter name, daily focus target, and first objective.
+Choose your hunter name and first objective.
 
 **4. Plan your day**<br>
 Open your active objective and add the tasks you want to finish today.
@@ -53,4 +53,4 @@ In **Settings → Account & sync**, cloud users can use **Sync now**, copy their
 - A connection is required in cloud mode. Local mode keeps progress in this browser only, and clearing browser data erases it.
 - Signing in with Google from local mode switches to your cloud ledger. Local progress stays saved in this browser and returns if you choose local mode again.
 - While the focus timer runs, allow notifications to see the countdown on your phone. The screen stays awake where supported.
-- Change the accent theme any time in Settings → Appearance. Your choice stays with this browser.
+- Choose an accent theme or enter a custom hex color in Settings → Appearance. Your choice stays with this browser.
