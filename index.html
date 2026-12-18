@@ -2851,6 +2851,7 @@ p{line-height:1.5}
 /* leaderboard + hunter profile inspector */
 .lb-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .lb-toolbar .cloud-note{margin-right:auto}
+.lb-toolbar .segmented{flex:none}
 .lb-list{display:flex;flex-direction:column;gap:8px}
 .lb-row{display:grid;grid-template-columns:44px 42px minmax(0,1fr) auto 16px;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;color:inherit;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);transition:border-color .16s,background .16s}
 .lb-row:hover{border-color:var(--line-strong);background:var(--panel-bright)}
@@ -3290,11 +3291,6 @@ p{line-height:1.5}
         </div>
       </section>
       <section class="view" id="view-friends" data-view-panel="friends">
-        <div class="view-intro">
-          <div>
-            <h2>Friends</h2>
-          </div>
-        </div>
         <div id="friendsRoot"></div>
       </section>
       <section class="view" id="view-leaderboard" data-view-panel="leaderboard">
@@ -3765,7 +3761,7 @@ function createDefaultState() {
       dailyBonuses: {}, dailyChecklist: {}, lastOpenedDate: today,
       planBaseline: {}, targetLocks: {}, shields: 0, shieldMilestones: [], shieldUses: [], freezeWeeks: {},
       loot: [], lootRolls: {}, lootXp: {}, questAwards: {}, critQuests: {}, critAnnounced: {}, critHits: {}, mysteryWeeks: {}, mysteryNotified: {}, mysteryRelics: [],
-      monthlyPass: {}, monthlyBadges: [],
+      monthlyPass: {}, monthlyBadges: [], monthXp: {},
       rankCode: 'F', rankExposedWarned: {},
       brokenChain: null, repairMonths: [], precommitAwards: {}
     }
@@ -3774,6 +3770,7 @@ function createDefaultState() {
 
 let state = createDefaultState();
 let activeView = 'dashboard';
+let leaderboardMode = 'all';
 let goalFilter = 'active';
 let analyticsRange = 30;
 let streakChipStamp = '';
@@ -4034,6 +4031,15 @@ function normalizeState(raw) {
         boostDate: validDateKey(entry.boostDate) ? entry.boostDate : null
       }];
     }));
+  const rawMonthXp = raw.meta && typeof raw.meta === 'object' ? raw.meta.monthXp : null;
+  const monthXpSource = rawMonthXp && typeof rawMonthXp === 'object' && !Array.isArray(rawMonthXp)
+    ? rawMonthXp
+    : Object.fromEntries(Object.entries(next.meta.monthlyPass).map(([month, entry]) => [month, entry.xp]));
+  next.meta.monthXp = Object.fromEntries(Object.entries(monthXpSource)
+    .filter(([month, value]) => /^\d{4}-\d{2}$/.test(month) && Number.isFinite(Number(value)) && Number(value) > 0)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-MONTHLY_PASS_MONTHS_KEPT)
+    .map(([month, value]) => [month, Math.max(0, Math.round(Number(value)))]));
   const badgeSource = Array.isArray(next.meta.monthlyBadges) ? next.meta.monthlyBadges : [];
   next.meta.monthlyBadges = Object.values(badgeSource.reduce((acc, entry) => {
     if (!entry || typeof entry !== 'object' || !/^\d{4}-\d{2}$/.test(String(entry.month))) return acc;
@@ -4328,6 +4334,7 @@ function adjustXP(delta) {
   const afterInfo = levelInfo();
   if (applied > 0) {
     bumpXpChip();
+    creditMonthlyXp(applied);
     creditMonthlyPassXP(applied);
   }
   if (afterInfo.level > before) {
@@ -4594,6 +4601,22 @@ function monthlyBadgeMeta(month = monthKey()) {
   return { key: `monthly-${month}`, month, label: `${def.label} · ${String(month).split('-')[0]}`, icon: def.icon };
 }
 function currentMonthKey() { return monthKey(new Date()); }
+function currentMonthXp(month = currentMonthKey()) {
+  const source = state.meta && state.meta.monthXp && typeof state.meta.monthXp === 'object' ? state.meta.monthXp : null;
+  return source ? Math.max(0, Math.round(Number(source[month]) || 0)) : 0;
+}
+function creditMonthlyXp(amount) {
+  const value = Math.max(0, Math.round(Number(amount) || 0));
+  if (!value) return 0;
+  const month = currentMonthKey();
+  if (!state.meta.monthXp || typeof state.meta.monthXp !== 'object') state.meta.monthXp = {};
+  state.meta.monthXp[month] = Math.max(0, Math.round(Number(state.meta.monthXp[month]) || 0) + value);
+  const months = Object.keys(state.meta.monthXp).filter((key) => /^\d{4}-\d{2}$/.test(key)).sort();
+  if (months.length > MONTHLY_PASS_MONTHS_KEPT) {
+    months.slice(0, months.length - MONTHLY_PASS_MONTHS_KEPT).forEach((key) => { delete state.meta.monthXp[key]; });
+  }
+  return state.meta.monthXp[month];
+}
 function monthlyPassEntry(month = currentMonthKey()) {
   const entry = state.meta.monthlyPass && state.meta.monthlyPass[month];
   return entry && typeof entry === 'object' ? entry : null;
@@ -4693,13 +4716,15 @@ function claimMonthlyPass() {
   }
   const badge = monthlyBadgeMeta(month);
   const accountLevel = levelInfo().level;
+  const xp = currentMonthXp(month);
+  const passLevel = monthlyPassLevelForXP(xp);
   state.meta.monthlyPass[month] = {
     claimedAt: todayKey(), badgeKey: badge.key, accountLevel,
-    xp: 0, level: 1, claimedLevels: [], mastered: false,
+    xp, level: passLevel, claimedLevels: [], mastered: false,
     boostsLeft: 0, freezesLeft: 0, boostDate: null
   };
   if (!state.meta.monthlyBadges.some((entry) => entry.key === badge.key)) {
-    state.meta.monthlyBadges.push({ key: badge.key, month, label: badge.label, icon: badge.icon, level: accountLevel, passLevel: 1, mastered: false, awardedAt: todayKey() });
+    state.meta.monthlyBadges.push({ key: badge.key, month, label: badge.label, icon: badge.icon, level: accountLevel, passLevel, mastered: false, awardedAt: todayKey() });
   }
   saveState();
   renderAll();
@@ -6558,7 +6583,10 @@ function switchView(view) {
   $$('.view').forEach((section) => section.classList.toggle('active', section.dataset.viewPanel === view));
   renderShell();
   if (view === 'friends') renderFriends();
-  if (view === 'leaderboard') renderLeaderboard();
+  if (view === 'leaderboard') {
+    if (CLOUD.user && CLOUD.monthlyLeaderboardMonth && CLOUD.monthlyLeaderboardMonth !== currentMonthKey()) cloudStartLeaderboard(CLOUD.user.uid);
+    renderLeaderboard();
+  }
   if (scrollToGoals) {
     requestAnimationFrame(() => {
       const panel = document.getElementById('goalsPanel');
@@ -7075,6 +7103,11 @@ const CLOUD = {
   leaderboardStatus: 'idle',
   leaderboardError: '',
   leaderboardUnsub: null,
+  monthlyLeaderboard: [],
+  monthlyLeaderboardMonth: '',
+  monthlyLeaderboardStatus: 'idle',
+  monthlyLeaderboardError: '',
+  monthlyLeaderboardUnsub: null,
   lastRemoteAt: 0,
   lastSyncedAt: 0,
   lastProfileSig: '',
@@ -7313,6 +7346,8 @@ function buildPublicProfile() {
     goalsCompleted: clamp(state.goals.filter((goal) => goal.status === 'completed').length, 0, 100000),
     achievements: publicAchievementSummary(),
     passes: publicPassList(),
+    monthKey: currentMonthKey(),
+    monthXp: clamp(currentMonthXp(), 0, 100000000000),
     updatedAt: Date.now()
   };
 }
@@ -7321,7 +7356,7 @@ function publicProfileSignature(p) {
   const items = Array.isArray(ach.items) ? ach.items.map((item) => `${item.title}:${item.icon}`).join(',') : '';
   const passes = Array.isArray(p.passes) ? p.passes.map((entry) => `${entry.month}:${entry.label}:${entry.icon}:${entry.passLevel}:${entry.mastered ? 1 : 0}`).join(',') : '';
   return [p.displayName, p.photoURL, p.friendCode, p.level, p.rankCode, p.xp, p.streak, p.weekMinutes, p.weekTasksDone, p.goalsCompleted,
-    ach.earned, ach.total, ach.title, items, passes].join('|');
+    ach.earned, ach.total, ach.title, items, passes, p.monthKey, p.monthXp].join('|');
 }
 async function cloudPublishProfile() {
   if (!cloudSignedIn() || !CLOUD.linked || !CLOUD.friendCode) return;
@@ -7681,6 +7716,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
     CLOUD.activeUid = null; CLOUD.friendCode = null;
     CLOUD.friends = []; CLOUD.requests = { incoming: [], outgoing: [] }; CLOUD.profiles = {}; CLOUD.lastProfileSig = '';
     CLOUD.leaderboard = []; CLOUD.leaderboardStatus = 'idle'; CLOUD.leaderboardError = '';
+    CLOUD.monthlyLeaderboard = []; CLOUD.monthlyLeaderboardMonth = ''; CLOUD.monthlyLeaderboardStatus = 'idle'; CLOUD.monthlyLeaderboardError = '';
     CLOUD.lastRemoteAt = 0; CLOUD.lastSyncedAt = 0; CLOUD.lastError = ''; CLOUD.welcomePending = false;
     CLOUD.status = 'signed-out';
     cloudResetSession();
@@ -7702,6 +7738,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
   CLOUD.friendCode = null; CLOUD.friends = []; CLOUD.requests = { incoming: [], outgoing: [] };
   CLOUD.profiles = {}; CLOUD.lastProfileSig = ''; CLOUD.lastRemoteAt = 0; CLOUD.lastSyncedAt = 0;
   CLOUD.leaderboard = []; CLOUD.leaderboardStatus = 'idle'; CLOUD.leaderboardError = '';
+  CLOUD.monthlyLeaderboard = []; CLOUD.monthlyLeaderboardMonth = ''; CLOUD.monthlyLeaderboardStatus = 'idle'; CLOUD.monthlyLeaderboardError = '';
   cloudResetSession();
   cloudShowGate('loading');
   renderCloudAccount(); renderFriends(); renderLeaderboard();
@@ -7847,6 +7884,7 @@ function cloudMaybeHandleInvite() {
 
 /* ----- global leaderboard + hunter profile inspector ----- */
 const LEADERBOARD_LIMIT = 100;
+const LEADERBOARD_MONTHLY_FETCH_LIMIT = 500;
 function cleanProfileIcon(raw) {
   const value = String(raw || '');
   return /^[a-z0-9-]{1,24}$/.test(value) ? value : 'spark';
@@ -7887,6 +7925,8 @@ function normalizePublicProfile(uidNow, raw) {
     rankCode,
     rankLabel,
     xp: Math.max(0, Math.round(Number(src.xp) || 0)),
+    monthKey: /^\d{4}-\d{2}$/.test(String(src.monthKey || '')) ? String(src.monthKey) : '',
+    monthXp: Math.max(0, Math.round(Number(src.monthXp) || 0)),
     streak: Math.max(0, Math.round(Number(src.streak) || 0)),
     weekMinutes: Math.max(0, Math.round(Number(src.weekMinutes) || 0)),
     weekTasksDone: Math.max(0, Math.round(Number(src.weekTasksDone) || 0)),
@@ -7896,14 +7936,22 @@ function normalizePublicProfile(uidNow, raw) {
     passes
   };
 }
-function leaderboardEntries() {
-  const raw = Array.isArray(CLOUD.leaderboard) ? CLOUD.leaderboard : [];
-  return raw
+function leaderboardEntries(mode = leaderboardMode) {
+  const monthly = mode === 'month';
+  const month = currentMonthKey();
+  const raw = monthly ? CLOUD.monthlyLeaderboard : CLOUD.leaderboard;
+  const entries = (Array.isArray(raw) ? raw : [])
     .filter((entry) => entry && (entry.uid || entry.id))
-    .map((entry) => normalizePublicProfile(entry.uid || entry.id, entry))
-    .sort((a, b) => b.xp - a.xp || b.level - a.level || String(a.displayName).localeCompare(String(b.displayName)));
+    .map((entry) => normalizePublicProfile(entry.uid || entry.id, entry));
+  if (monthly) {
+    return entries
+      .filter((entry) => entry.monthKey === month && entry.monthXp > 0)
+      .sort((a, b) => b.monthXp - a.monthXp || b.xp - a.xp || b.level - a.level || String(a.displayName).localeCompare(String(b.displayName)));
+  }
+  return entries.sort((a, b) => b.xp - a.xp || b.level - a.level || String(a.displayName).localeCompare(String(b.displayName)));
 }
-function leaderboardRowHTML(entry, rank) {
+function leaderboardRowHTML(entry, rank, mode = 'all') {
+  const monthly = mode === 'month';
   const isMe = Boolean(CLOUD.user && CLOUD.user.uid === entry.uid);
   const classes = ['lb-row'];
   if (isMe) classes.push('is-me');
@@ -7911,7 +7959,16 @@ function leaderboardRowHTML(entry, rank) {
   const rankClass = rank >= 1 && rank <= 3 ? ` lb-rank-${rank}` : '';
   const trophyText = entry.achievements.total > 0 ? `${entry.achievements.earned}/${entry.achievements.total}` : String(entry.achievements.earned);
   const rankText = rank > 0 ? `#${rank}` : '—';
-  return `<button class="${classes.join(' ')}" type="button" data-action="profile-open" data-uid="${esc(entry.uid)}" aria-label="Inspect ${esc(entry.displayName)}’s profile, rank ${rank > 0 ? rank : 'unranked'}">
+  const statsHTML = monthly
+    ? `<span><b>${esc(formatXP(entry.monthXp))}</b><small>Month XP</small></span>
+      <span><b>${esc(formatXP(entry.xp))}</b><small>Total XP</small></span>
+      <span><b>${esc(String(entry.passes.length))}</b><small>Passes</small></span>
+      <span><b>${esc(String(entry.streak))}d</b><small>Streak</small></span>`
+    : `<span><b>${esc(formatXP(entry.xp))}</b><small>XP</small></span>
+      <span><b>${esc(trophyText)}</b><small>Trophies</small></span>
+      <span><b>${esc(String(entry.passes.length))}</b><small>Passes</small></span>
+      <span><b>${esc(String(entry.streak))}d</b><small>Streak</small></span>`;
+  return `<button class="${classes.join(' ')}" type="button" data-action="profile-open" data-uid="${esc(entry.uid)}" aria-label="Inspect ${esc(entry.displayName)}’s profile, ${monthly ? 'monthly ' : ''}rank ${rank > 0 ? rank : 'unranked'}">
     <span class="lb-rank${rankClass}" aria-hidden="true">${esc(rankText)}</span>
     ${cloudAvatarHTML(entry.displayName, entry.photoURL)}
     <span class="lb-main">
@@ -7919,10 +7976,7 @@ function leaderboardRowHTML(entry, rank) {
       <span class="lb-meta">${esc(entry.rankLabel)}${entry.achievements.total ? ` · ${esc(entry.achievements.title)}` : ''}</span>
     </span>
     <span class="lb-stats">
-      <span><b>${esc(formatXP(entry.xp))}</b><small>XP</small></span>
-      <span><b>${esc(trophyText)}</b><small>Trophies</small></span>
-      <span><b>${esc(String(entry.passes.length))}</b><small>Passes</small></span>
-      <span><b>${esc(String(entry.streak))}d</b><small>Streak</small></span>
+      ${statsHTML}
     </span>
     <span class="lb-go" aria-hidden="true">${icon('chevron', 'ico-sm')}</span>
   </button>`;
@@ -7935,31 +7989,41 @@ function leaderboardHTML() {
   if (!CLOUD.user) {
     return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Sign in to see the leaderboard</h3><p>Sign in with Google to publish your public hunter profile, climb the leaderboard, and inspect other hunters’ trophies and monthly passes. Only public progress is shared — goals and tasks stay private.</p><button class="btn btn-primary" type="button" data-action="cloud-signin">${GOOGLE_G_SVG}Continue with Google</button></div>`;
   }
-  const status = CLOUD.leaderboardStatus;
+  const mode = leaderboardMode === 'month' ? 'month' : 'all';
+  const month = currentMonthKey();
+  const periodNote = mode === 'month' ? `Ranked by XP earned in ${monthLabel(month)}` : 'Ranked by total XP';
+  const tabsHTML = `<div class="segmented" id="leaderboardTabs" role="group" aria-label="Leaderboard period">
+      <button type="button" data-leaderboard-mode="all" class="${mode === 'all' ? 'active' : ''}" aria-pressed="${mode === 'all'}">All time</button>
+      <button type="button" data-leaderboard-mode="month" class="${mode === 'month' ? 'active' : ''}" aria-pressed="${mode === 'month'}">This month</button>
+    </div>`;
+  const head = (inner) => `<div class="lb-toolbar">${tabsHTML}${inner}</div>`;
+  const status = mode === 'month' ? CLOUD.monthlyLeaderboardStatus : CLOUD.leaderboardStatus;
+  const statusError = mode === 'month' ? CLOUD.monthlyLeaderboardError : CLOUD.leaderboardError;
   if (status === 'error') {
-    return `<div class="lb-empty"><div class="empty-icon">${icon('warning')}</div><h3>Could not load the ranks</h3><p>${esc(CLOUD.leaderboardError || 'Firebase refused the leaderboard read. Make sure the latest firestore.rules are published.')}</p><button class="btn btn-ghost btn-sm" type="button" data-action="leaderboard-refresh"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Try again</button></div>`;
+    return `${head(`<span class="cloud-note">${esc(periodNote)}</span>`)}<div class="lb-empty"><div class="empty-icon">${icon('warning')}</div><h3>Could not load the ranks</h3><p>${esc(statusError || 'Firebase refused the leaderboard read. Make sure the latest firestore.rules are published.')}</p><button class="btn btn-ghost btn-sm" type="button" data-action="leaderboard-refresh"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Try again</button></div>`;
   }
   if (status === 'unavailable') {
-    return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Leaderboard unavailable</h3><p>This version of the cloud bridge does not support the leaderboard yet. Reload the page to fetch the latest app files.</p></div>`;
+    return `${head(`<span class="cloud-note">${esc(periodNote)}</span>`)}<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>${mode === 'month' ? 'Monthly leaderboard unavailable' : 'Leaderboard unavailable'}</h3><p>This version of the cloud bridge does not support the ${mode === 'month' ? 'monthly leaderboard' : 'leaderboard'} yet. Reload the page to fetch the latest app files.</p></div>`;
   }
   if (status === 'idle' || status === 'loading') {
-    return `<div class="lb-skeleton" aria-label="Loading leaderboard" role="status">${'<div class="lb-skel-row"></div>'.repeat(5)}</div>`;
+    return `${head(`<span class="cloud-note">${esc(periodNote)}</span>`)}<div class="lb-skeleton" aria-label="Loading ${mode === 'month' ? 'monthly leaderboard' : 'leaderboard'}" role="status">${'<div class="lb-skel-row"></div>'.repeat(5)}</div>`;
   }
-  const entries = leaderboardEntries();
+  const entries = leaderboardEntries(mode);
   const me = CLOUD.user.uid;
   const ownIndex = entries.findIndex((entry) => entry.uid === me);
   let ownRow = '';
   if (ownIndex < 0 && CLOUD.linked && CLOUD.friendCode) {
     const ownEntry = normalizePublicProfile(me, buildPublicProfile());
-    ownRow = `<div class="lb-me-pinned"><span class="lb-pin-label">Your standing · outside the top ${LEADERBOARD_LIMIT}</span>${leaderboardRowHTML(ownEntry, 0)}</div>`;
+    const ownOnBoard = mode !== 'month' || (ownEntry.monthKey === month && ownEntry.monthXp > 0);
+    if (ownOnBoard) ownRow = `<div class="lb-me-pinned"><span class="lb-pin-label">Your standing · outside the top ${LEADERBOARD_LIMIT}</span>${leaderboardRowHTML(ownEntry, 0, mode)}</div>`;
   }
-  const listHTML = entries.length
-    ? entries.map((entry, index) => leaderboardRowHTML(entry, index + 1)).join('')
+  const emptyHTML = mode === 'month'
+    ? `<div class="lb-empty"><div class="empty-icon">${icon('calendar')}</div><h3>No monthly XP yet</h3><p>Earn XP this month to enter the ${esc(monthLabel(month))} board. Your monthly total publishes automatically as you play.</p></div>`
     : `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>No ranked hunters yet</h3><p>Your public hunter profile will appear here as soon as your progress syncs. Start logging focus to claim the first spot.</p></div>`;
-  return `<div class="lb-toolbar">
-      <span class="badge cyan">${plural(entries.length, 'hunter')} ranked</span>
-      <span class="cloud-note">Ranked by total XP · live updates · open a row to inspect trophies and passes</span>
-    </div>
+  const listHTML = entries.length
+    ? entries.map((entry, index) => leaderboardRowHTML(entry, index + 1, mode)).join('')
+    : emptyHTML;
+  return `${head(`<span class="badge cyan">${plural(entries.length, 'hunter')} ranked</span><span class="cloud-note">${esc(periodNote)} · live updates · open a row to inspect trophies and passes</span>`)}
     <div class="lb-list">${listHTML}</div>${ownRow}`;
 }
 function renderLeaderboard() {
@@ -7971,15 +8035,26 @@ function cloudStopLeaderboard() {
   if (typeof CLOUD.leaderboardUnsub === 'function') {
     try { CLOUD.leaderboardUnsub(); } catch { /* noop */ }
   }
+  if (typeof CLOUD.monthlyLeaderboardUnsub === 'function') {
+    try { CLOUD.monthlyLeaderboardUnsub(); } catch { /* noop */ }
+  }
   CLOUD.leaderboardUnsub = null;
+  CLOUD.monthlyLeaderboardUnsub = null;
   CLOUD.leaderboard = [];
   CLOUD.leaderboardStatus = 'idle';
   CLOUD.leaderboardError = '';
+  CLOUD.monthlyLeaderboard = [];
+  CLOUD.monthlyLeaderboardMonth = '';
+  CLOUD.monthlyLeaderboardStatus = 'idle';
+  CLOUD.monthlyLeaderboardError = '';
 }
 function cloudStartLeaderboard(uidNow) {
   if (!CLOUD.api || !CLOUD.api.available || !uidNow) return;
   cloudStopLeaderboard();
+  const month = currentMonthKey();
   CLOUD.leaderboardStatus = 'loading';
+  CLOUD.monthlyLeaderboardMonth = month;
+  CLOUD.monthlyLeaderboardStatus = 'loading';
   const accept = (docs) => {
     if (!CLOUD.user || CLOUD.user.uid !== uidNow) return;
     CLOUD.leaderboard = (Array.isArray(docs) ? docs : []).filter((entry) => entry && (entry.uid || entry.id));
@@ -7994,6 +8069,21 @@ function cloudStartLeaderboard(uidNow) {
     CLOUD.leaderboardError = friendlyCloudError(err);
     renderLeaderboard();
   };
+  const acceptMonthly = (docs) => {
+    if (!CLOUD.user || CLOUD.user.uid !== uidNow) return;
+    if (CLOUD.monthlyLeaderboardMonth !== month) return;
+    CLOUD.monthlyLeaderboard = (Array.isArray(docs) ? docs : []).filter((entry) => entry && (entry.uid || entry.id));
+    CLOUD.monthlyLeaderboardStatus = 'ready';
+    CLOUD.monthlyLeaderboardError = '';
+    renderLeaderboard();
+  };
+  const failMonthly = (err) => {
+    if (!CLOUD.user || CLOUD.user.uid !== uidNow) return;
+    console.warn('Monthly leaderboard listener error:', err);
+    CLOUD.monthlyLeaderboardStatus = 'error';
+    CLOUD.monthlyLeaderboardError = friendlyCloudError(err);
+    renderLeaderboard();
+  };
   try {
     if (typeof CLOUD.api.watchLeaderboard === 'function') {
       const unsub = CLOUD.api.watchLeaderboard(LEADERBOARD_LIMIT, accept, fail);
@@ -8005,6 +8095,18 @@ function cloudStartLeaderboard(uidNow) {
     }
   } catch (err) {
     fail(err);
+  }
+  try {
+    if (typeof CLOUD.api.watchMonthlyLeaderboard === 'function') {
+      const unsub = CLOUD.api.watchMonthlyLeaderboard(month, LEADERBOARD_MONTHLY_FETCH_LIMIT, acceptMonthly, failMonthly);
+      if (typeof unsub === 'function') CLOUD.monthlyLeaderboardUnsub = unsub;
+    } else if (typeof CLOUD.api.listMonthlyLeaderboard === 'function') {
+      CLOUD.api.listMonthlyLeaderboard(month, LEADERBOARD_MONTHLY_FETCH_LIMIT).then(acceptMonthly).catch(failMonthly);
+    } else {
+      CLOUD.monthlyLeaderboardStatus = 'unavailable';
+    }
+  } catch (err) {
+    failMonthly(err);
   }
   renderLeaderboard();
 }
@@ -8066,7 +8168,7 @@ function renderProfileModal(uidNow, raw) {
 }
 function openProfileModal(uidNow) {
   if (!uidNow) return;
-  const fromList = (CLOUD.leaderboard || []).find((entry) => entry && (entry.uid === uidNow || entry.id === uidNow));
+  const fromList = (CLOUD.leaderboard || []).concat(CLOUD.monthlyLeaderboard || []).find((entry) => entry && (entry.uid === uidNow || entry.id === uidNow));
   let raw = fromList || (CLOUD.profiles && CLOUD.profiles[uidNow]) || null;
   if (!raw && CLOUD.user && CLOUD.user.uid === uidNow && CLOUD.linked) raw = buildPublicProfile();
   if (raw) {
@@ -8462,6 +8564,12 @@ function setupEventListeners() {
     if (rangeButton) {
       analyticsRange = Number(rangeButton.dataset.range) || 30;
       renderAnalytics();
+      return;
+    }
+    const leaderboardButton = event.target.closest('[data-leaderboard-mode]');
+    if (leaderboardButton) {
+      leaderboardMode = leaderboardButton.dataset.leaderboardMode === 'month' ? 'month' : 'all';
+      renderLeaderboard();
       return;
     }
     const actionButton = event.target.closest('[data-action]');

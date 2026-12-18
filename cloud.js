@@ -195,6 +195,36 @@ async function bootFirebase() {
           (err) => { if (typeof onError === 'function') onError(err); }
         );
       },
+      /* Monthly board: equality-only query on monthKey (automatic single-field index),
+         then the app filters to the current month and sorts by monthXp. */
+      async listMonthlyLeaderboard(month, limitCount = 500) {
+        const safeMonth = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : '';
+        if (!safeMonth) return [];
+        const q = dbSdk.query(
+          dbSdk.collection(db, 'users'),
+          dbSdk.where('monthKey', '==', safeMonth),
+          dbSdk.limit(Math.max(1, Math.min(500, Number(limitCount) || 500)))
+        );
+        const snap = await dbSdk.getDocs(q);
+        return snap.docs.map((entry) => Object.assign({ uid: entry.id }, entry.data()));
+      },
+      watchMonthlyLeaderboard(month, limitCount, onData, onError) {
+        const safeMonth = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : '';
+        if (!safeMonth) {
+          onData([]);
+          return () => {};
+        }
+        const q = dbSdk.query(
+          dbSdk.collection(db, 'users'),
+          dbSdk.where('monthKey', '==', safeMonth),
+          dbSdk.limit(Math.max(1, Math.min(500, Number(limitCount) || 500)))
+        );
+        return dbSdk.onSnapshot(
+          q,
+          (snap) => onData(snap.docs.map((entry) => Object.assign({ uid: entry.id }, entry.data()))),
+          (err) => { if (typeof onError === 'function') onError(err); }
+        );
+      },
 
       /* ----- friend codes ----- */
       async lookupFriendCode(code) {

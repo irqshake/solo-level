@@ -1,6 +1,6 @@
 # SOLO LEVEL
 
-A cloud-only personal leveling system — goals, daily tasks, focus sessions, streaks, ranks, and earned milestones — backed by **Google Sign-In** and **Firestore**, with **Friends**, a **global Leaderboard**, and a **hunter profile inspector** that shows each hunter's unlocked achievements and monthly passes collected so far.
+A cloud-only personal leveling system — goals, daily tasks, focus sessions, streaks, ranks, and earned milestones — backed by **Google Sign-In** and **Firestore**, with **Friends**, a **global Leaderboard** (all-time and monthly), and a **hunter profile inspector** that shows each hunter's unlocked achievements and monthly passes collected so far.
 
 **Google sign-in is required.** Every change is saved directly to Firestore under your Google account. SOLO LEVEL does not store progress, settings, or account metadata in the browser, and it cannot be used offline — without a connection or a signed-in Google account you only see a sign-in / connection gate.
 
@@ -27,7 +27,7 @@ Google sign-in, cloud-only progress, friend codes, the global Leaderboard, and t
 | File | Purpose |
 | --- | --- |
 | `index.html` | The entire app (UI, styles, logic) plus the full-screen cloud sign-in / connection gate. |
-| `cloud.js` | Firebase bridge (ES module): Google sign-in, Firestore reads/writes, realtime friend listeners, and the live leaderboard query. Loaded after the app. |
+| `cloud.js` | Firebase bridge (ES module): Google sign-in, Firestore reads/writes, realtime friend listeners, and the live all-time and monthly leaderboard queries. Loaded after the app. |
 | `firebase-config.js` | Your Firebase web keys. Placeholder values leave the app on the "Cloud unavailable" gate. |
 | `firestore.rules` | Security rules to paste into the Firebase console. |
 | `README.md` | This guide. |
@@ -37,7 +37,7 @@ Google sign-in, cloud-only progress, friend codes, the global Leaderboard, and t
 ## What gets shared (privacy)
 
 - **Private (your Google account only):** your full ledger — goals, tasks, focus sessions, settings, and app bookkeeping. Stored in Firestore at `progress/{uid}`. There is no failure journal and no image upload or attachment feature.
-- **Public hunter profile — visible to accepted friends, any signed-in hunter on the global Leaderboard, and through the profile inspector:** display name, Google avatar, level, rank, XP, streak, this week's focus minutes, this week's completed tasks, goals completed, the names/icons of unlocked achievements (plus the earned/total count and rank title), and the list of monthly passes collected so far (month, name, icon, pass level, mastered flag).
+- **Public hunter profile — visible to accepted friends, any signed-in hunter on the global Leaderboard, and through the profile inspector:** display name, Google avatar, level, rank, total XP, XP earned in the current month (`monthKey` + `monthXp`), streak, this week's focus minutes, this week's completed tasks, goals completed, the names/icons of unlocked achievements (plus the earned/total count and rank title), and the list of monthly passes collected so far (month, name, icon, pass level, mastered flag).
 - **Never shared:** goals, tasks, session history, notes, settings. Your friend code is stored on your public profile document (needed for friend requests) but is never displayed to other hunters on the leaderboard or in the profile inspector.
 
 ---
@@ -124,7 +124,7 @@ Then open <http://localhost:8080> (use `localhost`, not `127.0.0.1` — `localho
 3. Return sign-in: your progress loads from Firestore, so you pick up exactly where you left off. Any old browser-storage copy from an earlier version is ignored and removed on boot.
 4. Onboarding and every later change save straight to Firestore; the sidebar status becomes **Synced** (about 0.6 s after your last change).
 5. Open the **Friends** tab (in the sidebar, or the mobile bottom bar) to see your friend code like `SOLO-7K2Q`.
-6. Open **Leaderboard** to see every signed-in hunter ranked by total XP, and click any row (or **Profile** on a friend card) to inspect their achievements and monthly passes.
+6. Open **Leaderboard** to switch between **All time** (ranked by total XP) and **This month** (ranked by XP earned in the current month), and click any row (or **Profile** on a friend card) to inspect their achievements and monthly passes.
 7. At the top of Settings → **Account & sync** you can **Sync now**, **Copy friend code**, or **Sign out**. Under **Your data** you can **Delete Progress** or **Delete Account**.
 
 ---
@@ -214,12 +214,14 @@ GitHub Pages redeploys automatically within a minute or so.
 
 **Leaderboard and profile inspector**
 
-1. Sign in with Google (any account) and open **Leaderboard** in the sidebar (or **Ranks** in the mobile bottom bar). You should see every linked hunter ranked by total XP — your own row is highlighted and marked **You**.
-2. Click a row to open the hunter profile: public stats, the **Trophy hall** (rank title, earned/total count, and unlocked achievements), and **Monthly passes** collected so far with their levels and mastered badges.
-3. Earn an achievement, finish a focus session, or claim this month's pass — your row updates live for other signed-in hunters as soon as your profile republishes (about 0.6 seconds after the change).
-4. Sign out: the app closes behind the sign-in gate and every realtime listener (progress, friends, leaderboard) is released.
+1. Sign in with Google (any account) and open **Leaderboard** in the sidebar (or **Ranks** in the mobile bottom bar). You should see two tabs — **All time** and **This month**:
+   - **All time** lists every linked hunter ranked by total XP (limit 100). Your own row is highlighted and marked **You**; if you are outside the top 100, your standing is pinned below the list.
+   - **This month** lists only hunters whose profile was published in the current month, ranked by XP earned this month (`monthXp`). It excludes stale totals from earlier months and names the current month in the toolbar.
+2. Click a row on either tab to open the hunter profile: public stats, the **Trophy hall** (rank title, earned/total count, and unlocked achievements), and **Monthly passes** collected so far with their levels and mastered badges.
+3. Earn an achievement, finish a focus session, claim XP, or claim this month's pass — your monthly XP and total XP update live for other signed-in hunters as soon as your profile republishes (about 0.6 seconds after the change).
+4. Sign out: the app closes behind the sign-in gate and every realtime listener (progress, friends, both leaderboards) is released.
 
-> The Leaderboard requires the latest `firestore.rules` (signed-in read/list on `users/{uid}` with owner-only validated writes). If you published the earlier rules, paste and publish `firestore.rules` again.
+> Both leaderboards require the latest `firestore.rules` (signed-in read/list on `users/{uid}` with owner-only validated writes, now including `monthKey` and `monthXp`). If you published the earlier rules, paste and publish `firestore.rules` again.
 
 **Legacy failure journal removed**
 
@@ -244,6 +246,7 @@ GitHub Pages redeploys automatically within a minute or so.
 | **Delete Account** fails with `permission-denied` | Republish the latest `firestore.rules` — account deletion needs owner delete on `friendCodes/{code}` as well as `progress/{uid}`, `users/{uid}`, friend requests, and friendships. The batch is atomic, so nothing is deleted until every rule allows it. |
 | **Delete Account** says sign-in was cancelled | The Google confirmation popup was closed or blocked. Nothing was deleted — allow popups and try again. |
 | A hunter's profile shows "No trophies unlocked yet" or "No monthly passes collected yet" | Expected for profiles saved by an older version (or before they earn anything); their next save/publish fills in achievements and passes automatically. |
+| **This month** leaderboard is empty or shows "No monthly XP yet" | Republish the latest `firestore.rules` so `users/{uid}` accepts `monthKey`/`monthXp`, then reload and earn or save progress so your profile publishes. Profiles saved before this version have no month fields and stay off the monthly board until their next publish (they still appear under **All time**). |
 | Gate says **Couldn't save to the cloud** ("larger than the cloud document limit") | Your ledger JSON exceeded about 850 KB (Firestore's document limit is 1 MiB). Trim long entries — the gate is blocking until the save fits. |
 | Gate says **You're offline** | SOLO LEVEL has no offline copy. Reconnect and click **Try again** (or wait for the automatic retry). |
 
@@ -252,7 +255,7 @@ GitHub Pages redeploys automatically within a minute or so.
 - Open the browser console on the page. On load you should see no errors when everything is configured.
 - In Firebase Console → Firestore Database → Data, after first sign-in you should see:
   - `progress/{your-uid}` with `stateJson`, `updatedAt`, `deviceId`, `appVersion`
-  - `users/{your-uid}` with your public profile: stats, `friendCode`, `achievements` (earned/total/title/items) and `passes` (monthly pass summaries)
+  - `users/{your-uid}` with your public profile: stats, `friendCode`, `monthKey`/`monthXp` (current-month XP), `achievements` (earned/total/title/items) and `passes` (monthly pass summaries)
   - `friendCodes/SOLO-XXXX` → `{ uid }`
   - `friendRequests/...` while a request is pending
   - `friendships/...` once accepted
@@ -269,7 +272,7 @@ GitHub Pages redeploys automatically within a minute or so.
 - **Sign-out / account switch:** auth loss tears down every realtime listener, stops and resets the focus timer, closes open modals, wipes the in-memory state, and returns to the sign-in gate.
 - **Friend codes:** randomly generated `SOLO-XXXX` (unambiguous alphabet), claimed atomically at `friendCodes/{code}`. Rules allow `get` by code but never listing the collection; codes cannot be changed by clients, and only the owner can delete their own code as part of account deletion.
 - **Requests & friendships:** requests are `friendRequests/{from}_{to}`; the addressee accepts via a batch that creates `friendships/{from}_{to}` and deletes the request. Security rules verify the request exists and that the friendship id, requester, addressee, and members all match before allowing the create. Either member can delete the friendship to unfriend.
-- **Public profile & leaderboard:** `users/{uid}` is the single public profile doc. Any signed-in hunter can `get` and `list` these docs (the leaderboard runs `collection('users')` ordered by `xp` descending, limit 100 — a single-field order, so no composite index is needed on Spark). Only the owner can create/update/delete, `friendCode` is immutable after creation, and the rules whitelist exactly the public keys with type/size bounds. Private data never enters this document.
+- **Public profile & leaderboard:** `users/{uid}` is the single public profile doc. Any signed-in hunter can `get` and `list` these docs. The **All time** board runs `collection('users')` ordered by `xp` descending with limit 100; the **This month** board runs an equality-only query on `monthKey` for the current month (automatic single-field index, no composite index needed on Spark), fetches up to 500 matching docs, filters to the current month with `monthXp > 0`, and sorts client-side by `monthXp`. Only the owner can create/update/delete, `friendCode` is immutable after creation, and the rules whitelist exactly the public keys with type/size bounds. Monthly XP is tracked independently of whether the monthly pass was claimed (legacy monthly pass XP is seeded into it on load); private data never enters this document.
 - **Profile inspector:** the Leaderboard and Friends views reuse one modal; rows render from the leaderboard snapshot, falling back to a direct profile read if needed. All remote strings are HTML-escaped, avatars/icons are whitelisted, and older docs missing `achievements`/`passes` get friendly empty states.
 - **Delete Progress vs Delete Account:** Delete Progress removes and rewrites your private ledger as a clean default (goals, tasks, sessions, settings, stats) and refreshes your public stats, while keeping your sign-in, friend code, and friendships. Delete Account confirms recent Google sign-in, then atomically deletes `progress/{uid}`, `users/{uid}`, `friendCodes/{code}`, and all linked `friendRequests` and `friendships` in one Firestore batch before deleting the Firebase Auth user. After the Auth user is removed, the app signs out to the gate.
 - **No Cloud Functions / no Storage:** everything runs client-side on the free Spark plan; the rules enforce the integrity checks.
@@ -290,5 +293,5 @@ All of these are done for `irqshake/solo-level` as of 2026-12-18:
 - [x] Open the live URL, sign in with Google, and confirm it shows **Synced**.
 - [x] Publish the updated `firestore.rules` that make `users/{uid}` listable for the global Leaderboard and allow achievements/monthly passes on the public profile.
 - [x] Ship the cloud-only build: sign-in gate, no browser progress storage, no Import/Export/Local-first labels, legacy keys purged on boot.
-- [ ] Publish the latest `firestore.rules` (adds owner delete on `friendCodes/{code}`) so **Delete Account** can remove every database record.
+- [ ] Publish the latest `firestore.rules` (adds owner delete on `friendCodes/{code}` for **Delete Account**, and allows `monthKey`/`monthXp` on `users/{uid}` for the **This month** leaderboard). Until then, new profile saves are rejected and the monthly board stays empty.
 - [ ] Optionally test friends and the Leaderboard with a second Google account (see Part 5).

@@ -42,7 +42,7 @@ service cloud.firestore {
     function validPublicProfile(data) {
       return data.keys().hasOnly([
           'displayName', 'photoURL', 'friendCode', 'level', 'rankCode', 'rankLabel',
-          'xp', 'streak', 'weekMinutes', 'weekTasksDone', 'goalsCompleted', 'updatedAt',
+          'xp', 'monthKey', 'monthXp', 'streak', 'weekMinutes', 'weekTasksDone', 'goalsCompleted', 'updatedAt',
           'achievements', 'passes'
         ])
         && data.displayName is string && data.displayName.size() <= 40
@@ -53,6 +53,10 @@ service cloud.firestore {
         && data.rankCode is string && data.rankCode.size() <= 4
         && data.rankLabel is string && data.rankLabel.size() <= 24
         && data.xp is number && data.xp >= 0 && data.xp <= 100000000000
+        && (!data.keys().hasAny(['monthKey', 'monthXp']) || (
+          data.monthKey is string && data.monthKey.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+          && data.monthXp is number && data.monthXp >= 0 && data.monthXp <= 100000000000
+        ))
         && data.streak is number && data.streak >= 0 && data.streak <= 100000
         && data.weekMinutes is number && data.weekMinutes >= 0 && data.weekMinutes <= 20000
         && data.weekTasksDone is number && data.weekTasksDone >= 0 && data.weekTasksDone <= 1000
