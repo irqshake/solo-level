@@ -83,7 +83,6 @@ npx serve .
 | `firebase-config.js` | Public Firebase web config |
 | `firestore.rules` | Firestore security rules |
 | `assets/banner.svg` | The README banner |
-| `docs/GUIDE.md` | Full setup, testing, and troubleshooting guide |
 
 ## ✦ If something goes wrong
 
@@ -93,8 +92,6 @@ npx serve .
 | **permission-denied** | Publish the current `firestore.rules` in the Firebase console. |
 | **unauthorized-domain** | Add the hostname (for example `irqshake.github.io`) under Authentication → Settings → Authorized domains. |
 | **You're offline** | Reconnect and click **Try again**. SOLO LEVEL has no offline mode. |
-
-Need the full setup walkthrough, database layout, test checklist, or deeper troubleshooting? **[Read the full guide →](docs/GUIDE.md)**
 
 ---
 
