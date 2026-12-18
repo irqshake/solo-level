@@ -3951,7 +3951,9 @@ function normalizeState(raw) {
   next.recurring = Array.isArray(raw.recurring) ? raw.recurring.map(normalizeRecurringTemplate).filter(Boolean) : [];
   next.sessions = Array.isArray(raw.sessions) ? raw.sessions.filter((s) => s && typeof s === 'object').map(normalizeSession).filter((s) => s.hours > 0) : [];
   next.precommits = Array.isArray(raw.precommits) ? raw.precommits.map(normalizePrecommit).filter(Boolean) : [];
-  next.forecasts = Array.isArray(raw.forecasts) ? raw.forecasts.map(normalizeForecast).filter(Boolean) : [];
+  next.forecasts = Array.isArray(raw.forecasts)
+    ? raw.forecasts.map(normalizeForecast).filter((entry) => entry && !entry.scoredAt)
+    : [];
   next.commitments = Array.isArray(raw.commitments) ? raw.commitments.map(normalizeCommitment).filter(Boolean) : [];
   next.restDays = Array.isArray(raw.restDays) ? Array.from(new Set(raw.restDays.filter(validDateKey))).sort() : [];
   delete next.visions;
@@ -3965,8 +3967,13 @@ function normalizeState(raw) {
   next.meta = Object.assign({}, base.meta, raw.meta || {});
   delete next.meta.lastAiRequestAt;
   delete next.meta.aiCooldownUntil;
-  next.meta.dailyBonuses = next.meta.dailyBonuses && typeof next.meta.dailyBonuses === 'object' ? next.meta.dailyBonuses : {};
-  next.meta.dailyChecklist = next.meta.dailyChecklist && typeof next.meta.dailyChecklist === 'object' ? next.meta.dailyChecklist : {};
+  next.meta.dailyBonuses = Object.fromEntries(Object.entries(next.meta.dailyBonuses && typeof next.meta.dailyBonuses === 'object' ? next.meta.dailyBonuses : {})
+    .filter(([key, value]) => validDateKey(key) && Number.isFinite(Number(value)))
+    .sort((a, b) => a[0].localeCompare(b[0])).slice(-30)
+    .map(([key, value]) => [key, Math.round(Number(value))]));
+  next.meta.dailyChecklist = Object.fromEntries(Object.entries(next.meta.dailyChecklist && typeof next.meta.dailyChecklist === 'object' ? next.meta.dailyChecklist : {})
+    .filter(([key, value]) => validDateKey(key) && value && typeof value === 'object')
+    .sort((a, b) => a[0].localeCompare(b[0])).slice(-30));
   const cleanDayMap = (value) => {
     const source = value && typeof value === 'object' ? value : {};
     return Object.fromEntries(Object.entries(source).filter(([key, entry]) => validDateKey(key) && Number.isFinite(Number(entry))).map(([key, entry]) => [key, Number(entry)]));
@@ -7403,6 +7410,8 @@ function friendlyCloudError(err) {
   if (raw.includes('unauthorized-domain')) return 'This domain is not authorized in Firebase Authentication. Add it under Authentication → Settings → Authorized domains.';
   if (raw.includes('operation-not-allowed')) return 'Google sign-in is not enabled yet. Enable it under Authentication → Sign-in method in the Firebase console.';
   if (raw.includes('api-key') || raw.includes('invalid-api-key')) return 'The Firebase config looks wrong. Check firebase-config.js against your Firebase project settings.';
+  if (raw.includes('progress/too-large') || raw.includes('document budget')) return 'Your ledger is larger than the cloud document limit. Remove some long entries and try again.';
+  if (raw.includes('progress/decode-failed')) return 'Your saved cloud progress could not be read. Reload and try again.';
   return 'Something went wrong. Check your connection and try again.';
 }
 
@@ -7424,6 +7433,8 @@ function publicAchievementSummary() {
 }
 function publicPassList() {
   const source = Array.isArray(state.meta.monthlyBadges) ? state.meta.monthlyBadges : [];
+  /* Store only the per-month facts; label/icon come from monthlyBadgeMeta(month)
+     when rendering, so public profiles stay small. */
   return source
     .filter((entry) => entry && typeof entry === 'object' && /^\d{4}-\d{2}$/.test(String(entry.month || '')))
     .slice()
@@ -7431,11 +7442,8 @@ function publicPassList() {
     .slice(-MONTHLY_PASS_MONTHS_KEPT)
     .map((entry) => {
       const month = String(entry.month);
-      const fallback = monthlyBadgeMeta(month);
       return {
         month,
-        label: String(entry.label || fallback.label || month).slice(0, 48),
-        icon: String(entry.icon || fallback.icon || 'spark').slice(0, 24),
         passLevel: clamp(Math.round(Number(entry.passLevel) || 1), 1, MONTHLY_PASS_LEVELS),
         mastered: Boolean(entry.mastered)
       };
@@ -7447,6 +7455,7 @@ function buildPublicProfile() {
   const ws = weekStats(weekStartKey());
   const googleName = CLOUD.user && CLOUD.user.displayName ? CLOUD.user.displayName : '';
   const photo = String((CLOUD.user && CLOUD.user.photoURL) || '');
+  const passes = publicPassList();
   return {
     displayName: String(googleName || state.profile.name || 'Hunter').slice(0, 40),
     photoURL: /^https:\/\//i.test(photo) ? photo.slice(0, 500) : '',
@@ -7460,7 +7469,8 @@ function buildPublicProfile() {
     weekTasksDone: clamp(Number(ws.tasksDone) || 0, 0, 1000),
     goalsCompleted: clamp(state.goals.filter((goal) => goal.status === 'completed').length, 0, 100000),
     achievements: publicAchievementSummary(),
-    passes: publicPassList(),
+    passes,
+    passCount: passes.length,
     honors: stateMonthlyHonors().map((entry) => ({ month: entry.month, place: entry.place })),
     monthKey: currentMonthKey(),
     monthXp: clamp(currentMonthXp(), 0, 100000000000),
@@ -7470,10 +7480,10 @@ function buildPublicProfile() {
 function publicProfileSignature(p) {
   const ach = p.achievements || {};
   const items = Array.isArray(ach.items) ? ach.items.map((item) => `${item.title}:${item.icon}`).join(',') : '';
-  const passes = Array.isArray(p.passes) ? p.passes.map((entry) => `${entry.month}:${entry.label}:${entry.icon}:${entry.passLevel}:${entry.mastered ? 1 : 0}`).join(',') : '';
+  const passes = Array.isArray(p.passes) ? p.passes.map((entry) => `${entry.month}:${entry.passLevel}:${entry.mastered ? 1 : 0}`).join(',') : '';
   const honors = Array.isArray(p.honors) ? p.honors.map((entry) => `${entry.month}:${entry.place}`).join(',') : '';
   return [p.displayName, p.photoURL, p.friendCode, p.level, p.rankCode, p.xp, p.streak, p.weekMinutes, p.weekTasksDone, p.goalsCompleted,
-    ach.earned, ach.total, ach.title, items, passes, honors, p.monthKey, p.monthXp].join('|');
+    ach.earned, ach.total, ach.title, items, passes, p.passCount, honors, p.monthKey, p.monthXp].join('|');
 }
 async function cloudPublishProfile() {
   if (!cloudSignedIn() || !CLOUD.linked || !CLOUD.friendCode) return;
@@ -7485,8 +7495,20 @@ async function cloudPublishProfile() {
     CLOUD.lastProfileSig = sig;
     if (profile.monthXp > 0 && typeof CLOUD.api.saveMonthlyStanding === 'function') {
       try {
+        const primaryHonor = primaryMonthlyHonor(profile.honors);
         await CLOUD.api.saveMonthlyStanding(CLOUD.user.uid, profile.monthKey, {
-          monthXp: profile.monthXp, xp: profile.xp, level: profile.level, displayName: profile.displayName
+          monthXp: profile.monthXp,
+          xp: profile.xp,
+          level: profile.level,
+          displayName: profile.displayName,
+          photoURL: profile.photoURL,
+          rankCode: profile.rankCode,
+          rankLabel: profile.rankLabel,
+          achTitle: profile.achievements ? profile.achievements.title : '',
+          streak: profile.streak,
+          passCount: profile.passCount,
+          honorMonth: primaryHonor ? primaryHonor.month : '',
+          honorPlace: primaryHonor ? primaryHonor.place : 0
         });
       } catch (err) { console.warn('Monthly standing archive failed:', err); }
     }
@@ -7532,8 +7554,9 @@ async function cloudPushNow({ manual = false, quiet = false } = {}) {
   try { json = JSON.stringify(state); }
   catch (err) { console.warn('Could not serialize progress for sync:', err); return false; }
   const sig = cloudHashString(json);
+  const maxRaw = Number(CLOUD.api && CLOUD.api.maxRawProgressBytes) || 850000;
   const bytes = typeof Blob !== 'undefined' ? new Blob([json]).size : json.length;
-  if (bytes > 850000) {
+  if (bytes > maxRaw) {
     CLOUD.lastError = 'Your ledger is larger than the cloud document limit. Remove some long entries and try again.';
     cloudSetStatus('error');
     if (CLOUD.ready) cloudShowGate('save-error', CLOUD.lastError);
@@ -8011,7 +8034,8 @@ function cloudMaybeHandleInvite() {
 
 /* ----- global leaderboard + hunter profile inspector ----- */
 const LEADERBOARD_LIMIT = 100;
-const LEADERBOARD_MONTHLY_FETCH_LIMIT = 500;
+/* Monthly board reads the top 100 compact standing docs for the month. */
+const LEADERBOARD_MONTHLY_FETCH_LIMIT = 100;
 function cleanProfileIcon(raw) {
   const value = String(raw || '');
   return /^[a-z0-9-]{1,24}$/.test(value) ? value : 'spark';
@@ -8044,6 +8068,7 @@ function normalizePublicProfile(uidNow, raw) {
       mastered: Boolean(entry.mastered)
     };
   }).filter(Boolean).sort((a, b) => String(a.month).localeCompare(String(b.month)));
+  const passCount = clamp(Math.round(Number(src.passCount) || passes.length || 0), 0, 120);
   return {
     uid: String(uidNow || src.uid || ''),
     displayName: String(src.displayName || 'Hunter').slice(0, 40),
@@ -8061,6 +8086,7 @@ function normalizePublicProfile(uidNow, raw) {
     updatedAt: Number(src.updatedAt) || 0,
     achievements: { earned, total, title, items },
     passes,
+    passCount,
     honors: normalizeHonorList(src.honors)
   };
 }
@@ -8091,11 +8117,11 @@ function leaderboardRowHTML(entry, rank, mode = 'all') {
   const statsHTML = monthly
     ? `<span><b>${esc(formatXP(entry.monthXp))}</b><small>Month XP</small></span>
       <span><b>${esc(formatXP(entry.xp))}</b><small>Total XP</small></span>
-      <span><b>${esc(String(entry.passes.length))}</b><small>Passes</small></span>
+      <span><b>${esc(String(entry.passCount))}</b><small>Passes</small></span>
       <span><b>${esc(String(entry.streak))}d</b><small>Streak</small></span>`
     : `<span><b>${esc(formatXP(entry.xp))}</b><small>XP</small></span>
       <span><b>${esc(trophyText)}</b><small>Trophies</small></span>
-      <span><b>${esc(String(entry.passes.length))}</b><small>Passes</small></span>
+      <span><b>${esc(String(entry.passCount))}</b><small>Passes</small></span>
       <span><b>${esc(String(entry.streak))}d</b><small>Streak</small></span>`;
   return `<button class="${classes.join(' ')}" type="button" data-action="profile-open" data-uid="${esc(entry.uid)}" aria-label="Inspect ${esc(entry.displayName)}’s profile, ${monthly ? 'monthly ' : ''}rank ${rank > 0 ? rank : 'unranked'}">
     <span class="lb-rank${rankClass}" aria-hidden="true">${esc(rankText)}</span>
@@ -8359,7 +8385,7 @@ function renderProfileModal(uidNow, raw) {
       <div><span>This week</span><strong>${esc(formatHours(p.weekMinutes / 60))}</strong></div>
       <div><span>Tasks done</span><strong>${esc(String(p.weekTasksDone))}</strong></div>
       <div><span>Goals done</span><strong>${esc(String(p.goalsCompleted))}</strong></div>
-      <div><span>Passes</span><strong>${esc(String(p.passes.length))}</strong></div>
+      <div><span>Passes</span><strong>${esc(String(p.passCount))}</strong></div>
     </div>
     <section class="profile-section">
       <div class="profile-section-head">
@@ -8379,7 +8405,7 @@ function renderProfileModal(uidNow, raw) {
     <section class="profile-section">
       <div class="profile-section-head">
         <div><span class="eyebrow">Monthly vault</span><h3>Monthly passes</h3></div>
-        <div class="profile-ach-count"><strong>${esc(String(p.passes.length))}</strong><span>collected</span></div>
+        <div class="profile-ach-count"><strong>${esc(String(p.passCount))}</strong><span>collected</span></div>
       </div>
       ${passHTML}
     </section>`;
@@ -8387,14 +8413,30 @@ function renderProfileModal(uidNow, raw) {
 function openProfileModal(uidNow) {
   if (!uidNow) return;
   const fromList = (CLOUD.leaderboard || []).concat(CLOUD.monthlyLeaderboard || []).find((entry) => entry && (entry.uid === uidNow || entry.id === uidNow));
-  let raw = fromList || (CLOUD.profiles && CLOUD.profiles[uidNow]) || null;
-  if (!raw && CLOUD.user && CLOUD.user.uid === uidNow && CLOUD.linked) raw = buildPublicProfile();
+  const isOwn = Boolean(CLOUD.user && CLOUD.user.uid === uidNow);
+  const cached = (CLOUD.profiles && CLOUD.profiles[uidNow]) || null;
+  const canFetch = Boolean(CLOUD.api && CLOUD.api.available && typeof CLOUD.api.getUserProfile === 'function');
+  if (!cached && fromList && fromList.__summary && !isOwn && canFetch) {
+    /* Monthly leaderboard rows carry a compact summary; load the full public
+       profile (trophies, passes, honors) only when a hunter is inspected. */
+    CLOUD.api.getUserProfile(uidNow).then((profile) => {
+      renderProfileModal(uidNow, profile || fromList);
+      openModal('profileModal');
+    }).catch((err) => {
+      console.warn('Profile read failed:', err);
+      renderProfileModal(uidNow, fromList);
+      openModal('profileModal');
+    });
+    return;
+  }
+  let raw = (fromList && !fromList.__summary) ? fromList : (cached || fromList || null);
+  if (isOwn && CLOUD.linked) raw = buildPublicProfile();
   if (raw) {
     renderProfileModal(uidNow, raw);
     openModal('profileModal');
     return;
   }
-  if (CLOUD.api && CLOUD.api.available && typeof CLOUD.api.getUserProfile === 'function') {
+  if (canFetch) {
     CLOUD.api.getUserProfile(uidNow).then((profile) => {
       if (!profile) { showToast('Profile unavailable', 'This hunter’s public profile could not be loaded.', 'amber', 4200, 'warning'); return; }
       renderProfileModal(uidNow, profile);

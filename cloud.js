@@ -12,6 +12,105 @@ const api = {
   reason: ''
 };
 
+/* Progress documents are stored gzip-compressed as Firestore bytes, which cuts
+   storage by ~70–85% versus raw stateJson text and raises the effective ledger
+   capacity while keeping the document limit safe. Legacy stateJson docs still
+   decode and are migrated on the next save. */
+const PROGRESS_DOC_MAX_BYTES = 900000;
+const progressCodec = (() => {
+  const supported = typeof CompressionStream === 'function'
+    && typeof DecompressionStream === 'function'
+    && typeof Blob === 'function'
+    && typeof Response === 'function';
+  const bytesOf = (value) => {
+    if (!value) return null;
+    if (value instanceof Uint8Array) return value;
+    if (typeof value.toUint8Array === 'function') return value.toUint8Array();
+    if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    if (value instanceof ArrayBuffer) return new Uint8Array(value);
+    return null;
+  };
+  const textOf = async (stream) => new Response(stream).text();
+  const pack = async (text) => {
+    const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+    const buf = await new Response(stream).arrayBuffer();
+    return new Uint8Array(buf);
+  };
+  const unpack = async (bytes) => {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const text = await textOf(stream);
+    if (!text) throw new Error('Empty progress payload');
+    return text;
+  };
+  const encode = async (payload) => {
+    const meta = {
+      updatedAt: Number(payload.updatedAt) || Date.now(),
+      deviceId: String(payload.deviceId || ''),
+      appVersion: String(payload.appVersion || '')
+    };
+    const json = typeof payload.stateJson === 'string' ? payload.stateJson : '';
+    if (supported) {
+      try {
+        const packed = await pack(json);
+        /* Firestore documents cap at 1 MiB; bytes + a small metadata margin.
+           Keep a tiny stateJson sentinel so an older cached app tab that only
+           knows stateJson fails to parse instead of treating the doc as empty
+           and overwriting real progress. */
+        if (packed.byteLength + 300 > PROGRESS_DOC_MAX_BYTES) {
+          throw Object.assign(new Error('Progress payload exceeds the Firestore document budget.'), { code: 'progress/too-large' });
+        }
+        return Object.assign({ statePack: packed, stateJson: 'gz' }, meta);
+      } catch (err) {
+        if (err && err.code === 'progress/too-large') throw err;
+        /* Fall through to the legacy text format if compression itself failed. */
+      }
+    }
+    const legacy = Object.assign({ stateJson: json }, meta);
+    if (json.length + 300 > PROGRESS_DOC_MAX_BYTES) {
+      throw Object.assign(new Error('Progress payload exceeds the Firestore document budget.'), { code: 'progress/too-large' });
+    }
+    return legacy;
+  };
+  const decode = async (doc) => {
+    if (!doc || typeof doc !== 'object') return null;
+    const packed = bytesOf(doc.statePack);
+    if (packed && packed.byteLength) {
+      let stateJson;
+      try { stateJson = await unpack(packed); }
+      catch (err) {
+        throw Object.assign(new Error('Stored progress could not be decoded.'), { code: 'progress/decode-failed', cause: err });
+      }
+      return {
+        stateJson,
+        updatedAt: Number(doc.updatedAt) || 0,
+        deviceId: String(doc.deviceId || ''),
+        appVersion: String(doc.appVersion || ''),
+        format: 2
+      };
+    }
+    if (typeof doc.stateJson === 'string') {
+      return {
+        stateJson: doc.stateJson,
+        updatedAt: Number(doc.updatedAt) || 0,
+        deviceId: String(doc.deviceId || ''),
+        appVersion: String(doc.appVersion || ''),
+        format: 1
+      };
+    }
+    return null;
+  };
+  return {
+    supported,
+    format: supported ? 2 : 1,
+    maxRawBytes: supported ? 2500000 : 900000,
+    maxDocBytes: PROGRESS_DOC_MAX_BYTES,
+    pack,
+    unpack,
+    encode,
+    decode
+  };
+})();
+
 if (isPlaceholder(cfg.apiKey) || isPlaceholder(cfg.projectId) || isPlaceholder(cfg.appId)) {
   api.reason = 'not-configured';
   announce();
@@ -55,6 +154,8 @@ async function bootFirebase() {
     Object.assign(api, {
       available: true,
       version: VERSION,
+      progressFormat: progressCodec.format,
+      maxRawProgressBytes: progressCodec.maxRawBytes,
 
       onAuth(callback) {
         return authSdk.onAuthStateChanged(auth, (user) => {
@@ -85,13 +186,13 @@ async function bootFirebase() {
         return authSdk.signOut(auth);
       },
 
-      /* ----- private progress document ----- */
+      /* ----- private progress document (gzip-compressed bytes) ----- */
       async getProgress(uid) {
         const snap = await dbSdk.getDoc(docPath(`progress/${uid}`));
-        return snap.exists() ? snap.data() : null;
+        return snap.exists() ? await progressCodec.decode(snap.data()) : null;
       },
       async saveProgress(uid, payload) {
-        await dbSdk.setDoc(docPath(`progress/${uid}`), payload);
+        await dbSdk.setDoc(docPath(`progress/${uid}`), await progressCodec.encode(payload));
       },
       async deleteProgress(uid) {
         await dbSdk.deleteDoc(docPath(`progress/${uid}`));
@@ -154,9 +255,19 @@ async function bootFirebase() {
         return true;
       },
       watchProgress(uid, onData, onError) {
+        let seq = 0;
         return dbSdk.onSnapshot(
           docPath(`progress/${uid}`),
-          (snap) => onData(snap.exists() ? snap.data() : null),
+          (snap) => {
+            const mine = ++seq;
+            if (!snap.exists()) { onData(null); return; }
+            progressCodec.decode(snap.data()).then((decoded) => {
+              if (mine === seq) onData(decoded);
+            }).catch((err) => {
+              console.warn('SOLO LEVEL: progress decode failed', err);
+              if (mine === seq && typeof onError === 'function') onError(err);
+            });
+          },
           (err) => { if (typeof onError === 'function') onError(err); }
         );
       },
@@ -167,7 +278,8 @@ async function bootFirebase() {
         return snap.exists() ? snap.data() : null;
       },
       async saveUserProfile(uid, profile) {
-        await dbSdk.setDoc(docPath(`users/${uid}`), profile, { merge: true });
+        /* Full overwrite (no merge) keeps the public doc minimal and drops any stale legacy fields. */
+        await dbSdk.setDoc(docPath(`users/${uid}`), profile);
       },
       watchUserProfile(uid, onData) {
         return dbSdk.onSnapshot(
@@ -199,18 +311,46 @@ async function bootFirebase() {
           (err) => { if (typeof onError === 'function') onError(err); }
         );
       },
-      /* Monthly board: equality-only query on monthKey (automatic single-field index),
-         then the app filters to the current month and sorts by monthXp. */
-      async listMonthlyLeaderboard(month, limitCount = 500) {
+      /* Monthly board: reads only the top 100 compact archived standing docs
+         for the month (single-field orderBy on monthXp) instead of scanning
+         up to 500 full hunter profiles. Falls back cleanly when no entries exist. */
+      standingEntry(uid, data) {
+        const src = data && typeof data === 'object' ? data : {};
+        const honors = /^\d{4}-\d{2}$/.test(String(src.honorMonth || '')) && [1, 2, 3].includes(Number(src.honorPlace))
+          ? [{ month: String(src.honorMonth), place: Number(src.honorPlace) }]
+          : [];
+        const achTitle = String(src.achTitle || '').slice(0, 48);
+        return {
+          uid,
+          id: uid,
+          __summary: true,
+          displayName: String(src.displayName || 'Hunter').slice(0, 40),
+          photoURL: /^https:\/\//i.test(String(src.photoURL || '')) ? String(src.photoURL).slice(0, 500) : '',
+          level: Math.max(1, Math.round(Number(src.level) || 1)),
+          rankCode: String(src.rankCode || 'F').slice(0, 4),
+          rankLabel: String(src.rankLabel || 'F-Rank').slice(0, 24),
+          xp: Math.max(0, Math.round(Number(src.xp) || 0)),
+          monthKey: String(src.month || ''),
+          monthXp: Math.max(0, Math.round(Number(src.monthXp) || 0)),
+          streak: Math.max(0, Math.round(Number(src.streak) || 0)),
+          passCount: Math.max(0, Math.min(120, Math.round(Number(src.passCount) || 0))),
+          achievements: { earned: 0, total: achTitle ? 1 : 0, title: achTitle, items: [] },
+          passes: [],
+          honors
+        };
+      },
+      async listMonthlyLeaderboard(month, limitCount = 100) {
         const safeMonth = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : '';
         if (!safeMonth) return [];
         const q = dbSdk.query(
-          dbSdk.collection(db, 'users'),
-          dbSdk.where('monthKey', '==', safeMonth),
-          dbSdk.limit(Math.max(1, Math.min(500, Number(limitCount) || 500)))
+          dbSdk.collection(db, 'monthlyStandings', safeMonth, 'entries'),
+          dbSdk.orderBy('monthXp', 'desc'),
+          dbSdk.limit(Math.max(1, Math.min(100, Number(limitCount) || 100)))
         );
         const snap = await dbSdk.getDocs(q);
-        return snap.docs.map((entry) => Object.assign({ uid: entry.id }, entry.data()));
+        return snap.docs
+          .map((entry) => api.standingEntry(entry.id, entry.data()))
+          .filter((entry) => entry.monthXp > 0);
       },
       watchMonthlyLeaderboard(month, limitCount, onData, onError) {
         const safeMonth = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : '';
@@ -219,19 +359,22 @@ async function bootFirebase() {
           return () => {};
         }
         const q = dbSdk.query(
-          dbSdk.collection(db, 'users'),
-          dbSdk.where('monthKey', '==', safeMonth),
-          dbSdk.limit(Math.max(1, Math.min(500, Number(limitCount) || 500)))
+          dbSdk.collection(db, 'monthlyStandings', safeMonth, 'entries'),
+          dbSdk.orderBy('monthXp', 'desc'),
+          dbSdk.limit(Math.max(1, Math.min(100, Number(limitCount) || 100)))
         );
         return dbSdk.onSnapshot(
           q,
-          (snap) => onData(snap.docs.map((entry) => Object.assign({ uid: entry.id }, entry.data()))),
+          (snap) => onData(snap.docs
+            .map((entry) => api.standingEntry(entry.id, entry.data()))
+            .filter((entry) => entry.monthXp > 0)),
           (err) => { if (typeof onError === 'function') onError(err); }
         );
       },
-      /* Monthly standings archive: each user writes only their own entry while
-         the month is active. After the month closes, clients read the top
-         entries here to award permanent titles (no Cloud Functions needed). */
+      /* Monthly standings archive: each user writes only their own compact
+         entry while the month is active. The same collection feeds the monthly
+         leaderboard and the permanent top-3 title check after the month ends.
+         Kept small (~15 scalar fields) so thousands of users stay cheap. */
       async saveMonthlyStanding(uid, month, standing = {}) {
         const safeMonth = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : '';
         const user = auth.currentUser;
@@ -239,6 +382,9 @@ async function bootFirebase() {
         if (!user || user.uid !== uid) {
           throw Object.assign(new Error('You are not signed in.'), { code: 'auth/not-signed-in' });
         }
+        const photo = String(standing.photoURL || '');
+        const honorMonth = /^\d{4}-\d{2}$/.test(String(standing.honorMonth || '')) ? String(standing.honorMonth) : '';
+        const honorPlace = [1, 2, 3].includes(Number(standing.honorPlace)) ? Number(standing.honorPlace) : 0;
         await dbSdk.setDoc(docPath(`monthlyStandings/${safeMonth}/entries/${uid}`), {
           uid,
           month: safeMonth,
@@ -246,6 +392,14 @@ async function bootFirebase() {
           xp: Math.max(0, Math.round(Number(standing.xp) || 0)),
           level: Math.max(1, Math.round(Number(standing.level) || 1)),
           displayName: String(standing.displayName || 'Hunter').slice(0, 40),
+          photoURL: /^https:\/\//i.test(photo) ? photo.slice(0, 500) : '',
+          rankCode: String(standing.rankCode || 'F').slice(0, 4),
+          rankLabel: String(standing.rankLabel || 'F-Rank').slice(0, 24),
+          achTitle: String(standing.achTitle || '').slice(0, 48),
+          streak: Math.max(0, Math.min(100000, Math.round(Number(standing.streak) || 0))),
+          passCount: Math.max(0, Math.min(120, Math.round(Number(standing.passCount) || 0))),
+          honorMonth,
+          honorPlace,
           updatedAt: Date.now()
         });
         return true;

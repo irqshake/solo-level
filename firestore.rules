@@ -43,7 +43,7 @@ service cloud.firestore {
       return data.keys().hasOnly([
           'displayName', 'photoURL', 'friendCode', 'level', 'rankCode', 'rankLabel',
           'xp', 'monthKey', 'monthXp', 'streak', 'weekMinutes', 'weekTasksDone', 'goalsCompleted', 'updatedAt',
-          'achievements', 'passes', 'honors'
+          'achievements', 'passes', 'passCount', 'honors'
         ])
         && data.displayName is string && data.displayName.size() <= 40
         && data.photoURL is string && data.photoURL.size() <= 500
@@ -69,6 +69,7 @@ service cloud.firestore {
         && data.achievements.title is string && data.achievements.title.size() <= 48
         && data.achievements.items is list && data.achievements.items.size() <= 64
         && data.passes is list && data.passes.size() <= 24
+        && (!data.keys().hasAny(['passCount']) || (data.passCount is number && data.passCount >= 0 && data.passCount <= 120))
         && (!data.keys().hasAny(['honors']) || (data.honors is list && data.honors.size() <= 120));
     }
     match /users/{ownerUid} {
@@ -94,14 +95,28 @@ service cloud.firestore {
       allow create, update: if signedIn()
         && me() == uid
         && month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
-        && request.resource.data.keys().hasOnly(['uid', 'month', 'monthXp', 'xp', 'level', 'displayName', 'updatedAt'])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'month', 'monthXp', 'xp', 'level', 'displayName', 'updatedAt',
+          'photoURL', 'rankCode', 'rankLabel', 'achTitle', 'streak', 'passCount', 'honorMonth', 'honorPlace'
+        ])
         && request.resource.data.uid == me()
         && request.resource.data.month == month
         && request.resource.data.monthXp is number && request.resource.data.monthXp >= 0 && request.resource.data.monthXp <= 100000000000
         && request.resource.data.xp is number && request.resource.data.xp >= 0 && request.resource.data.xp <= 100000000000
         && request.resource.data.level is number && request.resource.data.level >= 1 && request.resource.data.level <= 100000
         && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 40
-        && request.resource.data.updatedAt is number;
+        && request.resource.data.updatedAt is number
+        && (!request.resource.data.keys().hasAny(['photoURL']) || (
+          request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 500
+          && (request.resource.data.photoURL == '' || request.resource.data.photoURL.matches('^https://.*'))
+        ))
+        && (!request.resource.data.keys().hasAny(['rankCode']) || (request.resource.data.rankCode is string && request.resource.data.rankCode.size() <= 4))
+        && (!request.resource.data.keys().hasAny(['rankLabel']) || (request.resource.data.rankLabel is string && request.resource.data.rankLabel.size() <= 24))
+        && (!request.resource.data.keys().hasAny(['achTitle']) || (request.resource.data.achTitle is string && request.resource.data.achTitle.size() <= 48))
+        && (!request.resource.data.keys().hasAny(['streak']) || (request.resource.data.streak is number && request.resource.data.streak >= 0 && request.resource.data.streak <= 100000))
+        && (!request.resource.data.keys().hasAny(['passCount']) || (request.resource.data.passCount is number && request.resource.data.passCount >= 0 && request.resource.data.passCount <= 120))
+        && (!request.resource.data.keys().hasAny(['honorMonth']) || (request.resource.data.honorMonth is string && (request.resource.data.honorMonth == '' || request.resource.data.honorMonth.matches('^[0-9]{4}-(0[1-9]|1[0-2])$'))))
+        && (!request.resource.data.keys().hasAny(['honorPlace']) || (request.resource.data.honorPlace is number && request.resource.data.honorPlace >= 0 && request.resource.data.honorPlace <= 3));
       allow delete: if signedIn() && me() == uid;
     }
 
