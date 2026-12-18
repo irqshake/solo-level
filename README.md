@@ -19,28 +19,28 @@
 
 ## ✦ How to use
 
-**1. Open the app**  
+**1. Open the app**<br>
 Go to **[irqshake.github.io/solo-level](https://irqshake.github.io/solo-level/)** on your computer or phone.
 
-**2. Sign in with Google**  
+**2. Sign in with Google**<br>
 Your progress is tied to your Google account and loads automatically on every device.
 
-**3. Complete initialization**  
+**3. Complete initialization**<br>
 Choose your hunter name, daily focus target, and first objective.
 
-**4. Plan your day**  
+**4. Plan your day**<br>
 Open your active objective and add the tasks you want to finish today.
 
-**5. Start a focus session**  
+**5. Start a focus session**<br>
 Use the focus timer when you begin deep work. Complete tasks and sessions to earn XP.
 
-**6. Return daily**  
+**6. Return daily**<br>
 Protect your streak, climb hunter ranks, unlock achievements, and collect monthly pass rewards.
 
-**7. Compete and connect**  
+**7. Compete and connect**<br>
 Open **Leaderboard** to compare hunters. Use your friend code to add friends and inspect their profiles.
 
-**8. Manage your account**  
+**8. Manage your account**<br>
 In **Settings → Account & sync**, use **Sync now**, copy your friend code, or sign out. Under **Your data**, you can delete your progress or your account.
 
 ---
