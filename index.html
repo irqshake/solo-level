@@ -3332,9 +3332,7 @@ p{line-height:1.5}
       <section class="view" id="view-friends" data-view-panel="friends">
         <div class="view-intro">
           <div>
-            <span class="eyebrow">Allies</span>
-            <h2>Climb together.</h2>
-            <p>Add friends with a code and see each other’s level, rank, streak, and weekly focus. Only public stats are shared — never your goals, tasks, or journal.</p>
+            <h2>Friends</h2>
           </div>
         </div>
         <div id="friendsRoot"></div>
@@ -3343,8 +3341,6 @@ p{line-height:1.5}
         <div class="view-intro">
           <div>
             <span class="eyebrow">Global ranks</span>
-            <h2>See who’s climbing.</h2>
-            <p>Every signed-in hunter appears here, ranked by total XP. Open anyone’s profile to inspect their trophies and monthly passes. Only public stats are shown — your goals, tasks, and journal stay private.</p>
           </div>
         </div>
         <div id="leaderboardRoot"></div>
@@ -3800,7 +3796,7 @@ const PAGE_META = {
   dashboard: { title: 'Today',    eyebrow: 'Your day' },
   quests:    { title: 'Plan',     eyebrow: '' },
   analytics: { title: 'Progress', eyebrow: '' },
-  friends:   { title: 'Friends',  eyebrow: 'Allies' },
+  friends:   { title: 'Friends',  eyebrow: '' },
   leaderboard: { title: 'Leaderboard', eyebrow: 'Global ranks' }
 };
 const FAILURE_KINDS = {
@@ -8761,8 +8757,6 @@ function friendsHTML() {
     </article>`;
   }).join('') : '<div class="friend-empty">No friends yet. Share your friend code or enter theirs above to send a request.</div>';
 
-  const ownRank = currentRankTier();
-  const ws = weekStats(weekStartKey());
   return `
     <div class="friends-top">
       <div class="card friends-card">
@@ -8773,7 +8767,6 @@ function friendsHTML() {
           <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-copy-code"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-copy"/></svg>Copy code</button>
           <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-copy-invite"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-copy"/></svg>Copy invite link</button>
         </div>
-        <p class="cloud-note" style="margin-top:12px">Public profile: ${esc(`Level ${levelInfo().level} · ${ownRank.label} · ${formatXP(state.profile.xp)} XP · ${liveStreak()}-day streak · ${formatHours(ws.hours)} this week`)}. Your leaderboard profile also shows unlocked trophies and monthly passes. Nothing else is shared.</p>
       </div>
       <div class="card friends-card">
         <h3>Add a friend</h3>
