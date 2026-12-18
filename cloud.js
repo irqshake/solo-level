@@ -192,7 +192,13 @@ async function bootFirebase() {
         return snap.exists() ? await progressCodec.decode(snap.data()) : null;
       },
       async saveProgress(uid, payload) {
-        await dbSdk.setDoc(docPath(`progress/${uid}`), await progressCodec.encode(payload));
+        const encoded = await progressCodec.encode(payload);
+        /* The modular Firestore SDK only accepts its own Bytes wrapper for byte
+           fields; a native Uint8Array is rejected as an unsupported custom type. */
+        const doc = encoded.statePack instanceof Uint8Array
+          ? Object.assign({}, encoded, { statePack: dbSdk.Bytes.fromUint8Array(encoded.statePack) })
+          : encoded;
+        await dbSdk.setDoc(docPath(`progress/${uid}`), doc);
       },
       async deleteProgress(uid) {
         await dbSdk.deleteDoc(docPath(`progress/${uid}`));
