@@ -32,24 +32,50 @@ service cloud.firestore {
       allow read, write: if signedIn() && me() == ownerUid;
     }
 
-    /* ---------- public stats profile ----------
-       Readable by yourself, accepted friends, and the other side of a
-       pending request (so requests can show a name and avatar).
-       The users collection can never be listed/enumerated. */
+    /* ---------- public hunter profile + leaderboard ----------
+       Each doc lives at users/{uid} and holds only public, shareable data:
+       identity, aggregate stats, unlocked trophy names, and monthly passes.
+       Any signed-in hunter can read/list profiles for the global leaderboard
+       and profile inspector. Writes are owner-only and shape-validated.
+       Private data (goals, tasks, sessions, failure journal) lives in
+       progress/{uid} and is never written here. */
+    function validPublicProfile(data) {
+      return data.keys().hasOnly([
+          'displayName', 'photoURL', 'friendCode', 'level', 'rankCode', 'rankLabel',
+          'xp', 'streak', 'weekMinutes', 'weekTasksDone', 'goalsCompleted', 'updatedAt',
+          'achievements', 'passes'
+        ])
+        && data.displayName is string && data.displayName.size() <= 40
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && (data.photoURL == '' || data.photoURL.matches('^https://.*'))
+        && data.friendCode is string && data.friendCode.matches('^SOLO-[A-Z0-9]{4}$')
+        && data.level is number && data.level >= 1 && data.level <= 100000
+        && data.rankCode is string && data.rankCode.size() <= 4
+        && data.rankLabel is string && data.rankLabel.size() <= 24
+        && data.xp is number && data.xp >= 0 && data.xp <= 100000000000
+        && data.streak is number && data.streak >= 0 && data.streak <= 100000
+        && data.weekMinutes is number && data.weekMinutes >= 0 && data.weekMinutes <= 20000
+        && data.weekTasksDone is number && data.weekTasksDone >= 0 && data.weekTasksDone <= 1000
+        && data.goalsCompleted is number && data.goalsCompleted >= 0 && data.goalsCompleted <= 100000
+        && data.updatedAt is number
+        && data.achievements is map
+        && data.achievements.keys().hasOnly(['earned', 'total', 'title', 'items'])
+        && data.achievements.earned is number && data.achievements.earned >= 0 && data.achievements.earned <= 999
+        && data.achievements.total is number && data.achievements.total >= 0 && data.achievements.total <= 999
+        && data.achievements.title is string && data.achievements.title.size() <= 48
+        && data.achievements.items is list && data.achievements.items.size() <= 64
+        && data.passes is list && data.passes.size() <= 24;
+    }
     match /users/{ownerUid} {
-      allow get: if signedIn() && (
-        me() == ownerUid ||
-        areFriends(me(), ownerUid) ||
-        hasPendingRequest(me(), ownerUid)
-      );
-      allow list: if false;
+      allow get: if signedIn();
+      allow list: if signedIn();
       allow create: if signedIn()
         && me() == ownerUid
-        && request.resource.data.friendCode is string
-        && request.resource.data.friendCode.matches('^SOLO-[A-Z0-9]{4}$');
+        && validPublicProfile(request.resource.data);
       allow update: if signedIn()
         && me() == ownerUid
-        && request.resource.data.friendCode == resource.data.friendCode;
+        && request.resource.data.friendCode == resource.data.friendCode
+        && validPublicProfile(request.resource.data);
       allow delete: if signedIn() && me() == ownerUid;
     }
 

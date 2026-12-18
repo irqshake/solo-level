@@ -119,6 +119,29 @@ async function bootFirebase() {
         );
       },
 
+      /* ----- global leaderboard (public profile docs, ranked by XP) ----- */
+      async listLeaderboard(limitCount = 100) {
+        const q = dbSdk.query(
+          dbSdk.collection(db, 'users'),
+          dbSdk.orderBy('xp', 'desc'),
+          dbSdk.limit(Math.max(1, Math.min(100, Number(limitCount) || 100)))
+        );
+        const snap = await dbSdk.getDocs(q);
+        return snap.docs.map((entry) => Object.assign({ uid: entry.id }, entry.data()));
+      },
+      watchLeaderboard(limitCount, onData, onError) {
+        const q = dbSdk.query(
+          dbSdk.collection(db, 'users'),
+          dbSdk.orderBy('xp', 'desc'),
+          dbSdk.limit(Math.max(1, Math.min(100, Number(limitCount) || 100)))
+        );
+        return dbSdk.onSnapshot(
+          q,
+          (snap) => onData(snap.docs.map((entry) => Object.assign({ uid: entry.id }, entry.data()))),
+          (err) => { if (typeof onError === 'function') onError(err); }
+        );
+      },
+
       /* ----- friend codes ----- */
       async lookupFriendCode(code) {
         const snap = await dbSdk.getDoc(docPath(`friendCodes/${code}`));
