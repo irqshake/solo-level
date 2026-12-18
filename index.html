@@ -4716,15 +4716,13 @@ function claimMonthlyPass() {
   }
   const badge = monthlyBadgeMeta(month);
   const accountLevel = levelInfo().level;
-  const xp = currentMonthXp(month);
-  const passLevel = monthlyPassLevelForXP(xp);
   state.meta.monthlyPass[month] = {
     claimedAt: todayKey(), badgeKey: badge.key, accountLevel,
-    xp, level: passLevel, claimedLevels: [], mastered: false,
+    xp: 0, level: 1, claimedLevels: [], mastered: false,
     boostsLeft: 0, freezesLeft: 0, boostDate: null
   };
   if (!state.meta.monthlyBadges.some((entry) => entry.key === badge.key)) {
-    state.meta.monthlyBadges.push({ key: badge.key, month, label: badge.label, icon: badge.icon, level: accountLevel, passLevel, mastered: false, awardedAt: todayKey() });
+    state.meta.monthlyBadges.push({ key: badge.key, month, label: badge.label, icon: badge.icon, level: accountLevel, passLevel: 1, mastered: false, awardedAt: todayKey() });
   }
   saveState();
   renderAll();
