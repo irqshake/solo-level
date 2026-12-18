@@ -7526,7 +7526,7 @@ function buildPublicProfile() {
   const photo = String((CLOUD.user && CLOUD.user.photoURL) || '');
   const passes = publicPassList();
   return {
-    displayName: String(googleName || state.profile.name || 'Hunter').slice(0, 40),
+    displayName: String(state.profile.name || googleName || 'Hunter').slice(0, 40),
     photoURL: /^https:\/\//i.test(photo) ? photo.slice(0, 500) : '',
     friendCode: CLOUD.friendCode || '',
     level: clamp(Math.round(level.level) || 1, 1, 100000),
