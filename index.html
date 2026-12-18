@@ -401,6 +401,7 @@ ul,ol{margin:0;padding:0}
 .input-unit .input{padding-right:36px;font-family:var(--mono);font-size:14px}
 .input-unit .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:9.5px;color:var(--muted-2);pointer-events:none}
 .session-list{margin-top:15px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.session-list:empty{display:none}
 .session-list-label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted-2);text-transform:uppercase;margin-bottom:5px}
 .session-row{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:12.5px;border-bottom:1px solid var(--line-soft)}
 .session-row:last-child{border-bottom:none}
@@ -6278,6 +6279,11 @@ function addFocusSession(hoursRaw, goalId, sourceEl = null, questId = null) {
 async function deleteFocusSession(sessionId) {
   const session = state.sessions.find((s) => s.id === sessionId);
   if (!session) return;
+  if (session.date !== todayKey()) {
+    showToast('Session locked', 'Only sessions logged today can be removed.', 'amber', 3200, 'lock');
+    renderDashboard();
+    return;
+  }
   const ok = await askConfirm({
     eyebrow: 'Focus log', title: 'Remove this session?',
     message: `${formatHours(session.hours)} will be removed from today’s log and the XP it earned will be reversed.${session.questId ? ' If it completed a task, that task will reopen.' : ''}`,
