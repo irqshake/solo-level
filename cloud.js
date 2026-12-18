@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SOLO LEVEL — Firebase bridge (Google sign-in, Firestore progress, friends)
+   SOLO LEVEL — Firebase bridge (Google sign-in, Firestore progress)
    Loaded as an ES module from index.html after the main app script.
    Exposes window.SoloCloud and hands it to window.SoloCloudBridge.attach().
    Progress lives only in Firestore; if firebase-config.js still has
@@ -148,8 +148,6 @@ async function bootFirebase() {
     googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     const docPath = (name) => dbSdk.doc(db, name);
-    const requestId = (from, to) => `${from}_${to}`;
-    const friendshipId = (from, to) => `${from}_${to}`;
 
     Object.assign(api, {
       available: true,
@@ -204,7 +202,7 @@ async function bootFirebase() {
         await dbSdk.deleteDoc(docPath(`progress/${uid}`));
       },
       /* Permanently delete the signed-in account and every database record tied to it. */
-      async deleteAccount({ uid, friendCode, months } = {}) {
+      async deleteAccount({ uid, months } = {}) {
         const user = auth.currentUser;
         if (!user || (uid && user.uid !== uid)) {
           throw Object.assign(new Error('You are not signed in.'), { code: 'auth/not-signed-in' });
@@ -226,27 +224,14 @@ async function bootFirebase() {
           if (authTime && Date.now() - authTime < 4 * 60 * 1000) needsReauth = false;
         } catch { /* ask to confirm below */ }
         if (needsReauth) await reauthenticate();
-        /* Collect everything linked to this account, then remove it in one atomic batch. */
-        const [sentReq, recvReq, links] = await Promise.all([
-          dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'friendRequests'), dbSdk.where('from', '==', ownerUid))),
-          dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'friendRequests'), dbSdk.where('to', '==', ownerUid))),
-          dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'friendships'), dbSdk.where('members', 'array-contains', ownerUid)))
-        ]);
+        /* Delete this account's progress, public profile and standings in one atomic batch. */
         const batch = dbSdk.writeBatch(db);
         batch.delete(docPath(`progress/${ownerUid}`));
         batch.delete(docPath(`users/${ownerUid}`));
-        const code = String(friendCode || '').trim();
-        if (/^SOLO-[A-Z0-9]{4}$/.test(code)) batch.delete(docPath(`friendCodes/${code}`));
         const standingMonths = Array.from(new Set((Array.isArray(months) ? months : [])
           .map((month) => String(month || ''))
           .filter((month) => /^\d{4}-\d{2}$/.test(month)))).slice(0, 120);
         standingMonths.forEach((month) => batch.delete(docPath(`monthlyStandings/${month}/entries/${ownerUid}`)));
-        const seen = new Set();
-        sentReq.docs.concat(recvReq.docs, links.docs).forEach((entry) => {
-          if (!entry || seen.has(entry.ref.path)) return;
-          seen.add(entry.ref.path);
-          batch.delete(entry.ref);
-        });
         await batch.commit();
         try {
           await authSdk.deleteUser(user);
@@ -291,7 +276,7 @@ async function bootFirebase() {
         return dbSdk.onSnapshot(
           docPath(`users/${uid}`),
           (snap) => onData(snap.exists() ? snap.data() : null),
-          () => { /* permission revoked (e.g. request declined or unfriended) — ignore */ }
+          () => { /* ignore transient listener errors */ }
         );
       },
 
@@ -420,59 +405,6 @@ async function bootFirebase() {
         );
         const snap = await dbSdk.getDocs(q);
         return snap.docs.map((entry) => Object.assign({ uid: entry.id }, entry.data()));
-      },
-
-      /* ----- friend codes ----- */
-      async lookupFriendCode(code) {
-        const snap = await dbSdk.getDoc(docPath(`friendCodes/${code}`));
-        return snap.exists() ? (snap.data().uid || null) : null;
-      },
-      async claimFriendCode(uid, code) {
-        /* Rules only allow create, so a collision throws and the caller retries with a new code. */
-        await dbSdk.setDoc(docPath(`friendCodes/${code}`), { uid });
-      },
-
-      /* ----- friend requests ----- */
-      async sendFriendRequest(from, to) {
-        await dbSdk.setDoc(docPath(`friendRequests/${requestId(from, to)}`), {
-          from, to, createdAt: Date.now()
-        });
-      },
-      async deleteFriendRequest(from, to) {
-        await dbSdk.deleteDoc(docPath(`friendRequests/${requestId(from, to)}`));
-      },
-      async acceptFriendRequest(from, me) {
-        const batch = dbSdk.writeBatch(db);
-        batch.set(docPath(`friendships/${friendshipId(from, me)}`), {
-          requester: from,
-          addressee: me,
-          members: [from, me],
-          createdAt: Date.now()
-        });
-        batch.delete(docPath(`friendRequests/${requestId(from, me)}`));
-        await batch.commit();
-      },
-      watchFriendRequests(uid, kind, onData) {
-        const field = kind === 'incoming' ? 'to' : 'from';
-        const q = dbSdk.query(dbSdk.collection(db, 'friendRequests'), dbSdk.where(field, '==', uid));
-        return dbSdk.onSnapshot(
-          q,
-          (snap) => onData(snap.docs.map((entry) => Object.assign({ id: entry.id }, entry.data()))),
-          () => { /* ignore transient listener errors */ }
-        );
-      },
-
-      /* ----- friendships ----- */
-      watchFriendships(uid, onData) {
-        const q = dbSdk.query(dbSdk.collection(db, 'friendships'), dbSdk.where('members', 'array-contains', uid));
-        return dbSdk.onSnapshot(
-          q,
-          (snap) => onData(snap.docs.map((entry) => Object.assign({ id: entry.id }, entry.data()))),
-          () => { /* ignore transient listener errors */ }
-        );
-      },
-      async removeFriendship(id) {
-        await dbSdk.deleteDoc(docPath(`friendships/${id}`));
       }
     });
 

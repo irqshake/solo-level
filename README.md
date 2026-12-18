@@ -37,11 +37,11 @@ Use the focus timer when you begin deep work. Complete tasks and sessions to ear
 **6. Return daily**<br>
 Protect your streak, climb hunter ranks, unlock achievements, and collect monthly pass rewards.
 
-**7. Compete and connect**<br>
-In cloud mode, open **Leaderboard** to compare hunters. Use your friend code to add friends and inspect their profiles. Friends and Leaderboard require Google sign-in.
+**7. Compete**<br>
+In cloud mode, open **Leaderboard** to compare hunters and inspect their profiles. Leaderboard requires Google sign-in.
 
 **8. Manage your account**<br>
-In **Settings → Account & sync**, cloud users can use **Sync now**, copy their friend code, or sign out. Local users can sign in with Google from Settings to switch to cloud mode, delete their progress, or delete local data there.
+In **Settings → Account & sync**, cloud users can use **Sync now** or sign out. Local users can sign in with Google from Settings to switch to cloud mode, delete their progress, or delete local data there.
 
 ---
 

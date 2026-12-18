@@ -9,24 +9,6 @@ service cloud.firestore {
     function me() {
       return request.auth.uid;
     }
-    function pair(a, b) {
-      return a + '_' + b;
-    }
-    function friendshipDoc(a, b) {
-      let id = a + '_' + b;
-      return /databases/$(database)/documents/friendships/$(id);
-    }
-    function requestDoc(a, b) {
-      let id = a + '_' + b;
-      return /databases/$(database)/documents/friendRequests/$(id);
-    }
-    function areFriends(a, b) {
-      return exists(friendshipDoc(a, b)) || exists(friendshipDoc(b, a));
-    }
-    function hasPendingRequest(a, b) {
-      return exists(requestDoc(a, b)) || exists(requestDoc(b, a));
-    }
-
     /* ---------- private progress (the app state JSON) ---------- */
     match /progress/{ownerUid} {
       allow read, write: if signedIn() && me() == ownerUid;
@@ -41,14 +23,13 @@ service cloud.firestore {
        progress/{uid} and is never written here. */
     function validPublicProfile(data) {
       return data.keys().hasOnly([
-          'displayName', 'photoURL', 'friendCode', 'level', 'rankCode', 'rankLabel',
+          'displayName', 'photoURL', 'level', 'rankCode', 'rankLabel',
           'xp', 'monthKey', 'monthXp', 'streak', 'weekMinutes', 'weekTasksDone', 'goalsCompleted', 'updatedAt',
           'achievements', 'passes', 'passCount', 'honors'
         ])
         && data.displayName is string && data.displayName.size() <= 40
         && data.photoURL is string && data.photoURL.size() <= 500
         && (data.photoURL == '' || data.photoURL.matches('^https://.*'))
-        && data.friendCode is string && data.friendCode.matches('^SOLO-[A-Z0-9]{4}$')
         && data.level is number && data.level >= 1 && data.level <= 100000
         && data.rankCode is string && data.rankCode.size() <= 4
         && data.rankLabel is string && data.rankLabel.size() <= 24
@@ -80,7 +61,6 @@ service cloud.firestore {
         && validPublicProfile(request.resource.data);
       allow update: if signedIn()
         && me() == ownerUid
-        && request.resource.data.friendCode == resource.data.friendCode
         && validPublicProfile(request.resource.data);
       allow delete: if signedIn() && me() == ownerUid;
     }
@@ -118,54 +98,6 @@ service cloud.firestore {
         && (!request.resource.data.keys().hasAny(['honorMonth']) || (request.resource.data.honorMonth is string && (request.resource.data.honorMonth == '' || request.resource.data.honorMonth.matches('^[0-9]{4}-(0[1-9]|1[0-2])$'))))
         && (!request.resource.data.keys().hasAny(['honorPlace']) || (request.resource.data.honorPlace is number && request.resource.data.honorPlace >= 0 && request.resource.data.honorPlace <= 3));
       allow delete: if signedIn() && me() == uid;
-    }
-
-    /* ---------- friend codes: get-by-code only, no listing ---------- */
-    match /friendCodes/{code} {
-      allow get: if signedIn();
-      allow list: if false;
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid'])
-        && request.resource.data.uid == me();
-      allow delete: if signedIn() && resource.data.uid == me();
-      allow update: if false;
-    }
-
-    /* ---------- friend requests ---------- */
-    match /friendRequests/{reqId} {
-      allow get: if signedIn() && (me() == resource.data.from || me() == resource.data.to);
-      allow list: if signedIn() && (me() == resource.data.from || me() == resource.data.to);
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['from', 'to', 'createdAt'])
-        && request.resource.data.from == me()
-        && request.resource.data.to is string
-        && request.resource.data.to != me()
-        && !areFriends(request.resource.data.from, request.resource.data.to);
-      allow delete: if signedIn() && (me() == resource.data.from || me() == resource.data.to);
-      allow update: if signedIn()
-        && resource.data.from == me()
-        && resource.data.to != me()
-        && request.resource.data.keys().hasOnly(['from', 'to', 'createdAt'])
-        && request.resource.data.from == me()
-        && request.resource.data.to == resource.data.to
-        && !areFriends(me(), resource.data.to);
-    }
-
-    /* ---------- friendships ----------
-       Only the addressee can create one, and only while a matching pending
-       request exists. The document id must be "{requester}_{addressee}". */
-    match /friendships/{fid} {
-      allow get, list: if signedIn() && me() in resource.data.members;
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['requester', 'addressee', 'members', 'createdAt'])
-        && request.resource.data.addressee == me()
-        && request.resource.data.requester != me()
-        && request.resource.data.requester is string
-        && request.resource.data.members == [request.resource.data.requester, me()]
-        && fid == pair(request.resource.data.requester, me())
-        && exists(requestDoc(request.resource.data.requester, me()));
-      allow delete: if signedIn() && me() in resource.data.members;
-      allow update: if false;
     }
 
     /* Everything else is denied by default. */

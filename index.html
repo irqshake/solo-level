@@ -2778,7 +2778,7 @@ p{line-height:1.5}
   .bonus-review .btn{width:100%}
 }
 
-/* ---------- cloud sync, account & friends ---------- */
+/* ---------- cloud sync & account ---------- */
 .google-g{width:16px;height:16px;flex:none;display:block}
 .cloud-account{margin-top:13px;padding-top:12px;border-top:1px solid var(--line-soft)}
 .cloud-account[hidden]{display:none}
@@ -2809,8 +2809,6 @@ p{line-height:1.5}
 .cloud-actions{display:flex;flex-wrap:wrap;gap:8px}
 .cloud-note{font-size:11.5px;color:var(--muted-2);line-height:1.6}
 .cloud-note code{font-family:var(--mono);font-size:10.5px;color:var(--text-dim);background:var(--bg-deep);border:1px solid var(--line);border-radius:2px;padding:1px 5px}
-.cloud-code-box{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-deep)}
-.cloud-code{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:.12em;color:var(--text)}
 .cloud-callout{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-left:2px solid var(--amber);border-radius:var(--radius);background:rgba(245,158,11,.06);font-size:12px;color:var(--text-dim);line-height:1.55}
 .cloud-callout .ico{width:15px;height:15px;color:var(--amber);flex:none}
 .cloud-choice-list{display:flex;flex-direction:column;gap:10px}
@@ -2819,50 +2817,6 @@ p{line-height:1.5}
 .cloud-choice-card strong{font-size:13.5px;font-weight:600;color:var(--text)}
 .cloud-choice-card span{font-family:var(--mono);font-size:10px;color:var(--brass);letter-spacing:.03em}
 .cloud-choice-card small{font-size:11.5px;color:var(--muted);line-height:1.5}
-/* friends view */
-.friends-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
-.friends-card{padding:22px}
-.friends-card h3{font-family:var(--serif);font-size:21px;font-weight:500;letter-spacing:-.01em;line-height:1.2;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.friends-card .card-sub{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.6}
-.friend-code-row{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
-.friend-code-value{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:.14em;color:var(--text);padding:9px 13px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--bg-deep)}
-.friends-add-form{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-.friends-add-form .input{flex:1;min-width:150px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
-.friends-add-form .input::placeholder{text-transform:none;letter-spacing:0;font-family:var(--font)}
-.friend-requests{display:flex;flex-direction:column;gap:8px;margin-top:15px}
-.friend-req-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-deep);flex-wrap:wrap}
-.friend-req-copy{flex:1;min-width:130px}
-.friend-req-copy strong{display:block;font-size:13px;font-weight:600}
-.friend-req-copy span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
-.friend-req-actions{display:flex;gap:6px}
-.friends-section-title{display:flex;align-items:center;gap:9px;margin:24px 0 0;font-family:var(--serif);font-size:21px;font-weight:500;letter-spacing:-.01em}
-.friends-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px;margin-top:14px}
-.friends-grid .friend-empty{grid-column:1/-1}
-.friend-card{position:relative;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
-.friend-card:hover{border-color:var(--line-strong)}
-.friend-card-top{display:flex;align-items:center;gap:11px;min-width:0}
-.friend-card-top .cloud-avatar{width:40px;height:40px;font-size:14px}
-.friend-card-name{min-width:0;flex:1}
-.friend-card-name strong{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.friend-card-name span{display:block;font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.05em;margin-top:3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.friend-card-level{text-align:right;flex:none}
-.friend-card-level strong{display:block;font-family:var(--serif);font-size:26px;font-weight:400;line-height:1;letter-spacing:-.01em}
-.friend-card-level span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--muted-2);margin-top:4px;text-transform:uppercase}
-.friend-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line-soft)}
-.friend-stats div span{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--muted-2);text-transform:uppercase}
-.friend-stats div strong{display:block;font-size:12.5px;font-weight:600;color:var(--text-dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.friend-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
-.friend-card-actions{display:flex;align-items:center;gap:12px;flex:none}
-.friend-rank{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
-.friend-rank i{width:6px;height:6px;border-radius:50%;background:var(--rank,#A1A1AA);display:block;flex:none}
-.friend-empty{padding:26px 18px;border:1px dashed var(--line-strong);border-radius:var(--radius);text-align:center;color:var(--muted);font-size:12.5px;line-height:1.65}
-@media (max-width:900px){ .friends-top{grid-template-columns:1fr} }
-@media (max-width:680px){
-  .friends-card{padding:18px}
-  .friend-code-value{font-size:17px}
-  .friends-add-form .btn{flex:1}
-  .friends-grid{grid-template-columns:1fr}
-}
 /* leaderboard + hunter profile inspector */
 .lb-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .lb-toolbar .cloud-note{margin-right:auto}
@@ -3097,7 +3051,6 @@ p{line-height:1.5}
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 2h14M5 22h14M7 2v4a5 5 0 0 0 5 5 5 5 0 0 0 5-5V2M7 22v-4a5 5 0 0 1 5-5 5 5 0 0 1 5 5v4"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H7a4 4 0 0 1-.7-7.94A6 6 0 0 1 18 10.5a4.5 4.5 0 0 1-.5 8.5Z"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
@@ -3162,7 +3115,7 @@ p{line-height:1.5}
       <button class="nav-link" data-view="dashboard"><svg class="ico"><use href="#i-grid"/></svg>Today</button>
       <button class="nav-link" data-view="quests"><svg class="ico"><use href="#i-quests"/></svg>Plan</button>
       <button class="nav-link" data-view="analytics"><svg class="ico"><use href="#i-chart"/></svg>Progress</button>
-      <button class="nav-link" data-view="friends"><svg class="ico"><use href="#i-users"/></svg>Friends</button>
+      <button class="nav-link" data-view="events"><svg class="ico"><use href="#i-calendar"/></svg>Events</button>
       <button class="nav-link" data-view="leaderboard"><svg class="ico"><use href="#i-trophy"/></svg>Leaderboard</button>
     </nav>
     <div class="sidebar-foot">
@@ -3386,8 +3339,6 @@ p{line-height:1.5}
           <div class="rhythm-bars" id="rhythmBars"></div>
           <div class="rhythm-foot" id="rhythmFoot"></div>
         </div>
-        <div class="card monthly-card" id="monthlyCard"></div>
-        <div class="card mystery-card" id="mysteryCard"></div>
         <div class="card achievements-card">
           <div class="achievements-head">
             <div class="achievements-title">
@@ -3406,8 +3357,15 @@ p{line-height:1.5}
           <div class="achievements-groups" id="achievementsGrid"></div>
         </div>
       </section>
-      <section class="view" id="view-friends" data-view-panel="friends">
-        <div id="friendsRoot"></div>
+      <section class="view" id="view-events" data-view-panel="events">
+        <div class="view-intro">
+          <div>
+            <span class="eyebrow">Events</span>
+            <p>Monthly pass rewards and the weekly mystery cache.</p>
+          </div>
+        </div>
+        <div class="card monthly-card" id="monthlyCard"></div>
+        <div class="card mystery-card" id="mysteryCard"></div>
       </section>
       <section class="view" id="view-leaderboard" data-view-panel="leaderboard">
         <div id="leaderboardRoot"></div>
@@ -3420,7 +3378,7 @@ p{line-height:1.5}
   <button class="mobile-link" data-view="dashboard"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span>Today</span></button>
   <button class="mobile-link" data-view="quests"><svg class="ico" aria-hidden="true"><use href="#i-quests"/></svg><span>Plan</span></button>
   <button class="mobile-link" data-view="analytics"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Progress</span></button>
-  <button class="mobile-link" data-view="friends"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span>Friends</span></button>
+  <button class="mobile-link" data-view="events"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>Events</span></button>
   <button class="mobile-link" data-view="leaderboard"><svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg><span>Ranks</span></button>
 </nav>
 
@@ -3794,7 +3752,7 @@ const PAGE_META = {
   dashboard: { title: 'Today',    eyebrow: 'Your day' },
   quests:    { title: 'Plan',     eyebrow: '' },
   analytics: { title: 'Progress', eyebrow: '' },
-  friends:   { title: 'Friends',  eyebrow: '' },
+  events:    { title: 'Events',   eyebrow: '' },
   leaderboard: { title: 'Leaderboard', eyebrow: '' }
 };
 const CHECKLIST_ITEMS = [
@@ -5293,7 +5251,7 @@ function activateSurge() {
 function showMonthlyPassList() {
   const badges = state.meta.monthlyBadges.slice().sort((a, b) => String(b.month).localeCompare(String(a.month)));
   if (!badges.length) {
-    showToast('No monthly passes yet', 'Claim this month’s pass in Progress to start your monthly vault.', 'info', 4400, 'calendar');
+    showToast('No monthly passes yet', 'Claim this month’s pass in Events to start your monthly vault.', 'info', 4400, 'calendar');
     return;
   }
   const lines = badges.map((entry) => `${entry.label} · Lv ${entry.passLevel || 1}${entry.mastered ? ' ★' : ''}`).join(' · ');
@@ -6328,7 +6286,12 @@ function renderAll() {
   renderQuests();
   renderGoals();
   renderAnalytics();
+  renderEvents();
   syncFocusContextUI();
+}
+function renderEvents() {
+  renderMonthlyCard();
+  renderMysteryCard();
 }
 function renderShell() {
   const level = levelInfo();
@@ -6363,7 +6326,7 @@ function renderShell() {
   $('#navXpFill').style.width = `${level.pct}%`;
   $('#navXpText').textContent = `${formatXP(level.into)} / ${formatXP(level.need)} XP`;
   $$('.nav-link[data-view], .mobile-link[data-view]').forEach((button) => {
-    if (LOCAL_MODE && (button.dataset.view === 'friends' || button.dataset.view === 'leaderboard')) {
+    if (LOCAL_MODE && button.dataset.view === 'leaderboard') {
       button.hidden = true;
       return;
     }
@@ -6834,8 +6797,6 @@ function renderAnalytics() {
   if (shell.scrollWidth > shell.clientWidth + 2) shell.scrollLeft = shell.scrollWidth;
   renderAllocation();
   renderRhythm();
-  renderMonthlyCard();
-  renderMysteryCard();
   renderAchievements();
   renderLootShelf();
 }
@@ -7104,14 +7065,14 @@ function switchView(view) {
   const scrollToGoals = view === 'goals';
   if (view === 'goals') view = 'quests';
   if (!PAGE_META[view]) return;
-  if (LOCAL_MODE && (view === 'friends' || view === 'leaderboard')) {
-    showToast('Google sign-in required', 'Friends and Leaderboard are available in cloud mode only.', 'amber', 4200, 'cloud');
+  if (LOCAL_MODE && view === 'leaderboard') {
+    showToast('Google sign-in required', 'Leaderboard is available in cloud mode only.', 'amber', 4200, 'cloud');
     return;
   }
   activeView = view;
   $$('.view').forEach((section) => section.classList.toggle('active', section.dataset.viewPanel === view));
   renderShell();
-  if (view === 'friends') renderFriends();
+  if (view === 'events') renderEvents();
   if (view === 'leaderboard') {
     if (CLOUD.user && CLOUD.monthlyLeaderboardMonth && CLOUD.monthlyLeaderboardMonth !== currentMonthKey()) cloudStartLeaderboard(CLOUD.user.uid);
     renderLeaderboard();
@@ -7719,7 +7680,7 @@ async function deleteProgressAndReset() {
     eyebrow: 'Your data', title: 'Delete your progress?',
     message: LOCAL_MODE
       ? 'This deletes your local progress and resets your ledger to a clean slate: goals, tasks, focus sessions, streaks, XP, achievements, and settings. Your monthly titles stay.'
-      : 'This deletes your progress data and resets your ledger to a clean slate: goals, tasks, focus sessions, streaks, XP, achievements, and settings. Your account, friend code, friends, public profile, and monthly titles stay.',
+      : 'This deletes your progress data and resets your ledger to a clean slate: goals, tasks, focus sessions, streaks, XP, achievements, and settings. Your account, public profile, and monthly titles stay.',
     confirmLabel: 'Delete progress', tone: 'danger',
     requireText: 'RESET', inputLabel: 'Type to confirm', hint: 'Type RESET exactly. This cannot be undone.'
   });
@@ -7770,7 +7731,7 @@ async function deleteProgressAndReset() {
   }
 }
 
-/* ---------- cloud sync + friends (Firebase via cloud.js) ---------- */
+/* ---------- cloud sync + account (Firebase via cloud.js) ---------- */
 const GOOGLE_G_SVG = '<svg class="google-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4c-7.7 0-14.4 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.2 34.7 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4 5.5l6.3 5.3C41.1 35.8 44 30.4 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const CLOUD = {
   api: null,
@@ -7785,12 +7746,7 @@ const CLOUD = {
   deviceId: '',
   activeUid: null,
   authSeq: 0,
-  friendCode: null,
-  friends: [],
-  requests: { incoming: [], outgoing: [] },
-  profiles: {},
   unsubs: [],
-  profileUnsubs: new Map(),
   leaderboard: [],
   leaderboardStatus: 'idle',
   leaderboardError: '',
@@ -7806,7 +7762,6 @@ const CLOUD = {
   lastSyncedAt: 0,
   lastProfileSig: '',
   syncedSig: '',
-  inviteCode: '',
   lastError: '',
   signingIn: false,
   welcomePending: false,
@@ -7833,45 +7788,9 @@ function cloudStateSignature() {
   try { return cloudHashString(JSON.stringify(state)); }
   catch { return ''; }
 }
-function normalizeFriendCode(raw) {
-  let code = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
-  if (/^[A-Z0-9]{4}$/.test(code)) code = 'SOLO-' + code;
-  return /^SOLO-[A-Z0-9]{4}$/.test(code) ? code : '';
-}
-function cloudRandomCode(len) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let out = '';
-  if (window.crypto && window.crypto.getRandomValues) {
-    const buf = new Uint8Array(len);
-    window.crypto.getRandomValues(buf);
-    for (let i = 0; i < len; i += 1) out += chars[buf[i] % chars.length];
-  } else {
-    for (let i = 0; i < len; i += 1) out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return out;
-}
 function cloudSignedIn() { return Boolean(CLOUD.user && CLOUD.api && CLOUD.api.available); }
 function cloudInitialMeta() {
   CLOUD.deviceId = uid('dev');
-  cloudCaptureInvite();
-}
-function cloudCaptureInvite() {
-  try {
-    const params = new URLSearchParams(location.search);
-    const raw = params.get('add');
-    if (!raw) return;
-    const code = normalizeFriendCode(raw);
-    if (code) CLOUD.inviteCode = code;
-  } catch { /* noop */ }
-}
-function cloudClearInviteParam() {
-  try {
-    const params = new URLSearchParams(location.search);
-    if (!params.has('add')) return;
-    params.delete('add');
-    const qs = params.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
-  } catch { /* noop */ }
 }
 function cloudRelativeTime(ms) {
   const diff = Math.max(0, Date.now() - Number(ms || 0));
@@ -7944,7 +7863,7 @@ function renderCloudGate() {
     buttons = `<button class="btn btn-primary" type="button" data-action="local-start">Continue locally</button><button class="btn btn-ghost" type="button" data-action="cloud-gate-reload">Reload</button>`;
   } else if (mode === 'signed-out') {
     heading = 'Sign in to continue';
-    body = 'Sign in with Google to sync your progress across devices and unlock Friends and the Leaderboard. Or continue locally and keep your progress in this browser.';
+    body = 'Sign in with Google to sync your progress across devices and unlock the Leaderboard. Or continue locally and keep your progress in this browser.';
     const busy = Boolean(CLOUD.signingIn);
     buttons = `<button class="btn btn-primary btn-lg google-btn" type="button" data-action="cloud-signin" ${busy ? 'disabled' : ''}>${GOOGLE_G_SVG}${busy ? 'Waiting for Google…' : 'Continue with Google'}</button>${localButton}`;
     foot = 'Local mode saves progress in this browser only.';
@@ -8034,7 +7953,6 @@ function buildPublicProfile() {
   return {
     displayName: String(state.profile.name || googleName || 'Hunter').slice(0, 40),
     photoURL: /^https:\/\//i.test(photo) ? photo.slice(0, 500) : '',
-    friendCode: CLOUD.friendCode || '',
     level: clamp(Math.round(level.level) || 1, 1, 100000),
     rankCode: String(rank.code || 'F').slice(0, 4),
     rankLabel: String(rank.label || 'F-Rank').slice(0, 24),
@@ -8057,11 +7975,11 @@ function publicProfileSignature(p) {
   const items = Array.isArray(ach.items) ? ach.items.map((item) => `${item.title}:${item.icon}`).join(',') : '';
   const passes = Array.isArray(p.passes) ? p.passes.map((entry) => `${entry.month}:${entry.passLevel}:${entry.mastered ? 1 : 0}`).join(',') : '';
   const honors = Array.isArray(p.honors) ? p.honors.map((entry) => `${entry.month}:${entry.place}`).join(',') : '';
-  return [p.displayName, p.photoURL, p.friendCode, p.level, p.rankCode, p.xp, p.streak, p.weekMinutes, p.weekTasksDone, p.goalsCompleted,
+  return [p.displayName, p.photoURL, p.level, p.rankCode, p.xp, p.streak, p.weekMinutes, p.weekTasksDone, p.goalsCompleted,
     ach.earned, ach.total, ach.title, items, passes, p.passCount, honors, p.monthKey, p.monthXp].join('|');
 }
 async function cloudPublishProfile() {
-  if (!cloudSignedIn() || !CLOUD.linked || !CLOUD.friendCode) return;
+  if (!cloudSignedIn() || !CLOUD.linked) return;
   const profile = buildPublicProfile();
   const sig = publicProfileSignature(profile);
   if (sig === CLOUD.lastProfileSig) return;
@@ -8192,7 +8110,6 @@ function cloudApplyRemote(remote, { silent = false, initial = false } = {}) {
   if (hadLegacyFailures) CLOUD.legacyPurge = true;
   if (CLOUD.user) CLOUD.linked = true;
   renderAll();
-  if (activeView === 'friends') renderFriends();
   if (activeView === 'leaderboard') renderLeaderboard();
   if (CLOUD.ready) cloudSetStatus('synced');
   if (!initial) {
@@ -8232,26 +8149,12 @@ function cloudHandleSnapshot(data) {
 function cloudTeardownRealtime() {
   CLOUD.unsubs.forEach((fn) => { try { fn(); } catch { /* noop */ } });
   CLOUD.unsubs = [];
-  CLOUD.profileUnsubs.forEach((fn) => { try { fn(); } catch { /* noop */ } });
-  CLOUD.profileUnsubs.clear();
   cloudStopLeaderboard();
   clearTimeout(CLOUD.pushTimer);
   CLOUD.pushTimer = null;
 }
 
-/* ----- friend code + auth lifecycle ----- */
-async function cloudEnsureFriendCode(uidNow) {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const code = 'SOLO-' + cloudRandomCode(4);
-    try {
-      const existing = await CLOUD.api.lookupFriendCode(code);
-      if (existing && existing !== uidNow) continue;
-      if (!existing) await CLOUD.api.claimFriendCode(uidNow, code);
-      return code;
-    } catch (err) { console.warn('Friend code attempt failed:', err); }
-  }
-  throw new Error('Could not create a friend code.');
-}
+/* ----- auth lifecycle ----- */
 async function cloudSignIn() {
   if (!CLOUD.api || !CLOUD.api.available) {
     showToast('Cloud unavailable', 'Cloud storage is required. Add your Firebase keys to firebase-config.js and reload.', 'amber', 5600, 'cloud');
@@ -8321,7 +8224,7 @@ async function cloudDeleteAccount() {
   if (!cloudSignedIn()) return;
   const ok = await askConfirm({
     eyebrow: 'Your data', title: 'Delete your account?',
-    message: 'This permanently deletes your SOLO LEVEL account and everything in the database for it: progress, public profile and leaderboard entry, monthly standings and titles, friend code, friendships, and pending friend requests. Your Google sign-in for SOLO LEVEL is removed too. This cannot be undone.',
+    message: 'This permanently deletes your SOLO LEVEL account and everything in the database for it: progress, public profile and leaderboard entry, and monthly standings and titles. Your Google sign-in for SOLO LEVEL is removed too. This cannot be undone.',
     confirmLabel: 'Delete account', tone: 'danger',
     requireText: 'DELETE', inputLabel: 'Type to confirm', hint: 'Type DELETE exactly. This cannot be undone.'
   });
@@ -8332,7 +8235,7 @@ async function cloudDeleteAccount() {
   CLOUD.pushSeq += 1;
   closeModal('settingsModal');
   try {
-    await CLOUD.api.deleteAccount({ uid: uidNow, friendCode: CLOUD.friendCode, months: Array.from(new Set(Object.keys(state.meta.monthXp || {}).concat(Object.keys(state.meta.monthlyHonors || {}), [currentMonthKey()]))) });
+    await CLOUD.api.deleteAccount({ uid: uidNow, months: Array.from(new Set(Object.keys(state.meta.monthXp || {}).concat(Object.keys(state.meta.monthlyHonors || {}), [currentMonthKey()]))) });
     showToast('Account deleted', 'Your account and all cloud data were permanently removed.', 'success', 4600, 'trash');
   } catch (err) {
     console.warn('Delete account failed:', err);
@@ -8439,7 +8342,6 @@ function cloudEnterApp() {
     }, 120);
   }
   renderCloudAccount();
-  renderFriends();
   renderLeaderboard();
   if (CLOUD.legacyPurge) {
     CLOUD.legacyPurge = false;
@@ -8483,8 +8385,8 @@ async function cloudHandleAuth(user, { force = false } = {}) {
     cloudTeardownRealtime();
     clearTimeout(CLOUD.pushTimer); CLOUD.pushTimer = null; CLOUD.pushSeq += 1;
     CLOUD.user = null; CLOUD.ready = false; CLOUD.linked = false; CLOUD.dirty = false; CLOUD.legacyPurge = false; CLOUD.resetInFlight = false;
-    CLOUD.activeUid = null; CLOUD.friendCode = null;
-    CLOUD.friends = []; CLOUD.requests = { incoming: [], outgoing: [] }; CLOUD.profiles = {}; CLOUD.lastProfileSig = '';
+    CLOUD.activeUid = null;
+    CLOUD.lastProfileSig = '';
     CLOUD.leaderboard = []; CLOUD.leaderboardStatus = 'idle'; CLOUD.leaderboardError = '';
     CLOUD.monthlyLeaderboard = []; CLOUD.monthlyLeaderboardMonth = ''; CLOUD.monthlyLeaderboardStatus = 'idle'; CLOUD.monthlyLeaderboardError = '';
     CLOUD.honorChecked = new Set(); CLOUD.honorCheckInFlight = false;
@@ -8493,7 +8395,6 @@ async function cloudHandleAuth(user, { force = false } = {}) {
     cloudResetSession();
     cloudShowGate('signed-out');
     renderCloudAccount();
-    renderFriends();
     renderLeaderboard();
     return;
   }
@@ -8506,24 +8407,15 @@ async function cloudHandleAuth(user, { force = false } = {}) {
   CLOUD.user = { uid: user.uid, displayName: user.displayName || '', email: user.email || '', photoURL: user.photoURL || '' };
   CLOUD.ready = false; CLOUD.linked = false; CLOUD.dirty = false; CLOUD.applyingRemote = false; CLOUD.legacyPurge = false; CLOUD.resetInFlight = false;
   CLOUD.status = 'syncing'; CLOUD.lastError = ''; CLOUD.lastErrorOffline = false;
-  CLOUD.friendCode = null; CLOUD.friends = []; CLOUD.requests = { incoming: [], outgoing: [] };
-  CLOUD.profiles = {}; CLOUD.lastProfileSig = ''; CLOUD.lastRemoteAt = 0; CLOUD.lastSyncedAt = 0;
+  CLOUD.lastProfileSig = ''; CLOUD.lastRemoteAt = 0; CLOUD.lastSyncedAt = 0;
   CLOUD.leaderboard = []; CLOUD.leaderboardStatus = 'idle'; CLOUD.leaderboardError = '';
   CLOUD.monthlyLeaderboard = []; CLOUD.monthlyLeaderboardMonth = ''; CLOUD.monthlyLeaderboardStatus = 'idle'; CLOUD.monthlyLeaderboardError = '';
   CLOUD.honorChecked = new Set(); CLOUD.honorCheckInFlight = false;
   cloudResetSession();
   cloudShowGate('loading');
-  renderCloudAccount(); renderFriends(); renderLeaderboard();
+  renderCloudAccount(); renderLeaderboard();
   try {
     if (navigator.onLine === false) { const off = new Error('offline'); off.offline = true; throw off; }
-    let profile = null;
-    try { profile = await CLOUD.api.getUserProfile(user.uid); } catch (err) { console.warn('Profile read failed:', err); }
-    if (seq !== CLOUD.authSeq) return;
-    let code = profile && typeof profile.friendCode === 'string' && /^SOLO-[A-Z0-9]{4}$/.test(profile.friendCode) ? profile.friendCode : '';
-    if (!code) code = await cloudEnsureFriendCode(user.uid);
-    if (seq !== CLOUD.authSeq) return;
-    CLOUD.friendCode = code;
-
     const remote = await CLOUD.api.getProgress(user.uid);
     if (seq !== CLOUD.authSeq) return;
     const hasRemote = Boolean(remote && typeof remote.stateJson === 'string');
@@ -8538,7 +8430,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
       cloudSetStatus('synced');
       cloudEnterApp();
       cloudSubscribeProgress(user.uid);
-      cloudStartFriends(user.uid);
+      cloudStartLeaderboard(user.uid);
       cloudPublishProfile();
     } else {
       CLOUD.linked = true;
@@ -8555,7 +8447,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
       cloudSetStatus('synced');
       cloudEnterApp();
       cloudSubscribeProgress(user.uid);
-      cloudStartFriends(user.uid);
+      cloudStartLeaderboard(user.uid);
     }
     cloudResolveMonthlyHonors(user.uid);
     if (CLOUD.welcomePending) {
@@ -8577,82 +8469,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
     cloudShowGate(offline ? 'offline' : 'error', CLOUD.lastError);
   }
   renderCloudAccount();
-  renderFriends();
   renderLeaderboard();
-}
-
-/* ----- friends realtime ----- */
-function cloudEnsureProfile(uidNow) {
-  if (!uidNow || CLOUD.profileUnsubs.has(uidNow) || !CLOUD.api || !CLOUD.api.available) return;
-  const unsub = CLOUD.api.watchUserProfile(uidNow, (profile) => {
-    if (!profile) return;
-    CLOUD.profiles[uidNow] = profile;
-    renderFriends();
-  });
-  CLOUD.profileUnsubs.set(uidNow, unsub);
-}
-function cloudPruneProfileSubs() {
-  const needed = new Set();
-  CLOUD.friends.forEach((friend) => { if (friend && friend.uid) needed.add(friend.uid); });
-  CLOUD.requests.incoming.forEach((req) => { if (req && req.from) needed.add(req.from); });
-  CLOUD.requests.outgoing.forEach((req) => { if (req && req.to) needed.add(req.to); });
-  CLOUD.profileUnsubs.forEach((unsub, uidNow) => {
-    if (needed.has(uidNow)) return;
-    try { unsub(); } catch { /* noop */ }
-    CLOUD.profileUnsubs.delete(uidNow);
-  });
-}
-function cloudApplyFriendDocs(uidNow, docs) {
-  const list = [];
-  docs.forEach((entry) => {
-    const members = Array.isArray(entry.members) ? entry.members : [];
-    const other = members.find((member) => member && member !== uidNow);
-    if (!other) return;
-    list.push({ friendshipId: entry.id, uid: other, since: Number(entry.createdAt) || 0 });
-    cloudEnsureProfile(other);
-  });
-  list.sort((a, b) => {
-    const pa = CLOUD.profiles[a.uid] || {}; const pb = CLOUD.profiles[b.uid] || {};
-    return (Number(pb.xp) || 0) - (Number(pa.xp) || 0);
-  });
-  CLOUD.friends = list;
-  cloudPruneProfileSubs();
-  renderFriends();
-}
-function cloudStartFriends(uidNow) {
-  if (!CLOUD.api || !CLOUD.api.available) return;
-  CLOUD.unsubs.push(CLOUD.api.watchFriendRequests(uidNow, 'incoming', (docs) => {
-    if (!CLOUD.user || CLOUD.user.uid !== uidNow) return;
-    CLOUD.requests.incoming = docs.slice().sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-    CLOUD.requests.incoming.forEach((req) => cloudEnsureProfile(req.from));
-    cloudPruneProfileSubs();
-    renderFriends(); renderCloudAccount();
-  }));
-  CLOUD.unsubs.push(CLOUD.api.watchFriendRequests(uidNow, 'outgoing', (docs) => {
-    if (!CLOUD.user || CLOUD.user.uid !== uidNow) return;
-    CLOUD.requests.outgoing = docs.slice().sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-    CLOUD.requests.outgoing.forEach((req) => cloudEnsureProfile(req.to));
-    cloudPruneProfileSubs();
-    renderFriends();
-  }));
-  CLOUD.unsubs.push(CLOUD.api.watchFriendships(uidNow, (docs) => {
-    if (!CLOUD.user || CLOUD.user.uid !== uidNow) return;
-    cloudApplyFriendDocs(uidNow, docs);
-  }));
-  cloudStartLeaderboard(uidNow);
-  cloudMaybeHandleInvite();
-}
-function cloudMaybeHandleInvite() {
-  if (!CLOUD.inviteCode || !cloudSignedIn()) return;
-  const code = CLOUD.inviteCode;
-  CLOUD.inviteCode = '';
-  cloudClearInviteParam();
-  if (activeView !== 'friends') switchView('friends');
-  if (code === CLOUD.friendCode) {
-    showToast('That is your own invite link', 'Share it with a friend instead.', 'amber', 3800, 'info');
-    return;
-  }
-  setTimeout(() => { cloudSendRequestByCode(code); }, 450);
 }
 
 /* ----- global leaderboard + hunter profile inspector ----- */
@@ -8796,7 +8613,7 @@ function leaderboardHTML() {
   const me = CLOUD.user.uid;
   const ownIndex = entries.findIndex((entry) => entry.uid === me);
   let ownRow = '';
-  if (ownIndex < 0 && CLOUD.linked && CLOUD.friendCode) {
+  if (ownIndex < 0 && CLOUD.linked) {
     const ownEntry = normalizePublicProfile(me, buildPublicProfile());
     const ownOnBoard = mode !== 'month' || (ownEntry.monthKey === month && ownEntry.monthXp > 0);
     if (ownOnBoard) ownRow = `<div class="lb-me-pinned"><span class="lb-pin-label">Your standing · outside the top ${LEADERBOARD_LIMIT}</span>${leaderboardRowHTML(ownEntry, 0, mode)}</div>`;
@@ -8957,7 +8774,6 @@ async function cloudResolveMonthlyHonors(uidNow) {
   if (awarded.length && CLOUD.user && CLOUD.user.uid === uidNow) {
     saveState();
     renderAll();
-    if (activeView === 'friends') renderFriends();
     if (activeView === 'leaderboard') renderLeaderboard();
     const first = awarded[0];
     const titles = awarded.map((entry) => `“${monthlyHonorTitle(entry.month, entry.place)}”`);
@@ -9040,9 +8856,8 @@ function openProfileModal(uidNow) {
   if (!uidNow) return;
   const fromList = (CLOUD.leaderboard || []).concat(CLOUD.monthlyLeaderboard || []).find((entry) => entry && (entry.uid === uidNow || entry.id === uidNow));
   const isOwn = Boolean(CLOUD.user && CLOUD.user.uid === uidNow);
-  const cached = (CLOUD.profiles && CLOUD.profiles[uidNow]) || null;
   const canFetch = Boolean(CLOUD.api && CLOUD.api.available && typeof CLOUD.api.getUserProfile === 'function');
-  if (!cached && fromList && fromList.__summary && !isOwn && canFetch) {
+  if (fromList && fromList.__summary && !isOwn && canFetch) {
     /* Monthly leaderboard rows carry a compact summary; load the full public
        profile (trophies, passes, honors) only when a hunter is inspected. */
     CLOUD.api.getUserProfile(uidNow).then((profile) => {
@@ -9055,7 +8870,7 @@ function openProfileModal(uidNow) {
     });
     return;
   }
-  let raw = (fromList && !fromList.__summary) ? fromList : (cached || fromList || null);
+  let raw = (fromList && !fromList.__summary) ? fromList : null;
   if (isOwn && CLOUD.linked) raw = buildPublicProfile();
   if (raw) {
     renderProfileModal(uidNow, raw);
@@ -9076,102 +8891,7 @@ function openProfileModal(uidNow) {
   showToast('Profile unavailable', 'This hunter’s public profile could not be loaded.', 'amber', 4200, 'warning');
 }
 
-/* ----- friend actions ----- */
-async function cloudSendRequestByCode(rawCode) {
-  const code = normalizeFriendCode(rawCode);
-  if (!code) { showToast('Check the code', 'Friend codes look like SOLO-7K2Q.', 'error', 3800, 'warning'); return false; }
-  if (!cloudSignedIn()) { showToast('Sign in first', 'Sign in with Google to add friends.', 'amber', 4000, 'cloud'); return false; }
-  if (code === CLOUD.friendCode) { showToast('That is your code', 'Share it with a friend so they can add you.', 'amber', 3800, 'info'); return false; }
-  const uidNow = CLOUD.user.uid;
-  try {
-    const targetUid = await CLOUD.api.lookupFriendCode(code);
-    if (!targetUid) { showToast('Code not found', 'No one has that friend code. Double-check it with your friend.', 'error', 4400, 'warning'); return false; }
-    if (targetUid === uidNow) { showToast('That is your code', 'Share it with a friend so they can add you.', 'amber', 3800, 'info'); return false; }
-    if (CLOUD.friends.some((friend) => friend.uid === targetUid)) { showToast('Already friends', 'You two are already on each other’s friends list.', 'amber', 3800, 'users'); return false; }
-    if (CLOUD.requests.outgoing.some((req) => req.to === targetUid)) { showToast('Request already sent', 'Waiting for them to accept it.', 'amber', 3800, 'send'); return false; }
-    if (CLOUD.requests.incoming.some((req) => req.from === targetUid)) {
-      await CLOUD.api.acceptFriendRequest(targetUid, uidNow);
-      showToast('Friend added', 'You accepted their request. Stats are now shared.', 'success', 4200, 'users');
-      return true;
-    }
-    await CLOUD.api.sendFriendRequest(uidNow, targetUid);
-    showToast('Request sent', 'They will see it under Friends. Once accepted, you will both appear on each other’s lists.', 'success', 4600, 'send');
-    return true;
-  } catch (err) {
-    console.warn('Friend request failed:', err);
-    showToast('Could not send request', friendlyCloudError(err), 'error', 5400, 'warning');
-    return false;
-  }
-}
-async function cloudAcceptRequest(fromUid) {
-  if (!cloudSignedIn() || !fromUid) return;
-  try {
-    await CLOUD.api.acceptFriendRequest(fromUid, CLOUD.user.uid);
-    showToast('Friend added', 'Their public stats will appear on your friends list.', 'success', 4000, 'users');
-  } catch (err) {
-    console.warn('Accept request failed:', err);
-    showToast('Could not accept request', friendlyCloudError(err), 'error', 5200, 'warning');
-  }
-}
-async function cloudDeclineRequest(fromUid) {
-  if (!cloudSignedIn() || !fromUid) return;
-  try {
-    await CLOUD.api.deleteFriendRequest(fromUid, CLOUD.user.uid);
-    showToast('Request declined', 'They were not added to your friends list.', 'info', 3400, 'close');
-  } catch (err) { showToast('Could not decline request', friendlyCloudError(err), 'error', 5000, 'warning'); }
-}
-async function cloudCancelRequest(toUid) {
-  if (!cloudSignedIn() || !toUid) return;
-  try {
-    await CLOUD.api.deleteFriendRequest(CLOUD.user.uid, toUid);
-    showToast('Request cancelled', '', 'info', 3000, 'close');
-  } catch (err) { showToast('Could not cancel request', friendlyCloudError(err), 'error', 5000, 'warning'); }
-}
-async function cloudRemoveFriend(friendUid, friendshipId) {
-  if (!cloudSignedIn() || !friendshipId) return;
-  const friend = CLOUD.friends.find((entry) => entry.uid === friendUid);
-  const profile = CLOUD.profiles[friendUid] || {};
-  const ok = await askConfirm({
-    eyebrow: 'Friends', title: `Remove ${profile.displayName || (friend ? 'this friend' : 'friend')}?`,
-    message: 'They will disappear from your friends list and you will no longer see each other’s stats. You can add each other again later with a friend code.',
-    confirmLabel: 'Remove friend', tone: 'danger'
-  });
-  if (!ok) return;
-  try {
-    await CLOUD.api.removeFriendship(friendshipId);
-    CLOUD.friends = CLOUD.friends.filter((entry) => entry.friendshipId !== friendshipId);
-    renderFriends();
-    showToast('Friend removed', '', 'success', 3200, 'users');
-  } catch (err) {
-    console.warn('Remove friend failed:', err);
-    showToast('Could not remove friend', friendlyCloudError(err), 'error', 5000, 'warning');
-  }
-}
-async function cloudCopyText(value, title, message) {
-  if (!value) return;
-  try {
-    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value);
-    else {
-      const area = document.createElement('textarea');
-      area.value = value;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand('copy');
-      area.remove();
-    }
-    showToast(title, message || '', 'success', 3400, 'copy');
-  } catch {
-    showToast('Copy failed', 'Select the text and copy it manually.', 'amber', 3600, 'warning');
-  }
-}
-function cloudInviteLink() {
-  return `${location.origin}${location.pathname}?add=${encodeURIComponent(CLOUD.friendCode || '')}`;
-}
-
-/* ----- rendering: account, settings, friends ----- */
+/* ----- rendering: account & settings ----- */
 function cloudAvatarHTML(name, photoURL) {
   const safePhoto = typeof photoURL === 'string' && /^https:\/\//i.test(photoURL) ? photoURL : '';
   const clean = String(name || 'Hunter').trim() || 'Hunter';
@@ -9181,24 +8901,6 @@ function cloudAvatarHTML(name, photoURL) {
 }
 function cloudAccountLabel() {
   return state.profile.name || (CLOUD.user && (CLOUD.user.displayName || CLOUD.user.email)) || 'Hunter';
-}
-function cloudUpdateFriendsNavBadge() {
-  const count = !LOCAL_MODE && CLOUD.user ? CLOUD.requests.incoming.length : 0;
-  const badgeHosts = [
-    document.querySelector('.nav-link[data-view="friends"]'),
-    document.querySelector('.mobile-link[data-view="friends"]')
-  ].filter(Boolean);
-  badgeHosts.forEach((nav) => {
-    let badge = nav.querySelector('.nav-count');
-    if (!badge) { badge = document.createElement('span'); badge.className = 'nav-count'; nav.appendChild(badge); }
-    badge.textContent = count > 9 ? '9+' : String(count);
-    badge.hidden = count === 0;
-    if (count) {
-      const label = plural(count, 'friend request');
-      badge.title = label;
-      badge.setAttribute('aria-label', label);
-    }
-  });
 }
 function updateDataActionLabels() {
   const btn = $('#deleteAccountBtn');
@@ -9218,7 +8920,6 @@ function renderCloudAccount() {
     }
     const localSettings = $('#settingsModal');
     if (localSettings && localSettings.classList.contains('is-open')) renderCloudSettings();
-    cloudUpdateFriendsNavBadge();
     return;
   }
   const box = $('#sideAccount');
@@ -9241,7 +8942,6 @@ function renderCloudAccount() {
   }
   const settingsModal = $('#settingsModal');
   if (settingsModal && settingsModal.classList.contains('is-open')) renderCloudSettings();
-  cloudUpdateFriendsNavBadge();
 }
 function renderCloudSettings() {
   const box = $('#cloudSettingsBody');
@@ -9257,7 +8957,7 @@ function renderCloudSettings() {
         <div class="cloud-panel-copy"><strong>${esc(cloudAccountLabel())}</strong><span>Local mode</span></div>
       </div>
       <div class="cloud-status"><i class="cloud-dot is-${meta.key}"></i><span class="cloud-status-text">${esc(meta.label)}</span><span aria-hidden="true">·</span><span>${esc(meta.detail)}</span></div>
-      <p class="cloud-note">Your progress is saved only in this browser. Sign in with Google to sync across devices and unlock Friends and the Leaderboard. Your local progress stays saved in this browser.</p>
+      <p class="cloud-note">Your progress is saved only in this browser. Sign in with Google to sync across devices and unlock the Leaderboard. Your local progress stays saved in this browser.</p>
       <div class="cloud-actions">
         <button class="btn btn-primary" type="button" data-action="cloud-signin" ${canSignIn && !busy ? '' : 'disabled'}>${GOOGLE_G_SVG}${busy ? 'Waiting for Google…' : 'Sign in with Google'}</button>
       </div>
@@ -9287,117 +8987,11 @@ function renderCloudSettings() {
       <div class="cloud-panel-copy"><strong>${esc(cloudAccountLabel())}</strong><span>${esc(CLOUD.user.email || 'Google account')}</span></div>
     </div>
     <div class="cloud-status"><i class="cloud-dot is-${meta.key}"></i><span class="cloud-status-text">${esc(meta.label)}</span><span aria-hidden="true">·</span><span data-cloud-detail>${esc(meta.detail)}</span></div>
-    ${CLOUD.friendCode ? `<div class="cloud-code-box"><span class="cloud-code">${esc(CLOUD.friendCode)}</span><span class="cloud-note" style="margin-left:auto">Your friend code</span></div>` : ''}
     <div class="cloud-actions">
       <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-sync-now"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Sync now</button>
-      <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-copy-code" ${CLOUD.friendCode ? '' : 'hidden'}><svg class="ico ico-sm" aria-hidden="true"><use href="#i-copy"/></svg>Copy friend code</button>
       <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-signout"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
     </div>
   </div>`;
-}
-function friendsHTML() {
-  if (LOCAL_MODE) {
-    return `<div class="empty-state"><div class="empty-icon">${icon('users')}</div><h3>Friends needs Google sign-in</h3><p>Local mode keeps your progress in this browser. Friends are available in cloud mode with a Google account.</p></div>`;
-  }
-  const api = CLOUD.api;
-  if (!api || !api.available) {
-    return `<div class="empty-state"><div class="empty-icon">${icon('users')}</div><h3>Friends need cloud storage</h3><p>Cloud storage is not configured. Add your Firebase web app keys to <code>firebase-config.js</code> and reload. See <code>README.md</code>.</p></div>`;
-  }
-  if (!CLOUD.user) {
-    return `<div class="empty-state"><div class="empty-icon">${icon('users')}</div><h3>Sign in to add friends</h3><p>Sign in with Google to get your friend code, send requests, and compare public stats. Your goals and tasks always stay private.</p><button class="btn btn-primary" type="button" data-action="cloud-signin">${GOOGLE_G_SVG}Continue with Google</button></div>`;
-  }
-  const incoming = CLOUD.requests.incoming || [];
-  const outgoing = CLOUD.requests.outgoing || [];
-  const friends = CLOUD.friends || [];
-  const nameOf = (uidNow) => { const p = CLOUD.profiles[uidNow]; return (p && p.displayName) || 'Hunter'; };
-  const photoOf = (uidNow) => { const p = CLOUD.profiles[uidNow]; return (p && p.photoURL) || ''; };
-
-  const incomingHTML = incoming.map((req) => `
-    <div class="friend-req-row">
-      ${cloudAvatarHTML(nameOf(req.from), photoOf(req.from))}
-      <div class="friend-req-copy"><strong>${esc(nameOf(req.from))}</strong><span>Wants to be friends${req.createdAt ? ` · ${esc(formatDate(dateKey(new Date(Number(req.createdAt) || Date.now()))))}` : ''}</span></div>
-      <div class="friend-req-actions">
-        <button class="btn btn-primary btn-sm" type="button" data-action="friend-accept" data-uid="${esc(req.from)}">Accept</button>
-        <button class="btn btn-ghost btn-sm" type="button" data-action="friend-decline" data-uid="${esc(req.from)}">Decline</button>
-      </div>
-    </div>`).join('');
-  const outgoingHTML = outgoing.map((req) => `
-    <div class="friend-req-row">
-      ${cloudAvatarHTML(nameOf(req.to), photoOf(req.to))}
-      <div class="friend-req-copy"><strong>${esc(nameOf(req.to))}</strong><span>Request sent · waiting for them to accept</span></div>
-      <div class="friend-req-actions"><button class="btn btn-ghost btn-sm" type="button" data-action="friend-cancel" data-uid="${esc(req.to)}">Cancel</button></div>
-    </div>`).join('');
-  const requestsHTML = (incoming.length || outgoing.length) ? `
-    <div class="card friends-card" style="margin-top:16px">
-      <h3>Requests ${incoming.length ? `<span class="badge amber">${incoming.length} new</span>` : ''}</h3>
-      <p class="card-sub">Accept a request to share public stats and appear on each other’s friends list.</p>
-      <div class="friend-requests">${incomingHTML}${outgoingHTML}</div>
-    </div>` : '';
-
-  const friendsListHTML = friends.length ? friends.map((friend) => {
-    const p = CLOUD.profiles[friend.uid] || {};
-    const rankCode = String(p.rankCode || 'F').toUpperCase();
-    const rankLabel = p.rankLabel || `${rankCode}-Rank`;
-    const weekMinutes = Math.max(0, Number(p.weekMinutes) || 0);
-    const friendHonor = primaryMonthlyHonor(normalizeHonorList(p.honors));
-    return `<article class="friend-card">
-      <div class="friend-card-top">
-        ${cloudAvatarHTML(p.displayName || 'Hunter', p.photoURL)}
-        <div class="friend-card-name"><strong>${esc(p.displayName || 'Hunter')}</strong><span>${friendHonor ? `${esc(friendHonor.title)} · ` : ''}${esc(rankLabel)} · ${esc(formatXP(p.xp || 0))} XP</span></div>
-        <div class="friend-card-level"><strong>${esc(String(Math.max(1, Math.round(Number(p.level) || 1))))}</strong><span>Level</span></div>
-      </div>
-      <div class="friend-stats">
-        <div><span>Streak</span><strong>${esc(String(Math.max(0, Math.round(Number(p.streak) || 0))))}d</strong></div>
-        <div><span>This week</span><strong>${esc(formatHours(weekMinutes / 60))}</strong></div>
-        <div><span>Goals done</span><strong>${esc(String(Math.max(0, Math.round(Number(p.goalsCompleted) || 0))))}</strong></div>
-      </div>
-      <div class="friend-card-foot">
-        <span class="friend-rank rank-${esc(rankCode.toLowerCase())}"><i></i>${esc(rankLabel)}</span>
-        <span class="friend-card-actions">
-          <button class="text-btn" type="button" data-action="profile-open" data-uid="${esc(friend.uid)}">Profile</button>
-          <button class="text-btn" type="button" data-action="friend-remove" data-uid="${esc(friend.uid)}" data-friendship-id="${esc(friend.friendshipId)}">Remove</button>
-        </span>
-      </div>
-    </article>`;
-  }).join('') : '<div class="friend-empty">No friends yet. Share your friend code or enter theirs above to send a request.</div>';
-
-  return `
-    <div class="friends-top">
-      <div class="card friends-card">
-        <h3>Your friend code</h3>
-        <p class="card-sub">Share this code with a friend. When they enter it, you will get a request to accept.</p>
-        <div class="friend-code-row">
-          <span class="friend-code-value" id="friendCodeValue">${esc(CLOUD.friendCode || '····')}</span>
-          <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-copy-code"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-copy"/></svg>Copy code</button>
-          <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-copy-invite"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-copy"/></svg>Copy invite link</button>
-        </div>
-      </div>
-      <div class="card friends-card">
-        <h3>Add a friend</h3>
-        <p class="card-sub">Enter the friend code they shared with you, like <span class="mono">SOLO-7K2Q</span>.</p>
-        <form class="friends-add-form" id="addFriendForm" autocomplete="off">
-          <input class="input" id="addFriendCode" name="code" type="text" maxlength="12" placeholder="SOLO-XXXX" aria-label="Friend code" spellcheck="false" autocapitalize="characters">
-          <button class="btn btn-primary" id="addFriendBtn" type="submit"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-plus"/></svg>Send request</button>
-        </form>
-        <p class="cloud-note" style="margin-top:10px">If they already sent you a request, entering their code accepts it. Requests must be accepted before any stats are shared.</p>
-      </div>
-    </div>
-    ${requestsHTML}
-    <h2 class="friends-section-title">Your friends <span class="badge">${friends.length}</span></h2>
-    <div class="friends-grid">${friendsListHTML}</div>`;
-}
-function renderFriends() {
-  const root = $('#friendsRoot');
-  if (!root || activeView !== 'friends') return;
-  const input = $('#addFriendCode');
-  const typed = input ? input.value : '';
-  const wasFocused = Boolean(input && document.activeElement === input);
-  root.innerHTML = friendsHTML();
-  const next = $('#addFriendCode');
-  if (next && typed) {
-    next.value = typed;
-    if (wasFocused) next.focus({ preventScroll: true });
-  }
 }
 function cloudHandleAction(action, button) {
   switch (action) {
@@ -9409,30 +9003,10 @@ function cloudHandleAction(action, button) {
     case 'cloud-gate-retry': cloudRetryGate(); return true;
     case 'cloud-gate-reload': location.reload(); return true;
     case 'cloud-gate-signout': cloudSignOut({ confirm: false }); return true;
-    case 'cloud-copy-code': cloudCopyText(CLOUD.friendCode, 'Friend code copied', 'Send it to a friend so they can add you.'); return true;
-    case 'cloud-copy-invite': cloudCopyText(CLOUD.friendCode ? cloudInviteLink() : '', 'Invite link copied', 'When a friend opens it, your code is filled in for them.'); return true;
-    case 'friend-accept': cloudAcceptRequest(button.dataset.uid); return true;
-    case 'friend-decline': cloudDeclineRequest(button.dataset.uid); return true;
-    case 'friend-cancel': cloudCancelRequest(button.dataset.uid); return true;
-    case 'friend-remove': cloudRemoveFriend(button.dataset.uid, button.dataset.friendshipId); return true;
     case 'profile-open': openProfileModal(button.dataset.uid); return true;
     case 'leaderboard-refresh': cloudRefreshLeaderboard(); return true;
     default: return false;
   }
-}
-function cloudHandleAddFriendSubmit(event) {
-  event.preventDefault();
-  const form = event.target;
-  if (!form || form.id !== 'addFriendForm') return;
-  const input = document.getElementById('addFriendCode');
-  const btn = document.getElementById('addFriendBtn');
-  const raw = input ? input.value : '';
-  if (btn) { btn.disabled = true; btn.dataset.busy = '1'; }
-  cloudSendRequestByCode(raw).then((ok) => {
-    const currentInput = document.getElementById('addFriendCode');
-    if (ok && currentInput) currentInput.value = '';
-    renderFriends();
-  });
 }
 function cloudBoot() {
   if (LOCAL_MODE) {
@@ -9441,7 +9015,6 @@ function cloudBoot() {
     return;
   }
   cloudInitialMeta();
-  cloudCaptureInvite();
   renderCloudAccount();
   cloudShowGate('loading');
   if (!CLOUD.api) {
@@ -9467,7 +9040,6 @@ window.SoloCloudBridge = {
       CLOUD.authSettled = true;
       cloudShowGate('unconfigured');
       renderCloudAccount();
-      renderFriends();
       renderLeaderboard();
       return;
     }
@@ -9540,7 +9112,6 @@ function setupEventListeners() {
     else cloudHandleAction(action, actionButton);
   });
 
-  document.addEventListener('submit', cloudHandleAddFriendSubmit);
   window.addEventListener('online', () => {
     if (!cloudSignedIn()) return;
     renderCloudAccount();
