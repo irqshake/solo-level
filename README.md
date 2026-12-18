@@ -13,86 +13,41 @@
 
 **Goals · Focus · Streaks · Ranks · Monthly titles**
 
-A private progress ledger and a public hunter profile, synced with Google Sign-In and Firestore.
-
-<sub>Google sign-in required · No local progress · Runs on the free Spark plan</sub>
-
 </div>
 
 ---
 
-## ✦ What you get
+## ✦ How to use
 
-| System | What it does |
-| :--- | :--- |
-| **01 · Objectives** | Turn what matters into one active objective, then break it into daily quests. Pause, complete, and reopen objectives without losing history. |
-| **02 · Focus sessions** | Run a focus timer, log deep work, and earn XP for the time you actually put in. |
-| **03 · Streaks & ranks** | Build momentum, climb hunter ranks, unlock achievements, and collect monthly pass rewards. |
-| **04 · Leaderboard** | Compare hunters on the **All time** and **This month** boards. Your own row is always easy to find. |
-| **05 · Permanent titles** | Finish top 3 in any month to earn a permanent **Champion**, **Silver**, or **Bronze** title. It survives every later month and Delete Progress. |
-| **06 · Friends & profiles** | Share a friend code, send requests, and inspect hunter profiles with trophies, passes, and a monthly title hall. |
+**1. Open the app**  
+Go to **[irqshake.github.io/solo-level](https://irqshake.github.io/solo-level/)** on your computer or phone.
 
-## ✦ Quick start
+**2. Sign in with Google**  
+Your progress is tied to your Google account and loads automatically on every device.
 
-### Use the live app
+**3. Complete initialization**  
+Choose your hunter name, daily focus target, and first objective.
 
-**[Open SOLO LEVEL →](https://irqshake.github.io/solo-level/)**
+**4. Plan your day**  
+Open your active objective and add the tasks you want to finish today.
 
-Sign in with Google, finish onboarding, and create your first objective.
+**5. Start a focus session**  
+Use the focus timer when you begin deep work. Complete tasks and sessions to earn XP.
 
-### Run it locally
+**6. Return daily**  
+Protect your streak, climb hunter ranks, unlock achievements, and collect monthly pass rewards.
 
-Firebase is already wired up in `firebase-config.js`, and the security rules live in `firestore.rules`.
+**7. Compete and connect**  
+Open **Leaderboard** to compare hunters. Use your friend code to add friends and inspect their profiles.
 
-```powershell
-# from this folder — any static server works
-npx serve .
-
-# then open http://localhost:8080
-```
-
-> Use `localhost`, not `127.0.0.1`. It is already in Firebase's authorized domains.
-
-## ✦ Under the hood
-
-| Layer | Choice |
-| :--- | :--- |
-| **Frontend** | One self-contained `index.html` — UI, styles, state, and game logic |
-| **Sign-in** | Firebase Authentication with Google |
-| **Database** | Cloud Firestore, Spark plan |
-| **Progress** | Gzip-compressed Firestore `Bytes` at `progress/{uid}` |
-| **Leaderboard** | Compact monthly standings, top 100, no composite indexes |
-| **Hosting** | GitHub Pages |
-| **Titles** | Top 3 of each month, kept permanently |
-
-## ✦ Privacy
-
-- **Private:** goals, tasks, focus sessions, notes, and settings — stored only in `progress/{uid}` for the signed-in owner.
-- **Public:** hunter name, avatar, level, rank, XP, streak, achievements, monthly passes, and permanent titles — stored in `users/{uid}`.
-- **No browser progress:** `localStorage` is never used for your ledger. Legacy local keys are removed on boot.
-- **No offline copy:** a connection and a Google account are required. If the cloud is unreachable, the app waits at the gate.
-
-## ✦ Project files
-
-| File | Purpose |
-| :--- | :--- |
-| `index.html` | The entire app: UI, styles, game logic, and the cloud gate |
-| `cloud.js` | Firebase bridge: auth, Firestore, compressed progress, friends, leaderboards |
-| `firebase-config.js` | Public Firebase web config |
-| `firestore.rules` | Firestore security rules |
-| `assets/banner.svg` | The README banner |
-
-## ✦ If something goes wrong
-
-| Symptom | Fix |
-| :--- | :--- |
-| **Couldn't save to the cloud** | Check your connection, confirm the latest `firestore.rules` are published, and keep compressed progress under the 900 KB document budget. |
-| **permission-denied** | Publish the current `firestore.rules` in the Firebase console. |
-| **unauthorized-domain** | Add the hostname (for example `irqshake.github.io`) under Authentication → Settings → Authorized domains. |
-| **You're offline** | Reconnect and click **Try again**. SOLO LEVEL has no offline mode. |
+**8. Manage your account**  
+In **Settings → Account & sync**, use **Sync now**, copy your friend code, or sign out. Under **Your data**, you can delete your progress or your account.
 
 ---
 
-<div align="center">
-  <sub>Built with Google Sign-In + Firestore · Hosted on GitHub Pages · GPL-3.0</sub>
-</div>
+## ✦ Good to know
+
+- Only **one objective** can be active at a time.
+- XP and monthly XP update automatically as you complete tasks and focus sessions.
+- The top 3 hunters each month earn permanent **Champion**, **Silver**, or **Bronze** titles.
+- A connection is required — there is no offline mode.
