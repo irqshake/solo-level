@@ -49,6 +49,7 @@ In **Settings → Account & sync**, cloud users can use **Sync now** or sign out
 
 - Only **one objective** can be active at a time.
 - XP and monthly XP update automatically as you complete tasks and focus sessions.
+- Focus sessions stay in the log for the day they were logged, then their details are cleared at the day rollover. Earned XP stays.
 - The top 3 hunters each month earn permanent **Champion**, **Silver**, or **Bronze** titles.
 - A connection is required in cloud mode. Local mode keeps progress in this browser only, and clearing browser data erases it.
 - Signing in with Google from local mode switches to your cloud ledger. Local progress stays saved in this browser and returns if you choose local mode again.

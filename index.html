@@ -4703,6 +4703,11 @@ function activeGoals() { return state.goals.filter((goal) => goal.status === 'ac
 function questsForDate(date = todayKey()) { return state.quests.filter((quest) => quest.date === date); }
 function questById(id) { return state.quests.find((quest) => quest.id === id) || null; }
 function sessionsForDate(date = todayKey()) { return state.sessions.filter((session) => session.date === date); }
+function pruneOldSessions(key = todayKey()) {
+  const before = state.sessions.length;
+  state.sessions = state.sessions.filter((session) => session && session.date >= key);
+  return before - state.sessions.length;
+}
 function todayQuests() { return questsForDate(todayKey()); }
 function hoursForDate(date = todayKey()) { return sum(sessionsForDate(date), (session) => session.hours); }
 function questFocusMinutes(questId) {
@@ -8348,8 +8353,13 @@ function cloudApplyRemote(remote, { silent = false, initial = false } = {}) {
   } finally {
     CLOUD.applyingRemote = false;
   }
+  const prunedSessions = !initial && pruneOldSessions(todayKey()) > 0;
   CLOUD.dirty = false;
   CLOUD.syncedSig = cloudStateSignature();
+  if (prunedSessions) {
+    CLOUD.dirty = true;
+    cloudSchedulePush(400);
+  }
   if (hadLegacyFailures) CLOUD.legacyPurge = true;
   if (CLOUD.user) CLOUD.linked = true;
   renderAll();
@@ -8564,6 +8574,7 @@ function cloudEnterApp() {
     evaluateWeeklyRank({ announce: false });
     announceCriticalHit();
     checkMysteryReady();
+    pruneOldSessions(key);
     saveState();
     renderAll();
     if (dayChanged) {
@@ -8577,6 +8588,7 @@ function cloudEnterApp() {
     }
   } else {
     state.meta.lastOpenedDate = key;
+    if (pruneOldSessions(key)) saveState();
     renderAll();
     openModal('onboardingModal');
     setTimeout(() => {
@@ -9526,6 +9538,7 @@ function handleDayRollover() {
   checkDailyBonus({ announce: false });
   announceCriticalHit();
   checkMysteryReady();
+  pruneOldSessions(key);
   saveState();
   renderAll();
   if (CLOUD.user) cloudResolveMonthlyHonors(CLOUD.user.uid);
