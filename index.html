@@ -4143,6 +4143,7 @@ const LEGACY_LOCAL_KEYS = [
 ];
 const LOCAL_STATE_KEY = 'sololevel.local.state.v1';
 const LOCAL_MODE_KEY = 'sololevel.local.mode.v1';
+const LOCAL_SWITCH_KEY = 'sololevel.local.switch.v1';
 let LOCAL_MODE = false;
 let localSaveFailed = false;
 function readLocalMode() {
@@ -4153,6 +4154,17 @@ function writeLocalMode(enabled) {
     if (enabled) localStorage.setItem(LOCAL_MODE_KEY, 'local');
     else localStorage.removeItem(LOCAL_MODE_KEY);
   } catch { /* noop */ }
+}
+function setSwitchFromLocalPending(enabled) {
+  CLOUD.switchFromLocal = Boolean(enabled);
+  try {
+    if (enabled) sessionStorage.setItem(LOCAL_SWITCH_KEY, '1');
+    else sessionStorage.removeItem(LOCAL_SWITCH_KEY);
+  } catch { /* noop */ }
+}
+function isSwitchFromLocalPending() {
+  if (CLOUD.switchFromLocal) return true;
+  try { return sessionStorage.getItem(LOCAL_SWITCH_KEY) === '1'; } catch { return false; }
 }
 function loadLocalState() {
   try {
@@ -4181,6 +4193,7 @@ function clearLocalData() {
   try {
     localStorage.removeItem(LOCAL_STATE_KEY);
     localStorage.removeItem(LOCAL_MODE_KEY);
+    sessionStorage.removeItem(LOCAL_SWITCH_KEY);
   } catch { /* noop */ }
 }
 function purgeLegacyLocalData() {
@@ -7373,6 +7386,7 @@ const CLOUD = {
   lastError: '',
   signingIn: false,
   welcomePending: false,
+  switchFromLocal: false,
   legacyPurge: false,
   resetInFlight: false,
   authSettled: false,
@@ -7820,18 +7834,23 @@ async function cloudSignIn() {
     return;
   }
   if (CLOUD.signingIn) return;
+  const fromLocal = LOCAL_MODE;
   CLOUD.signingIn = true;
   CLOUD.welcomePending = true;
+  if (fromLocal) setSwitchFromLocalPending(true);
   renderCloudGate();
+  if (fromLocal) renderCloudSettings();
   try {
     await CLOUD.api.signIn();
   } catch (err) {
     CLOUD.welcomePending = false;
+    if (fromLocal) setSwitchFromLocalPending(false);
     console.warn('Sign-in failed:', err);
     showToast('Sign-in failed', friendlyCloudError(err), 'error', 6000, 'warning');
   } finally {
     CLOUD.signingIn = false;
     renderCloudGate();
+    if (fromLocal && LOCAL_MODE) renderCloudSettings();
   }
 }
 async function cloudSignOut({ confirm = true } = {}) {
@@ -8025,7 +8044,15 @@ async function cloudRetryGate() {
   }
 }
 async function cloudHandleAuth(user, { force = false } = {}) {
-  if (LOCAL_MODE) return;
+  if (LOCAL_MODE) {
+    if (!user || !isSwitchFromLocalPending()) return;
+    /* Sign-in was started from local mode in Settings: switch to the cloud ledger. */
+    setSwitchFromLocalPending(false);
+    LOCAL_MODE = false;
+    writeLocalMode(false);
+    CLOUD.gate = '';
+    CLOUD.gateDetail = '';
+  }
   CLOUD.authSettled = true;
   if (!user) {
     CLOUD.authSeq += 1;
@@ -8797,13 +8824,20 @@ function renderCloudSettings() {
   if (!box) return;
   if (LOCAL_MODE) {
     const meta = cloudStatusMeta();
+    const api = CLOUD.api;
+    const canSignIn = Boolean(api && api.available);
+    const busy = Boolean(CLOUD.signingIn);
     box.innerHTML = `<div class="cloud-panel">
       <div class="cloud-panel-row">
         ${cloudAvatarHTML(cloudAccountLabel(), '')}
         <div class="cloud-panel-copy"><strong>${esc(cloudAccountLabel())}</strong><span>Local mode</span></div>
       </div>
       <div class="cloud-status"><i class="cloud-dot is-${meta.key}"></i><span class="cloud-status-text">${esc(meta.label)}</span><span aria-hidden="true">·</span><span>${esc(meta.detail)}</span></div>
-      <p class="cloud-note">Your progress is saved only in this browser. Friends and the Leaderboard need Google sign-in and are unavailable in local mode.</p>
+      <p class="cloud-note">Your progress is saved only in this browser. Sign in with Google to sync across devices and unlock Friends and the Leaderboard. Your local progress stays saved in this browser.</p>
+      <div class="cloud-actions">
+        <button class="btn btn-primary" type="button" data-action="cloud-signin" ${canSignIn && !busy ? '' : 'disabled'}>${GOOGLE_G_SVG}${busy ? 'Waiting for Google…' : 'Sign in with Google'}</button>
+      </div>
+      ${canSignIn ? '' : '<p class="cloud-note">Cloud sign-in is unavailable right now. Check your connection and reload.</p>'}
     </div>`;
     return;
   }
