@@ -3219,7 +3219,6 @@ p{line-height:1.5}
               <div class="card-head" style="margin-bottom:12px">
                 <div>
                   <h3>Focus log</h3>
-                  <p>Run the countdown. Sessions log automatically.</p>
                 </div>
                 <div class="badge cyan" id="todayHoursBadge">0h today</div>
               </div>
@@ -3252,7 +3251,7 @@ p{line-height:1.5}
                     </div>
                   </div>
                   <div class="focus-task-chip" data-focus-context hidden></div>
-                  <p class="focus-timer-note" data-timer-note>The session logs automatically when the countdown ends.</p>
+                  <p class="focus-timer-note" data-timer-note>The session logs when the countdown ends.</p>
                 </div>
               </form>
               <div class="session-list" id="todaySessionList"></div>
@@ -3294,7 +3293,6 @@ p{line-height:1.5}
           <div class="goals-panel-head">
             <div>
               <h2 id="goalsHeading">Objectives</h2>
-              <p>Focus on one objective at a time. Complete it or switch to another before starting a new one.</p>
             </div>
             <button class="btn btn-primary" data-action="open-goal"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>New goal</button>
           </div>
@@ -3441,7 +3439,7 @@ p{line-height:1.5}
   <div class="modal-backdrop" data-close-modal="goalModal"></div>
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
     <div class="modal-head">
-      <div class="modal-head-copy"><span class="eyebrow">Objective</span><h2 id="goalModalTitle">Create objective</h2><p>Give it a clear target and a way to tell whether you’re moving. Only one objective can be active at a time.</p></div>
+      <div class="modal-head-copy"><span class="eyebrow">Objective</span><h2 id="goalModalTitle">Create objective</h2></div>
       <button class="modal-close" data-close-modal="goalModal" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <form id="goalForm">
@@ -3455,7 +3453,7 @@ p{line-height:1.5}
           <div class="field"><label for="goalTarget" id="goalTargetLabel">Target hours</label><div class="input-unit"><input class="input" id="goalTarget" type="number" min="1" max="100000" step="1" value="40" required><span class="unit" id="goalTargetUnit">hrs</span></div></div>
           <div class="field span-2"><label for="goalDeadline">Target date <span class="muted">(optional)</span></label><input class="input" id="goalDeadline" type="date"></div>
         </div>
-        <div class="form-callout"><svg class="ico" aria-hidden="true"><use href="#i-brain"/></svg><span>Tasks and focus sessions can be linked to this goal. Progress and pace will be calculated from what you actually log.</span></div>
+        <div class="form-callout"><svg class="ico" aria-hidden="true"><use href="#i-brain"/></svg><span>Tasks and focus sessions can be linked to this goal. Progress and pace will be calculated from what you log.</span></div>
       </div>
       <div class="modal-foot"><button class="btn btn-ghost" type="button" data-close-modal="goalModal">Cancel</button><button class="btn btn-primary" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Save goal</button></div>
     </form>
@@ -3466,7 +3464,7 @@ p{line-height:1.5}
   <div class="modal-backdrop" data-close-modal="questModal"></div>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="questModalTitle">
     <div class="modal-head">
-      <div class="modal-head-copy"><span class="eyebrow">Today’s tasks</span><h2 id="questModalTitle">Add a task</h2><p>Small enough to start. Concrete enough to finish.</p></div>
+      <div class="modal-head-copy"><span class="eyebrow">Today’s tasks</span><h2 id="questModalTitle">Add a task</h2></div>
       <button class="modal-close" data-close-modal="questModal" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <form id="questForm">
@@ -3489,7 +3487,7 @@ p{line-height:1.5}
   <div class="modal-backdrop" data-close-modal="focusModal"></div>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="focusModalTitle">
     <div class="modal-head">
-      <div class="modal-head-copy"><span class="eyebrow">Focus log</span><h2 id="focusModalTitle">Log a focus session</h2><p>Count only the time you actually put in. The session saves automatically when the timer ends.</p></div>
+      <div class="modal-head-copy"><span class="eyebrow">Focus log</span><h2 id="focusModalTitle">Log a focus session</h2></div>
       <button class="modal-close" data-close-modal="focusModal" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <form id="focusForm">
@@ -3501,7 +3499,7 @@ p{line-height:1.5}
           <div class="focus-timer-head">
             <div class="focus-timer-copy">
               <span class="focus-timer-label">Countdown</span>
-              <span class="focus-timer-hint" data-focus-hint>Sessions save automatically. For task focus, use the Focus button on that task.</span>
+              <span class="focus-timer-hint" data-focus-hint hidden></span>
             </div>
             <div class="focus-timer-presets" role="group" aria-label="Timer length">
               <button type="button" class="focus-timer-preset active" data-timer-minutes="25">25m</button>
@@ -3522,7 +3520,7 @@ p{line-height:1.5}
             </div>
           </div>
           <div class="focus-task-chip" data-focus-context hidden></div>
-          <p class="focus-timer-note" data-timer-note>The session logs automatically when the countdown ends.</p>
+          <p class="focus-timer-note" data-timer-note>The session logs when the countdown ends.</p>
         </div>
         <div class="form-callout"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span><strong id="focusDateLabel">Today</strong> · this adds to your focus hours, goal pace, and streak.</span></div>
       </div>
@@ -6631,7 +6629,7 @@ function renderDashboard() {
 function renderQuestList(container, quests, options = {}) {
   if (!container) return;
   if (!quests.length) {
-    container.innerHTML = `<div class="quest-empty"><div class="empty-ico">${icon('quests')}</div><strong>No tasks yet</strong><p>${activeGoals().length ? 'Add a task yourself, or let a repeating task return each morning.' : 'Create an objective first so your tasks have a direction.'}</p><button class="btn btn-soft btn-sm" data-action="${activeGoals().length ? 'open-quest' : 'open-goal'}">${icon('plus', 'ico-sm')}${activeGoals().length ? 'Add task' : 'Create objective'}</button></div>`;
+    container.innerHTML = `<div class="quest-empty"><div class="empty-ico">${icon('quests')}</div><strong>No tasks yet</strong><p>${activeGoals().length ? 'Add a task yourself, or let a repeating task return each morning.' : ''}</p><button class="btn btn-soft btn-sm" data-action="${activeGoals().length ? 'open-quest' : 'open-goal'}">${icon('plus', 'ico-sm')}${activeGoals().length ? 'Add task' : 'Create objective'}</button></div>`;
     return;
   }
   const planQuests = quests.filter((quest) => quest.source !== 'bonus');
@@ -6714,7 +6712,6 @@ function renderGoals() {
   const avgProgress = active.length ? Math.round(sum(active, (goal) => goalStats(goal).rawPct) / active.length) : 0;
   const atRisk = active.filter((goal) => forecastGoal(goal).tone === 'red').length;
   $('#goalSummary').innerHTML = `
-    <div class="summary-tile"><span>Active objective</span><strong>${active.length}<small>of 1</small></strong></div>
     <div class="summary-tile"><span>Focus invested</span><strong>${formatHours(allHours)}</strong></div>
     <div class="summary-tile"><span>Average progress</span><strong>${avgProgress}<small>%</small></strong></div>
     <div class="summary-tile"><span>Trajectory alerts</span><strong style="color:${atRisk ? 'var(--red)' : 'var(--text)'}">${atRisk}<small>${atRisk === 1 ? 'at risk' : 'at risk'}</small></strong></div>`;
@@ -6733,7 +6730,7 @@ function renderGoals() {
         ? 'No active objective'
         : `No ${goalFilter === 'all' ? '' : `${goalFilter} `}objectives`;
     const emptyCopy = noGoals
-      ? 'A leveling system is only as good as the target it points at. Create something concrete, measurable, and worth your hours.'
+      ? ''
       : goalFilter === 'active'
         ? 'Only one objective can be active at a time. Create a new objective to get moving.'
         : currentActive
@@ -7287,9 +7284,10 @@ function syncFocusContextUI() {
       : '';
   });
   $$('[data-focus-hint]').forEach((el) => {
+    el.hidden = !quest;
     el.textContent = quest
       ? 'Bound to this task · saves automatically when the countdown ends.'
-      : 'Sessions save automatically. For task focus, use the Focus button on that task.';
+      : '';
   });
   const focusGoal = $('#focusGoal');
   const quickGoal = $('#quickGoal');
@@ -7341,7 +7339,7 @@ function updateFocusTimerUI() {
     else if (focusTimerState.completed) note.textContent = 'Saving the session…';
     else if (focusTimerState.remaining < focusTimerState.minutes * 60) note.textContent = `Paused at ${formatTimerDisplay(focusTimerState.remaining)}. Resume, reset, or stop.`;
     else if (focusTimerState.questId) note.textContent = 'Task focus ready. Press Start, or pause, reset, and stop while it runs.';
-    else note.textContent = 'The session logs automatically when the countdown ends.';
+    else note.textContent = 'The session logs when the countdown ends.';
   });
   syncFocusContextUI();
   updateFocusTimerTitle();
@@ -8624,7 +8622,7 @@ function leaderboardHTML() {
   const listHTML = entries.length
     ? entries.map((entry, index) => leaderboardRowHTML(entry, index + 1, mode)).join('')
     : emptyHTML;
-  return `${head(`<span class="badge cyan">${plural(entries.length, 'hunter')} ranked</span><span class="cloud-note">${esc(periodNote)} · live updates · open a row to inspect trophies and passes</span>`)}${honorNote}
+  return `${head(`<span class="badge cyan">${plural(entries.length, 'hunter')} ranked</span><span class="cloud-note">${esc(periodNote)}</span>`)}${honorNote}
     <div class="lb-list">${listHTML}</div>${ownRow}`;
 }
 function renderLeaderboard() {
