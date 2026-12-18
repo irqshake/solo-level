@@ -97,7 +97,7 @@ async function bootFirebase() {
         await dbSdk.deleteDoc(docPath(`progress/${uid}`));
       },
       /* Permanently delete the signed-in account and every database record tied to it. */
-      async deleteAccount({ uid, friendCode } = {}) {
+      async deleteAccount({ uid, friendCode, months } = {}) {
         const user = auth.currentUser;
         if (!user || (uid && user.uid !== uid)) {
           throw Object.assign(new Error('You are not signed in.'), { code: 'auth/not-signed-in' });
@@ -130,6 +130,10 @@ async function bootFirebase() {
         batch.delete(docPath(`users/${ownerUid}`));
         const code = String(friendCode || '').trim();
         if (/^SOLO-[A-Z0-9]{4}$/.test(code)) batch.delete(docPath(`friendCodes/${code}`));
+        const standingMonths = Array.from(new Set((Array.isArray(months) ? months : [])
+          .map((month) => String(month || ''))
+          .filter((month) => /^\d{4}-\d{2}$/.test(month)))).slice(0, 120);
+        standingMonths.forEach((month) => batch.delete(docPath(`monthlyStandings/${month}/entries/${ownerUid}`)));
         const seen = new Set();
         sentReq.docs.concat(recvReq.docs, links.docs).forEach((entry) => {
           if (!entry || seen.has(entry.ref.path)) return;
@@ -224,6 +228,38 @@ async function bootFirebase() {
           (snap) => onData(snap.docs.map((entry) => Object.assign({ uid: entry.id }, entry.data()))),
           (err) => { if (typeof onError === 'function') onError(err); }
         );
+      },
+      /* Monthly standings archive: each user writes only their own entry while
+         the month is active. After the month closes, clients read the top
+         entries here to award permanent titles (no Cloud Functions needed). */
+      async saveMonthlyStanding(uid, month, standing = {}) {
+        const safeMonth = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : '';
+        const user = auth.currentUser;
+        if (!safeMonth) return false;
+        if (!user || user.uid !== uid) {
+          throw Object.assign(new Error('You are not signed in.'), { code: 'auth/not-signed-in' });
+        }
+        await dbSdk.setDoc(docPath(`monthlyStandings/${safeMonth}/entries/${uid}`), {
+          uid,
+          month: safeMonth,
+          monthXp: Math.max(0, Math.round(Number(standing.monthXp) || 0)),
+          xp: Math.max(0, Math.round(Number(standing.xp) || 0)),
+          level: Math.max(1, Math.round(Number(standing.level) || 1)),
+          displayName: String(standing.displayName || 'Hunter').slice(0, 40),
+          updatedAt: Date.now()
+        });
+        return true;
+      },
+      async listMonthlyTop(month, limitCount = 10) {
+        const safeMonth = /^\d{4}-\d{2}$/.test(String(month || '')) ? String(month) : '';
+        if (!safeMonth) return [];
+        const q = dbSdk.query(
+          dbSdk.collection(db, 'monthlyStandings', safeMonth, 'entries'),
+          dbSdk.orderBy('monthXp', 'desc'),
+          dbSdk.limit(Math.max(1, Math.min(20, Number(limitCount) || 10)))
+        );
+        const snap = await dbSdk.getDocs(q);
+        return snap.docs.map((entry) => Object.assign({ uid: entry.id }, entry.data()));
       },
 
       /* ----- friend codes ----- */

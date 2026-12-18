@@ -258,6 +258,14 @@ ul,ol{margin:0;padding:0}
 .hero-title-badge{display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 9px;border:1px solid rgba(99,102,241,.42);border-radius:999px;background:linear-gradient(100deg,rgba(99,102,241,.18),rgba(99,102,241,.04) 65%,transparent)}
 .hero-title-badge .ico{width:12px;height:12px;color:var(--brass)}
 .hero-title-badge strong{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text)}
+.hero-honor-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border:1px solid rgba(245,158,11,.46);border-radius:999px;background:linear-gradient(100deg,rgba(245,158,11,.16),rgba(245,158,11,.03) 65%,transparent)}
+.hero-honor-badge[hidden]{display:none}
+.hero-honor-badge .ico{width:12px;height:12px;color:var(--amber);flex:none}
+.hero-honor-badge strong{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--text)}
+.hero-honor-badge.honor-2{border-color:rgba(228,228,231,.34);background:linear-gradient(100deg,rgba(228,228,231,.12),rgba(228,228,231,.02) 65%,transparent)}
+.hero-honor-badge.honor-2 .ico{color:#E4E4E7}
+.hero-honor-badge.honor-3{border-color:rgba(251,146,60,.4);background:linear-gradient(100deg,rgba(251,146,60,.13),rgba(251,146,60,.03) 65%,transparent)}
+.hero-honor-badge.honor-3 .ico{color:#FDBA74}
 .hero-pass-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border:1px solid rgba(245,158,11,.4);border-radius:999px;background:linear-gradient(100deg,rgba(245,158,11,.14),rgba(245,158,11,.03) 65%,transparent);color:var(--amber);font:inherit;cursor:pointer;transition:border-color .15s ease,background .15s ease}
 .hero-pass-badge:hover{border-color:rgba(245,158,11,.62);background:linear-gradient(100deg,rgba(245,158,11,.2),rgba(245,158,11,.05) 65%,transparent)}
 .hero-pass-badge.is-mastered{border-color:rgba(245,158,11,.68);box-shadow:0 0 16px rgba(245,158,11,.14)}
@@ -2852,6 +2860,9 @@ p{line-height:1.5}
 .lb-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .lb-toolbar .cloud-note{margin-right:auto}
 .lb-toolbar .segmented{flex:none}
+.lb-honor-note{display:flex;align-items:center;gap:8px;margin:-4px 0 14px;padding:9px 12px;border:1px dashed rgba(245,158,11,.32);border-radius:var(--radius);background:rgba(245,158,11,.05);font-size:11.5px;line-height:1.5;color:var(--text-dim)}
+.lb-honor-note .ico{width:15px;height:15px;flex:none;color:var(--amber)}
+.lb-honor-note b{color:var(--text);font-weight:600}
 .lb-list{display:flex;flex-direction:column;gap:8px}
 .lb-row{display:grid;grid-template-columns:44px 42px minmax(0,1fr) auto 16px;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;color:inherit;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);transition:border-color .16s,background .16s}
 .lb-row:hover{border-color:var(--line-strong);background:var(--panel-bright)}
@@ -2866,7 +2877,14 @@ p{line-height:1.5}
 .lb-name{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px;font-weight:600;color:var(--text)}
 .lb-name em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-name .badge{flex:none}
-.lb-meta{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-meta{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:0}
+.lb-meta-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-honor{display:inline-flex;align-items:center;gap:4px;flex:none;padding:2px 6px;border:1px solid rgba(245,158,11,.4);border-radius:999px;background:rgba(245,158,11,.09);color:#FDE68A;font-family:var(--mono);font-size:8px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;line-height:1.4;white-space:nowrap}
+.lb-honor .ico{width:10px;height:10px;flex:none;color:var(--amber)}
+.lb-honor.honor-2{border-color:rgba(228,228,231,.3);background:rgba(228,228,231,.06);color:#E4E4E7}
+.lb-honor.honor-2 .ico{color:#E4E4E7}
+.lb-honor.honor-3{border-color:rgba(251,146,60,.36);background:rgba(251,146,60,.08);color:#FDBA74}
+.lb-honor.honor-3 .ico{color:#FDBA74}
 .lb-stats{display:flex;align-items:center;gap:18px}
 .lb-stats > span{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:44px}
 .lb-stats b{font-family:var(--serif);font-size:18px;font-weight:500;line-height:1;color:var(--text);white-space:nowrap}
@@ -2923,6 +2941,17 @@ p{line-height:1.5}
 .profile-pass-copy{min-width:0;flex:1}
 .profile-pass-copy strong{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-pass-copy small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.profile-honor-list{display:flex;flex-direction:column;gap:7px}
+.profile-honor{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid rgba(245,158,11,.34);border-radius:8px;background:linear-gradient(100deg,rgba(245,158,11,.1),rgba(245,158,11,.02) 70%,transparent);min-width:0}
+.profile-honor.honor-2{border-color:rgba(228,228,231,.28);background:linear-gradient(100deg,rgba(228,228,231,.08),rgba(228,228,231,.01) 70%,transparent)}
+.profile-honor.honor-3{border-color:rgba(251,146,60,.34);background:linear-gradient(100deg,rgba(251,146,60,.09),rgba(251,146,60,.02) 70%,transparent)}
+.profile-honor-icon{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:8px;border:1px solid rgba(245,158,11,.34);background:rgba(245,158,11,.1);color:var(--amber)}
+.profile-honor.honor-2 .profile-honor-icon{border-color:rgba(228,228,231,.28);background:rgba(228,228,231,.06);color:#E4E4E7}
+.profile-honor.honor-3 .profile-honor-icon{border-color:rgba(251,146,60,.34);background:rgba(251,146,60,.08);color:#FDBA74}
+.profile-honor-copy{min-width:0;flex:1}
+.profile-honor-copy strong{display:block;font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-honor-copy small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.profile-honor-place{flex:none;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
 .profile-pass-level{flex:none;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--brass-strong);padding:4px 7px;border:1px solid rgba(99,102,241,.3);border-radius:6px;background:var(--brass-soft)}
 .profile-empty{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
 @media (max-width:680px){
@@ -2990,6 +3019,8 @@ p{line-height:1.5}
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H7a4 4 0 0 1-.7-7.94A6 6 0 0 1 18 10.5a4.5 4.5 0 0 1-.5 8.5Z"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7Z"/><path d="M5 18h14"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 22l5-3 5 3-1.5-8.5"/></symbol>
 </svg>
 <a class="skip-link" href="#mainContent">Skip to content</a>
 
@@ -3092,6 +3123,7 @@ p{line-height:1.5}
             <h1 id="dashHello">Welcome back, <span>Hunter</span>.</h1>
             <div class="hero-title-row" id="heroTitleRow">
               <span class="hero-title-badge"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg><strong id="heroTitleName">Unproven</strong></span>
+              <span class="hero-honor-badge" id="heroHonorBadge" hidden></span>
               <button class="hero-pass-badge" id="heroPassBadge" type="button" data-action="monthly-passes" hidden></button>
               <span class="hero-title-note" id="heroTitleNote">0 of 27 trophies earned</span>
             </div>
@@ -3580,6 +3612,8 @@ const MYSTERY_RELICS = [
    seal. The month-exclusive badge is minted at claim and kept forever. */
 const MONTHLY_PASS_LEVELS = 20;
 const MONTHLY_PASS_MONTHS_KEPT = 24;
+/* Monthly leaderboard titles are permanent, so keep far more of them. */
+const MONTHLY_HONORS_KEPT = 120;
 const MONTHLY_PASS_LEVEL_XP = (() => {
   const list = [0, 0];
   let total = 0;
@@ -3761,7 +3795,7 @@ function createDefaultState() {
       dailyBonuses: {}, dailyChecklist: {}, lastOpenedDate: today,
       planBaseline: {}, targetLocks: {}, shields: 0, shieldMilestones: [], shieldUses: [], freezeWeeks: {},
       loot: [], lootRolls: {}, lootXp: {}, questAwards: {}, critQuests: {}, critAnnounced: {}, critHits: {}, mysteryWeeks: {}, mysteryNotified: {}, mysteryRelics: [],
-      monthlyPass: {}, monthlyBadges: [], monthXp: {},
+      monthlyPass: {}, monthlyBadges: [], monthXp: {}, monthlyHonors: {},
       rankCode: 'F', rankExposedWarned: {},
       brokenChain: null, repairMonths: [], precommitAwards: {}
     }
@@ -4040,6 +4074,17 @@ function normalizeState(raw) {
     .sort((a, b) => a[0].localeCompare(b[0]))
     .slice(-MONTHLY_PASS_MONTHS_KEPT)
     .map(([month, value]) => [month, Math.max(0, Math.round(Number(value)))]));
+  const honorSource = raw.meta && typeof raw.meta === 'object' && raw.meta.monthlyHonors && typeof raw.meta.monthlyHonors === 'object' ? raw.meta.monthlyHonors : {};
+  next.meta.monthlyHonors = Object.fromEntries(Object.entries(honorSource)
+    .filter(([month, entry]) => /^\d{4}-\d{2}$/.test(month) && entry && typeof entry === 'object' && [1, 2, 3].includes(Math.round(Number(entry.place))))
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-MONTHLY_HONORS_KEPT)
+    .map(([month, entry]) => [month, {
+      month,
+      place: Math.round(Number(entry.place)),
+      monthXp: Math.max(0, Math.round(Number(entry.monthXp) || 0)),
+      awardedAt: validDateKey(entry.awardedAt) ? entry.awardedAt : todayKey()
+    }]));
   const badgeSource = Array.isArray(next.meta.monthlyBadges) ? next.meta.monthlyBadges : [];
   next.meta.monthlyBadges = Object.values(badgeSource.reduce((acc, entry) => {
     if (!entry || typeof entry !== 'object' || !/^\d{4}-\d{2}$/.test(String(entry.month))) return acc;
@@ -4601,6 +4646,53 @@ function monthlyBadgeMeta(month = monthKey()) {
   return { key: `monthly-${month}`, month, label: `${def.label} · ${String(month).split('-')[0]}`, icon: def.icon };
 }
 function currentMonthKey() { return monthKey(new Date()); }
+function previousMonthKey(month = currentMonthKey()) {
+  const [year, monthNum] = String(month || '').split('-').map(Number);
+  if (!year || !monthNum) return '';
+  return monthKey(new Date(year, monthNum - 2, 1));
+}
+function monthlyHonorDef(place) {
+  const value = Math.round(Number(place) || 0);
+  if (value === 1) return { place: 1, label: 'Champion', rank: '#1', icon: 'crown' };
+  if (value === 2) return { place: 2, label: 'Silver', rank: '#2', icon: 'medal' };
+  if (value === 3) return { place: 3, label: 'Bronze', rank: '#3', icon: 'medal' };
+  return null;
+}
+function monthlyHonorMeta(month, place) {
+  const def = monthlyHonorDef(place);
+  if (!def || !/^\d{4}-\d{2}$/.test(String(month || ''))) return null;
+  return { month: String(month), place: def.place, label: def.label, rank: def.rank, icon: def.icon, title: `${monthLabel(month)} ${def.label}` };
+}
+function monthlyHonorTitle(month, place) {
+  const meta = monthlyHonorMeta(month, place);
+  return meta ? meta.title : '';
+}
+function normalizeHonorList(raw) {
+  const source = Array.isArray(raw) ? raw : [];
+  const byMonth = new Map();
+  source.forEach((entry) => {
+    if (!entry || typeof entry !== 'object') return;
+    const meta = monthlyHonorMeta(entry.month, entry.place);
+    if (!meta) return;
+    const existing = byMonth.get(meta.month);
+    if (!existing || meta.place < existing.place) byMonth.set(meta.month, meta);
+  });
+  return Array.from(byMonth.values()).sort((a, b) => a.month.localeCompare(b.month)).slice(-MONTHLY_HONORS_KEPT);
+}
+function stateMonthlyHonors() {
+  const source = state.meta && state.meta.monthlyHonors && typeof state.meta.monthlyHonors === 'object' ? state.meta.monthlyHonors : {};
+  return normalizeHonorList(Object.entries(source)
+    .map(([month, entry]) => (entry && typeof entry === 'object' ? { month: entry.month || month, place: entry.place } : null))
+    .filter(Boolean));
+}
+function primaryMonthlyHonor(list) {
+  return (Array.isArray(list) ? list : []).slice()
+    .sort((a, b) => a.place - b.place || String(b.month).localeCompare(String(a.month)))[0] || null;
+}
+function monthlyHonorChip(honor) {
+  if (!honor) return '';
+  return `<span class="lb-honor honor-${honor.place}" title="${esc(`${honor.title} · finished ${honor.rank} in ${monthLabel(honor.month)}`)}">${icon(honor.icon)}${esc(honor.title)}</span>`;
+}
 function currentMonthXp(month = currentMonthKey()) {
   const source = state.meta && state.meta.monthXp && typeof state.meta.monthXp === 'object' ? state.meta.monthXp : null;
   return source ? Math.max(0, Math.round(Number(source[month]) || 0)) : 0;
@@ -6062,6 +6154,24 @@ function renderDashboard() {
   const title = hunterTitle(achievements.earnedCount);
   $('#heroTitleName').textContent = title.label;
   $('#heroTitleNote').textContent = `${achievements.earnedCount} of ${achievements.total} trophies earned`;
+  const honorBadgeEl = $('#heroHonorBadge');
+  if (honorBadgeEl) {
+    const honors = stateMonthlyHonors();
+    const primaryHonor = primaryMonthlyHonor(honors);
+    if (primaryHonor) {
+      honorBadgeEl.hidden = false;
+      honorBadgeEl.className = `hero-honor-badge honor-${primaryHonor.place}`;
+      honorBadgeEl.innerHTML = `${icon(primaryHonor.icon)}<strong>${esc(primaryHonor.title)}</strong>`;
+      honorBadgeEl.title = honors.map((entry) => `${entry.title} · ${entry.rank} in ${monthLabel(entry.month)}`).join('\n');
+      honorBadgeEl.setAttribute('aria-label', `Monthly title: ${primaryHonor.title}${honors.length > 1 ? `. ${honors.length} monthly titles earned` : ''}`);
+    } else {
+      honorBadgeEl.hidden = true;
+      honorBadgeEl.className = 'hero-honor-badge';
+      honorBadgeEl.innerHTML = '';
+      honorBadgeEl.removeAttribute('title');
+      honorBadgeEl.removeAttribute('aria-label');
+    }
+  }
   const passBadges = state.meta.monthlyBadges.slice().sort((a, b) => String(a.month).localeCompare(String(b.month)));
   const passBadgeEl = $('#heroPassBadge');
   if (passBadgeEl) {
@@ -7039,7 +7149,7 @@ async function deleteProgressAndReset() {
   if (!cloudSignedIn()) return;
   const confirmation = await askConfirm({
     eyebrow: 'Your data', title: 'Delete your progress?',
-    message: 'This deletes your progress data and resets your ledger to a clean slate: goals, tasks, focus sessions, streaks, XP, achievements, and settings. Your account, friend code, friends, and public profile stay.',
+    message: 'This deletes your progress data and resets your ledger to a clean slate: goals, tasks, focus sessions, streaks, XP, achievements, and settings. Your account, friend code, friends, public profile, and monthly titles stay.',
     confirmLabel: 'Delete progress', tone: 'danger',
     requireText: 'RESET', inputLabel: 'Type to confirm', hint: 'Type RESET exactly. This cannot be undone.'
   });
@@ -7051,7 +7161,12 @@ async function deleteProgressAndReset() {
   closeModal('settingsModal');
   stopFocusTimer();
   resetFocusTimer();
+  /* Monthly leaderboard titles are permanent honors, so they survive a ledger reset. */
+  const keptHonors = state.meta && state.meta.monthlyHonors && typeof state.meta.monthlyHonors === 'object'
+    ? JSON.parse(JSON.stringify(state.meta.monthlyHonors))
+    : {};
   state = createDefaultState();
+  state.meta.monthlyHonors = keptHonors;
   state.meta.lastOpenedDate = todayKey();
   activeView = 'dashboard';
   goalFilter = 'active';
@@ -7106,6 +7221,8 @@ const CLOUD = {
   monthlyLeaderboardStatus: 'idle',
   monthlyLeaderboardError: '',
   monthlyLeaderboardUnsub: null,
+  honorChecked: new Set(),
+  honorCheckInFlight: false,
   lastRemoteAt: 0,
   lastSyncedAt: 0,
   lastProfileSig: '',
@@ -7344,6 +7461,7 @@ function buildPublicProfile() {
     goalsCompleted: clamp(state.goals.filter((goal) => goal.status === 'completed').length, 0, 100000),
     achievements: publicAchievementSummary(),
     passes: publicPassList(),
+    honors: stateMonthlyHonors().map((entry) => ({ month: entry.month, place: entry.place })),
     monthKey: currentMonthKey(),
     monthXp: clamp(currentMonthXp(), 0, 100000000000),
     updatedAt: Date.now()
@@ -7353,8 +7471,9 @@ function publicProfileSignature(p) {
   const ach = p.achievements || {};
   const items = Array.isArray(ach.items) ? ach.items.map((item) => `${item.title}:${item.icon}`).join(',') : '';
   const passes = Array.isArray(p.passes) ? p.passes.map((entry) => `${entry.month}:${entry.label}:${entry.icon}:${entry.passLevel}:${entry.mastered ? 1 : 0}`).join(',') : '';
+  const honors = Array.isArray(p.honors) ? p.honors.map((entry) => `${entry.month}:${entry.place}`).join(',') : '';
   return [p.displayName, p.photoURL, p.friendCode, p.level, p.rankCode, p.xp, p.streak, p.weekMinutes, p.weekTasksDone, p.goalsCompleted,
-    ach.earned, ach.total, ach.title, items, passes, p.monthKey, p.monthXp].join('|');
+    ach.earned, ach.total, ach.title, items, passes, honors, p.monthKey, p.monthXp].join('|');
 }
 async function cloudPublishProfile() {
   if (!cloudSignedIn() || !CLOUD.linked || !CLOUD.friendCode) return;
@@ -7364,6 +7483,13 @@ async function cloudPublishProfile() {
   try {
     await CLOUD.api.saveUserProfile(CLOUD.user.uid, profile);
     CLOUD.lastProfileSig = sig;
+    if (profile.monthXp > 0 && typeof CLOUD.api.saveMonthlyStanding === 'function') {
+      try {
+        await CLOUD.api.saveMonthlyStanding(CLOUD.user.uid, profile.monthKey, {
+          monthXp: profile.monthXp, xp: profile.xp, level: profile.level, displayName: profile.displayName
+        });
+      } catch (err) { console.warn('Monthly standing archive failed:', err); }
+    }
     if (activeView === 'leaderboard') renderLeaderboard();
   } catch (err) { console.warn('Public profile publish failed:', err); }
 }
@@ -7577,7 +7703,7 @@ async function cloudDeleteAccount() {
   if (!cloudSignedIn()) return;
   const ok = await askConfirm({
     eyebrow: 'Your data', title: 'Delete your account?',
-    message: 'This permanently deletes your SOLO LEVEL account and everything in the database for it: progress, public profile and leaderboard entry, friend code, friendships, and pending friend requests. Your Google sign-in for SOLO LEVEL is removed too. This cannot be undone.',
+    message: 'This permanently deletes your SOLO LEVEL account and everything in the database for it: progress, public profile and leaderboard entry, monthly standings and titles, friend code, friendships, and pending friend requests. Your Google sign-in for SOLO LEVEL is removed too. This cannot be undone.',
     confirmLabel: 'Delete account', tone: 'danger',
     requireText: 'DELETE', inputLabel: 'Type to confirm', hint: 'Type DELETE exactly. This cannot be undone.'
   });
@@ -7588,7 +7714,7 @@ async function cloudDeleteAccount() {
   CLOUD.pushSeq += 1;
   closeModal('settingsModal');
   try {
-    await CLOUD.api.deleteAccount({ uid: uidNow, friendCode: CLOUD.friendCode });
+    await CLOUD.api.deleteAccount({ uid: uidNow, friendCode: CLOUD.friendCode, months: Array.from(new Set(Object.keys(state.meta.monthXp || {}).concat(Object.keys(state.meta.monthlyHonors || {}), [currentMonthKey()]))) });
     showToast('Account deleted', 'Your account and all cloud data were permanently removed.', 'success', 4600, 'trash');
   } catch (err) {
     console.warn('Delete account failed:', err);
@@ -7715,6 +7841,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
     CLOUD.friends = []; CLOUD.requests = { incoming: [], outgoing: [] }; CLOUD.profiles = {}; CLOUD.lastProfileSig = '';
     CLOUD.leaderboard = []; CLOUD.leaderboardStatus = 'idle'; CLOUD.leaderboardError = '';
     CLOUD.monthlyLeaderboard = []; CLOUD.monthlyLeaderboardMonth = ''; CLOUD.monthlyLeaderboardStatus = 'idle'; CLOUD.monthlyLeaderboardError = '';
+    CLOUD.honorChecked = new Set(); CLOUD.honorCheckInFlight = false;
     CLOUD.lastRemoteAt = 0; CLOUD.lastSyncedAt = 0; CLOUD.lastError = ''; CLOUD.welcomePending = false;
     CLOUD.status = 'signed-out';
     cloudResetSession();
@@ -7737,6 +7864,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
   CLOUD.profiles = {}; CLOUD.lastProfileSig = ''; CLOUD.lastRemoteAt = 0; CLOUD.lastSyncedAt = 0;
   CLOUD.leaderboard = []; CLOUD.leaderboardStatus = 'idle'; CLOUD.leaderboardError = '';
   CLOUD.monthlyLeaderboard = []; CLOUD.monthlyLeaderboardMonth = ''; CLOUD.monthlyLeaderboardStatus = 'idle'; CLOUD.monthlyLeaderboardError = '';
+  CLOUD.honorChecked = new Set(); CLOUD.honorCheckInFlight = false;
   cloudResetSession();
   cloudShowGate('loading');
   renderCloudAccount(); renderFriends(); renderLeaderboard();
@@ -7783,6 +7911,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
       cloudSubscribeProgress(user.uid);
       cloudStartFriends(user.uid);
     }
+    cloudResolveMonthlyHonors(user.uid);
     if (CLOUD.welcomePending) {
       CLOUD.welcomePending = false;
       showToast('Signed in', `Welcome, ${CLOUD.user.displayName || CLOUD.user.email || 'Hunter'}. Your cloud ledger is ready.`, 'success', 4200, 'cloud');
@@ -7931,7 +8060,8 @@ function normalizePublicProfile(uidNow, raw) {
     goalsCompleted: Math.max(0, Math.round(Number(src.goalsCompleted) || 0)),
     updatedAt: Number(src.updatedAt) || 0,
     achievements: { earned, total, title, items },
-    passes
+    passes,
+    honors: normalizeHonorList(src.honors)
   };
 }
 function leaderboardEntries(mode = leaderboardMode) {
@@ -7957,6 +8087,7 @@ function leaderboardRowHTML(entry, rank, mode = 'all') {
   const rankClass = rank >= 1 && rank <= 3 ? ` lb-rank-${rank}` : '';
   const trophyText = entry.achievements.total > 0 ? `${entry.achievements.earned}/${entry.achievements.total}` : String(entry.achievements.earned);
   const rankText = rank > 0 ? `#${rank}` : '—';
+  const primaryHonor = primaryMonthlyHonor(entry.honors);
   const statsHTML = monthly
     ? `<span><b>${esc(formatXP(entry.monthXp))}</b><small>Month XP</small></span>
       <span><b>${esc(formatXP(entry.xp))}</b><small>Total XP</small></span>
@@ -7971,7 +8102,7 @@ function leaderboardRowHTML(entry, rank, mode = 'all') {
     ${cloudAvatarHTML(entry.displayName, entry.photoURL)}
     <span class="lb-main">
       <span class="lb-name"><em>${esc(entry.displayName)}</em>${isMe ? '<span class="badge cyan">You</span>' : ''}</span>
-      <span class="lb-meta">${esc(entry.rankLabel)}${entry.achievements.total ? ` · ${esc(entry.achievements.title)}` : ''}</span>
+      <span class="lb-meta"><span class="lb-meta-text">${esc(entry.rankLabel)}${entry.achievements.total ? ` · ${esc(entry.achievements.title)}` : ''}</span>${monthlyHonorChip(primaryHonor)}</span>
     </span>
     <span class="lb-stats">
       ${statsHTML}
@@ -7995,16 +8126,19 @@ function leaderboardHTML() {
       <button type="button" data-leaderboard-mode="month" class="${mode === 'month' ? 'active' : ''}" aria-pressed="${mode === 'month'}">This month</button>
     </div>`;
   const head = (inner) => `<div class="lb-toolbar">${tabsHTML}${inner}</div>`;
+  const honorNote = mode === 'month'
+    ? `<div class="lb-honor-note">${icon('crown')}<span><b>Top 3 each month earn a permanent title.</b> Finish in the top 3 when ${esc(monthLabel(month))} closes to claim yours.</span></div>`
+    : '';
   const status = mode === 'month' ? CLOUD.monthlyLeaderboardStatus : CLOUD.leaderboardStatus;
   const statusError = mode === 'month' ? CLOUD.monthlyLeaderboardError : CLOUD.leaderboardError;
   if (status === 'error') {
-    return `${head(`<span class="cloud-note">${esc(periodNote)}</span>`)}<div class="lb-empty"><div class="empty-icon">${icon('warning')}</div><h3>Could not load the ranks</h3><p>${esc(statusError || 'Firebase refused the leaderboard read. Make sure the latest firestore.rules are published.')}</p><button class="btn btn-ghost btn-sm" type="button" data-action="leaderboard-refresh"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Try again</button></div>`;
+    return `${head(`<span class="cloud-note">${esc(periodNote)}</span>`)}${honorNote}<div class="lb-empty"><div class="empty-icon">${icon('warning')}</div><h3>Could not load the ranks</h3><p>${esc(statusError || 'Firebase refused the leaderboard read. Make sure the latest firestore.rules are published.')}</p><button class="btn btn-ghost btn-sm" type="button" data-action="leaderboard-refresh"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Try again</button></div>`;
   }
   if (status === 'unavailable') {
-    return `${head(`<span class="cloud-note">${esc(periodNote)}</span>`)}<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>${mode === 'month' ? 'Monthly leaderboard unavailable' : 'Leaderboard unavailable'}</h3><p>This version of the cloud bridge does not support the ${mode === 'month' ? 'monthly leaderboard' : 'leaderboard'} yet. Reload the page to fetch the latest app files.</p></div>`;
+    return `${head(`<span class="cloud-note">${esc(periodNote)}</span>`)}${honorNote}<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>${mode === 'month' ? 'Monthly leaderboard unavailable' : 'Leaderboard unavailable'}</h3><p>This version of the cloud bridge does not support the ${mode === 'month' ? 'monthly leaderboard' : 'leaderboard'} yet. Reload the page to fetch the latest app files.</p></div>`;
   }
   if (status === 'idle' || status === 'loading') {
-    return `${head(`<span class="cloud-note">${esc(periodNote)}</span>`)}<div class="lb-skeleton" aria-label="Loading ${mode === 'month' ? 'monthly leaderboard' : 'leaderboard'}" role="status">${'<div class="lb-skel-row"></div>'.repeat(5)}</div>`;
+    return `${head(`<span class="cloud-note">${esc(periodNote)}</span>`)}${honorNote}<div class="lb-skeleton" aria-label="Loading ${mode === 'month' ? 'monthly leaderboard' : 'leaderboard'}" role="status">${'<div class="lb-skel-row"></div>'.repeat(5)}</div>`;
   }
   const entries = leaderboardEntries(mode);
   const me = CLOUD.user.uid;
@@ -8021,7 +8155,7 @@ function leaderboardHTML() {
   const listHTML = entries.length
     ? entries.map((entry, index) => leaderboardRowHTML(entry, index + 1, mode)).join('')
     : emptyHTML;
-  return `${head(`<span class="badge cyan">${plural(entries.length, 'hunter')} ranked</span><span class="cloud-note">${esc(periodNote)} · live updates · open a row to inspect trophies and passes</span>`)}
+  return `${head(`<span class="badge cyan">${plural(entries.length, 'hunter')} ranked</span><span class="cloud-note">${esc(periodNote)} · live updates · open a row to inspect trophies and passes</span>`)}${honorNote}
     <div class="lb-list">${listHTML}</div>${ownRow}`;
 }
 function renderLeaderboard() {
@@ -8112,17 +8246,96 @@ function cloudRefreshLeaderboard() {
   if (!CLOUD.user) return;
   cloudStartLeaderboard(CLOUD.user.uid);
 }
+/* Monthly titles are awarded by the winner's own client once a month closes.
+   Archived standings (monthlyStandings/{month}/entries/{uid}) preserve each
+   user's final month score, so late sign-ins can still claim their title. */
+async function cloudResolveMonthlyHonors(uidNow) {
+  if (!CLOUD.user || CLOUD.user.uid !== uidNow || !CLOUD.ready || !CLOUD.linked) return;
+  if (!CLOUD.api || typeof CLOUD.api.listMonthlyTop !== 'function') return;
+  if (CLOUD.honorCheckInFlight) return;
+  const current = currentMonthKey();
+  const honors = state.meta && state.meta.monthlyHonors && typeof state.meta.monthlyHonors === 'object' ? state.meta.monthlyHonors : {};
+  const monthXp = state.meta && state.meta.monthXp && typeof state.meta.monthXp === 'object' ? state.meta.monthXp : {};
+  const candidates = Object.keys(monthXp)
+    .filter((month) => /^\d{4}-\d{2}$/.test(month) && month < current && Number(monthXp[month]) > 0 && !honors[month] && !CLOUD.honorChecked.has(month))
+    .sort()
+    .slice(-6);
+  if (!candidates.length) return;
+  CLOUD.honorCheckInFlight = true;
+  const awarded = [];
+  try {
+    for (const month of candidates) {
+      if (!CLOUD.user || CLOUD.user.uid !== uidNow) return;
+      if (state.meta.monthlyHonors[month]) { CLOUD.honorChecked.add(month); continue; }
+      let docs;
+      try {
+        docs = await CLOUD.api.listMonthlyTop(month, 10);
+      } catch (err) {
+        console.warn('Monthly honor check failed:', err);
+        continue;
+      }
+      CLOUD.honorChecked.add(month);
+      const entries = (Array.isArray(docs) ? docs : []).map((entry) => {
+        if (!entry || typeof entry !== 'object') return null;
+        const uidNowEntry = String(entry.uid || entry.id || '');
+        if (!uidNowEntry) return null;
+        return {
+          uid: uidNowEntry,
+          month: String(entry.month || ''),
+          monthXp: Math.max(0, Math.round(Number(entry.monthXp) || 0)),
+          xp: Math.max(0, Math.round(Number(entry.xp) || 0)),
+          level: Math.max(1, Math.round(Number(entry.level) || 1)),
+          displayName: String(entry.displayName || 'Hunter').slice(0, 40)
+        };
+      }).filter((entry) => entry && entry.month === month && entry.monthXp > 0)
+        .sort((a, b) => b.monthXp - a.monthXp || b.xp - a.xp || b.level - a.level || a.displayName.localeCompare(b.displayName));
+      const index = entries.findIndex((entry) => entry.uid === uidNow);
+      if (index >= 0 && index < 3) {
+        const place = index + 1;
+        const def = monthlyHonorDef(place);
+        state.meta.monthlyHonors[month] = {
+          month, place, monthXp: entries[index].monthXp, awardedAt: todayKey()
+        };
+        awarded.push({ month, place, def });
+      }
+    }
+  } finally {
+    CLOUD.honorCheckInFlight = false;
+  }
+  if (awarded.length && CLOUD.user && CLOUD.user.uid === uidNow) {
+    saveState();
+    renderAll();
+    if (activeView === 'friends') renderFriends();
+    if (activeView === 'leaderboard') renderLeaderboard();
+    const first = awarded[0];
+    const titles = awarded.map((entry) => `“${monthlyHonorTitle(entry.month, entry.place)}”`);
+    if (awarded.length === 1) {
+      showToast('Monthly title earned', `You finished ${first.def.rank} in ${monthLabel(first.month)} — ${titles[0]} is yours to keep.`, 'levelup', 7200, first.def.icon);
+    } else {
+      showToast(`${awarded.length} monthly titles earned`, `You earned ${titles.join(', ')}. These titles are yours to keep.`, 'levelup', 8200, first.def.icon);
+    }
+  }
+}
 function renderProfileModal(uidNow, raw) {
   const p = normalizePublicProfile(uidNow, raw);
   const isMe = Boolean(CLOUD.user && CLOUD.user.uid === uidNow);
+  const primaryHonor = primaryMonthlyHonor(p.honors);
   const titleEl = $('#profileModalTitle');
   if (titleEl) titleEl.textContent = p.displayName;
   const subEl = $('#profileModalSub');
-  if (subEl) subEl.textContent = `${p.rankLabel} · Level ${p.level} · ${formatXP(p.xp)} XP${isMe ? ' · You' : ''}`;
+  if (subEl) subEl.textContent = `${primaryHonor ? `${primaryHonor.title} · ` : ''}${p.rankLabel} · Level ${p.level} · ${formatXP(p.xp)} XP${isMe ? ' · You' : ''}`;
   const body = $('#profileModalBody');
   if (!body) return;
   const ach = p.achievements;
   const pct = ach.total > 0 ? clamp(Math.round((ach.earned / ach.total) * 100), 0, 100) : 0;
+  const honorHTML = p.honors.length
+    ? `<div class="profile-honor-list">${p.honors.slice().reverse().map((honor) => `
+        <div class="profile-honor honor-${honor.place}">
+          <span class="profile-honor-icon">${icon(honor.icon)}</span>
+          <span class="profile-honor-copy"><strong>${esc(honor.title)}</strong><small>Finished ${esc(honor.rank)} on the monthly leaderboard</small></span>
+          <span class="profile-honor-place">${esc(honor.rank)}</span>
+        </div>`).join('')}</div>`
+    : '<p class="profile-empty">No monthly titles yet. Finish in the top 3 of a monthly leaderboard to earn one.</p>';
   const trophyHTML = ach.items.length
     ? `<div class="profile-trophies">${ach.items.map((item) => `<span class="profile-trophy">${icon(item.icon, 'ico-sm')}<span>${esc(item.title)}</span></span>`).join('')}</div>`
     : '<p class="profile-empty">No trophies unlocked yet.</p>';
@@ -8148,6 +8361,13 @@ function renderProfileModal(uidNow, raw) {
       <div><span>Goals done</span><strong>${esc(String(p.goalsCompleted))}</strong></div>
       <div><span>Passes</span><strong>${esc(String(p.passes.length))}</strong></div>
     </div>
+    <section class="profile-section">
+      <div class="profile-section-head">
+        <div><span class="eyebrow">Hall of honor</span><h3>Monthly titles</h3></div>
+        <div class="profile-ach-count"><strong>${esc(String(p.honors.length))}</strong><span>titles earned</span></div>
+      </div>
+      ${honorHTML}
+    </section>
     <section class="profile-section">
       <div class="profile-section-head">
         <div><span class="eyebrow">Trophy hall</span><h3>${esc(ach.title)}</h3></div>
@@ -8409,10 +8629,11 @@ function friendsHTML() {
     const rankCode = String(p.rankCode || 'F').toUpperCase();
     const rankLabel = p.rankLabel || `${rankCode}-Rank`;
     const weekMinutes = Math.max(0, Number(p.weekMinutes) || 0);
+    const friendHonor = primaryMonthlyHonor(normalizeHonorList(p.honors));
     return `<article class="friend-card">
       <div class="friend-card-top">
         ${cloudAvatarHTML(p.displayName || 'Hunter', p.photoURL)}
-        <div class="friend-card-name"><strong>${esc(p.displayName || 'Hunter')}</strong><span>${esc(rankLabel)} · ${esc(formatXP(p.xp || 0))} XP</span></div>
+        <div class="friend-card-name"><strong>${esc(p.displayName || 'Hunter')}</strong><span>${friendHonor ? `${esc(friendHonor.title)} · ` : ''}${esc(rankLabel)} · ${esc(formatXP(p.xp || 0))} XP</span></div>
         <div class="friend-card-level"><strong>${esc(String(Math.max(1, Math.round(Number(p.level) || 1))))}</strong><span>Level</span></div>
       </div>
       <div class="friend-stats">
@@ -8737,6 +8958,7 @@ function handleDayRollover() {
   checkMysteryReady();
   saveState();
   renderAll();
+  if (CLOUD.user) cloudResolveMonthlyHonors(CLOUD.user.uid);
   if (state.onboarded && previous && dayDiff(previous, key) >= 1) {
     const notes = [];
     if (precommitQuest) notes.push('First move added to today');
