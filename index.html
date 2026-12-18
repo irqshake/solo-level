@@ -463,7 +463,6 @@ ul,ol{margin:0;padding:0}
 .goal-card-title h3{font-family:var(--serif);font-size:20px;font-weight:500;line-height:1.25;letter-spacing:-.01em}
 .goal-card-tags{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:7px}
 .goal-card-actions{display:flex;gap:3px;flex:none}
-.goal-card-desc{font-size:13px;color:var(--muted);line-height:1.65;margin-top:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:21px}
 .goal-progress-block{margin-top:17px}
 .goal-progress-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--mono);font-size:10px;color:var(--muted)}
 .goal-progress-top strong{font-family:var(--serif);font-size:27px;letter-spacing:-.01em;font-weight:400;color:var(--text)}
@@ -2161,7 +2160,6 @@ p{line-height:1.5}
 .goal-card:hover{transform:none;border-color:var(--line-strong);box-shadow:var(--shadow-card)}
 .goal-card-icon{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.02)}
 .goal-card-title h3{font-size:17px;font-weight:600}
-.goal-card-desc{font-size:12.5px;color:var(--muted);margin-top:12px}
 .goal-progress-block{margin-top:16px}
 .goal-progress-top{font-family:var(--font);font-size:10.5px;color:var(--muted)}
 .goal-progress-top strong{font-size:26px;font-weight:600;color:var(--text)}
@@ -2440,7 +2438,6 @@ p{line-height:1.5}
   .xp-chip{height:34px;padding:0 10px;font-size:10px}
   .topbar-left{flex:1 1 auto;gap:8px}
   .page-kicker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .topbar-right #quickLogBtn{display:none}
   .topbar-right .streak-chip{gap:5px;padding:0 9px}
   .topbar-right .streak-chip .streak-days{display:none}
   .topbar-right .streak-chip .streak-freeze{margin-left:2px;padding-left:6px}
@@ -3195,7 +3192,6 @@ p{line-height:1.5}
           <em class="streak-freeze" id="topStreakFreeze" title="Weekly freeze available"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><b id="topFreezeLabel">1 freeze</b></em>
           <em class="streak-risk" id="topStreakRisk" hidden>At risk</em>
         </div>
-        <button class="btn btn-ghost" id="quickLogBtn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span class="btn-label">Log focus</span></button>
         <button class="icon-btn mobile-only" id="topSettingsBtn" aria-label="Open settings"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg></button>
       </div>
       <div class="system-rail" aria-hidden="true"><i id="systemRailFill"></i></div>
@@ -3495,12 +3491,11 @@ p{line-height:1.5}
       <div class="modal-body form-stack">
         <div class="form-grid">
           <div class="field span-2"><label for="goalTitle">Goal</label><input class="input" id="goalTitle" type="text" maxlength="90" placeholder="What are you actually trying to achieve?" required></div>
-          <div class="field span-2"><label for="goalDesc">Why it matters</label><textarea class="textarea" id="goalDesc" maxlength="300" placeholder="A sentence or two about the outcome and why it deserves your attention."></textarea></div>
           <div class="field"><label for="goalCategory">Area</label><select class="select" id="goalCategory"></select></div>
           <div class="field"><label for="goalPriority">Priority</label><select class="select" id="goalPriority"><option value="standard">Standard</option><option value="high">Focus</option><option value="low">Background</option></select></div>
           <div class="field"><label for="goalMetric">Measure progress by</label><select class="select" id="goalMetric"><option value="hours">Focus hours</option><option value="quests">Completed tasks</option></select></div>
           <div class="field"><label for="goalTarget" id="goalTargetLabel">Target hours</label><div class="input-unit"><input class="input" id="goalTarget" type="number" min="1" max="100000" step="1" value="40" required><span class="unit" id="goalTargetUnit">hrs</span></div></div>
-          <div class="field span-2"><label for="goalDeadline">Target date <span class="muted">(optional)</span></label><input class="input" id="goalDeadline" type="date"><span class="field-hint">A date helps the plan decide what needs attention. You can change it later.</span></div>
+          <div class="field span-2"><label for="goalDeadline">Target date <span class="muted">(optional)</span></label><input class="input" id="goalDeadline" type="date"></div>
         </div>
         <div class="form-callout"><svg class="ico" aria-hidden="true"><use href="#i-brain"/></svg><span>Tasks and focus sessions can be linked to this goal. Progress and pace will be calculated from what you actually log.</span></div>
       </div>
@@ -3523,7 +3518,6 @@ p{line-height:1.5}
           <div class="field"><label for="questGoal">Linked goal</label><select class="select" id="questGoal"></select></div>
           <div class="field" id="questMinutesField"><label for="questMinutes">Minutes</label><div class="input-unit"><input class="input" id="questMinutes" type="number" min="5" max="240" step="5" value="25" required><span class="unit">min</span></div></div>
           <div class="field span-2"><label class="checkline" for="questRepeat"><input type="checkbox" id="questRepeat"><span class="checkline-box"></span><span class="checkline-text">Repeat this task every day</span></label></div>
-          <div class="field span-2"><label for="questDesc">A note for later <span class="muted">(optional)</span></label><textarea class="textarea" id="questDesc" maxlength="220" placeholder="What does done look like? Remove ambiguity before you begin."></textarea></div>
         </div>
         <div class="form-callout"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg><span>Worth about <strong id="questXpPreview">+25 XP</strong>. Up to <strong>5 tasks</strong> a day. Repeating tasks return each morning.</span></div>
       </div>
@@ -6196,7 +6190,7 @@ function saveGoalFromForm(event) {
   if (!title) return;
   const target = Math.max(1, Number($('#goalTarget').value) || 1);
   const payload = {
-    title, description: $('#goalDesc').value.trim(), category: $('#goalCategory').value,
+    title, category: $('#goalCategory').value,
     metric: $('#goalMetric').value, target, deadline: $('#goalDeadline').value || '',
     priority: $('#goalPriority').value
   };
@@ -6815,7 +6809,6 @@ function renderGoals() {
         </div>
         <div class="goal-card-actions"><button class="icon-btn" data-action="edit-goal" data-goal-id="${esc(goal.id)}" aria-label="Edit objective">${icon('edit')}</button><button class="icon-btn danger" data-action="delete-goal" data-goal-id="${esc(goal.id)}" aria-label="Delete objective">${icon('trash')}</button></div>
       </div>
-      <p class="goal-card-desc">${esc(goal.description || 'No description set. Add the reason this objective matters.')}</p>
       <div class="goal-progress-block">
         <div class="goal-progress-top"><strong>${Math.round(stats.pct)}%</strong><span>${esc(progressValueLabel(goal))}</span></div>
         <div class="goal-progress-bar"><i style="width:${stats.pct}%"></i></div>
@@ -7246,7 +7239,6 @@ function openGoalModal(goalId = null) {
   $('#goalId').value = goal ? goal.id : '';
   $('#goalModalTitle').textContent = goal ? 'Edit objective' : 'Create objective';
   $('#goalTitle').value = goal ? goal.title : '';
-  $('#goalDesc').value = goal ? goal.description : '';
   $('#goalCategory').value = goal ? goal.category : 'skill';
   $('#goalPriority').value = goal ? goal.priority : 'standard';
   $('#goalMetric').value = goal ? goal.metric : 'hours';
@@ -7265,7 +7257,6 @@ function updateGoalMetricUI() {
 function openQuestModal(goalId = null) {
   $('#questForm').reset();
   $('#questTitle').value = '';
-  $('#questDesc').value = '';
   $('#questMinutes').value = 25;
   $('#questRepeat').checked = false;
   populateGoalSelects();
@@ -9563,7 +9554,6 @@ function setupEventListeners() {
   });
   $('#settingsBtn').addEventListener('click', openSettingsModal);
   $('#topSettingsBtn').addEventListener('click', openSettingsModal);
-  $('#quickLogBtn').addEventListener('click', () => openFocusModal());
   $('#confirmAccept').addEventListener('click', acceptConfirm);
   $('#confirmInput').addEventListener('keydown', (event) => {
     if (event.key === 'Enter') { event.preventDefault(); acceptConfirm(); }
@@ -9610,7 +9600,6 @@ function setupEventListeners() {
     event.preventDefault();
     const ok = addQuest({
       title: $('#questTitle').value,
-      detail: $('#questDesc').value,
       goalId: $('#questGoal').value || null,
       minutes: Number($('#questMinutes').value) || 25,
       type: 'focus',
