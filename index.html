@@ -3816,6 +3816,15 @@ let confirmResolver = null;
 let confirmNeedsText = '';
 let focusTimerState = { minutes: 25, remaining: 25 * 60, running: false, interval: null, completed: false, questId: null, endsAt: null };
 const focusKeepAlive = { ctx: null, osc: null };
+const FOCUS_NOTIFICATION_TAG = 'sololevel-focus-timer';
+const focusNotify = {
+  registration: null,
+  wakeLock: null,
+  wakeLockPending: false,
+  seq: 0,
+  lastAt: 0,
+  fallback: null
+};
 const counterMemory = new Map();
 
 function normalizeGoal(raw) {
@@ -7067,9 +7076,10 @@ function autoLogFocusSession() {
   const saved = addFocusSession(minutes / 60, goalId, null, quest ? quest.id : null);
   focusTimerState.questId = null;
   if (modalOpen) closeModal('focusModal');
-  if (!saved) { focusTimerState.completed = true; updateFocusTimerUI(); return; }
+  if (!saved) { focusTimerState.completed = true; updateFocusTimerUI(); return false; }
   resetFocusTimer();
   updateFocusTimerUI();
+  return true;
 }
 function formatTimerDisplay(seconds) {
   const safe = Math.max(0, Math.round(seconds));
@@ -7093,7 +7103,7 @@ function updateFocusTimerUI() {
     if (input && document.activeElement !== input) input.value = isCustom ? String(focusTimerState.minutes) : '';
   });
   $$('[data-timer-note]').forEach((note) => {
-    if (focusTimerState.running) note.textContent = `Counting down ${focusTimerState.minutes} minutes · keeps running in background · logs automatically when it ends.`;
+    if (focusTimerState.running) note.textContent = `Counting down ${focusTimerState.minutes} minutes · keeps running in background${focusNotificationNote()} · logs automatically when it ends.`;
     else if (focusTimerState.completed) note.textContent = 'Saving the session…';
     else if (focusTimerState.remaining < focusTimerState.minutes * 60) note.textContent = `Paused at ${formatTimerDisplay(focusTimerState.remaining)}. Resume, reset, or stop.`;
     else if (focusTimerState.questId) note.textContent = 'Task focus ready. Press Start, or pause, reset, and stop while it runs.';
@@ -7117,6 +7127,162 @@ function focusBlockActive() {
 function focusClockRemaining() {
   if (!focusTimerState.running || !focusTimerState.endsAt) return focusTimerState.remaining;
   return Math.max(0, Math.ceil((focusTimerState.endsAt - Date.now()) / 1000));
+}
+async function registerFocusServiceWorker() {
+  if (focusNotify.registration && focusNotify.registration.active) return focusNotify.registration;
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const registration = await navigator.serviceWorker.register('sw.js');
+    let active = registration.active || null;
+    if (!active && typeof navigator.serviceWorker.ready !== 'undefined') {
+      active = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((resolve) => setTimeout(() => resolve(null), 5000))
+      ]);
+    }
+    if (active) {
+      focusNotify.registration = active;
+      return active;
+    }
+  } catch (err) {
+    console.warn('Focus notification worker failed:', err);
+  }
+  focusNotify.registration = null;
+  return null;
+}
+async function ensureFocusNotificationPermission() {
+  if (typeof Notification === 'undefined') return false;
+  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'denied') return false;
+  try {
+    return (await Notification.requestPermission()) === 'granted';
+  } catch {
+    return false;
+  }
+}
+function focusNotificationIcon(name) {
+  try { return new URL(`assets/${name}`, location.href).href; } catch { return `assets/${name}`; }
+}
+function focusNotificationOptions(body, kind = 'running') {
+  return {
+    tag: FOCUS_NOTIFICATION_TAG,
+    body,
+    icon: focusNotificationIcon('icon-192.png'),
+    badge: focusNotificationIcon('badge-96.png'),
+    silent: true,
+    renotify: false,
+    requireInteraction: true,
+    data: { kind: `focus-${kind}`, url: location.href }
+  };
+}
+async function showFocusNotification(title, body, kind = 'running') {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const seq = ++focusNotify.seq;
+  const registration = await registerFocusServiceWorker();
+  if (seq !== focusNotify.seq) return;
+  const options = focusNotificationOptions(body, kind);
+  try {
+    if (registration) {
+      await registration.showNotification(title, options);
+      if (seq !== focusNotify.seq) {
+        const stale = await registration.getNotifications({ tag: FOCUS_NOTIFICATION_TAG });
+        stale.forEach((item) => item.close());
+      }
+    } else if (typeof Notification === 'function') {
+      if (focusNotify.fallback) { try { focusNotify.fallback.close(); } catch { /* noop */ } }
+      focusNotify.fallback = new Notification(title, options);
+    }
+  } catch (err) {
+    console.warn('Focus notification failed:', err);
+  }
+}
+async function clearFocusNotification() {
+  const seq = ++focusNotify.seq;
+  focusNotify.lastAt = 0;
+  if (focusNotify.fallback) {
+    try { focusNotify.fallback.close(); } catch { /* noop */ }
+    focusNotify.fallback = null;
+  }
+  if (typeof Notification === 'undefined') return;
+  let registration = focusNotify.registration;
+  if (!registration && 'serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistration === 'function') {
+    try { registration = await navigator.serviceWorker.getRegistration(); } catch { registration = null; }
+  }
+  if (!registration) return;
+  try {
+    const items = await registration.getNotifications({ tag: FOCUS_NOTIFICATION_TAG });
+    if (seq !== focusNotify.seq) return;
+    items.forEach((item) => item.close());
+  } catch { /* noop */ }
+}
+function focusNotificationBody() {
+  const quest = focusTimerState.questId ? questById(focusTimerState.questId) : null;
+  const time = formatTimerDisplay(focusClockRemaining());
+  return `${time} remaining${quest ? ` · ${quest.title}` : ''}`;
+}
+function maybeSyncFocusNotification(force = false) {
+  if (!focusTimerState.running) return;
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const now = Date.now();
+  const interval = document.hidden ? 30000 : 5000;
+  if (!force && now - focusNotify.lastAt < interval) return;
+  focusNotify.lastAt = now;
+  showFocusNotification('SOLO LEVEL · Focus timer', focusNotificationBody(), 'running');
+}
+function focusNotificationNote() {
+  if (typeof Notification === 'undefined') return '';
+  if (Notification.permission === 'granted') return ' · mobile notification on';
+  if (Notification.permission === 'denied') return ' · notifications blocked in browser settings';
+  return '';
+}
+async function acquireFocusWakeLock() {
+  if (!('wakeLock' in navigator) || !focusTimerState.running) return;
+  if (document.visibilityState === 'hidden') return;
+  if (focusNotify.wakeLock || focusNotify.wakeLockPending) return;
+  focusNotify.wakeLockPending = true;
+  try {
+    const sentinel = await navigator.wakeLock.request('screen');
+    if (!focusTimerState.running) {
+      try { sentinel.release(); } catch { /* noop */ }
+      return;
+    }
+    focusNotify.wakeLock = sentinel;
+    if (typeof sentinel.addEventListener === 'function') {
+      sentinel.addEventListener('release', () => {
+        if (focusNotify.wakeLock === sentinel) focusNotify.wakeLock = null;
+      });
+    }
+  } catch {
+    /* Wake Lock can be denied by battery saver or browser policy. */
+  } finally {
+    focusNotify.wakeLockPending = false;
+  }
+}
+function releaseFocusWakeLock() {
+  const sentinel = focusNotify.wakeLock;
+  focusNotify.wakeLock = null;
+  if (!sentinel) return;
+  try { sentinel.release(); } catch { /* noop */ }
+}
+async function beginFocusNotification() {
+  acquireFocusWakeLock();
+  if (typeof Notification === 'undefined') return;
+  const granted = await ensureFocusNotificationPermission();
+  if (granted && focusTimerState.running) {
+    await registerFocusServiceWorker();
+    maybeSyncFocusNotification(true);
+  }
+  if (focusTimerState.running) updateFocusTimerUI();
+}
+async function finishFocusNotification(saved) {
+  releaseFocusWakeLock();
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  await registerFocusServiceWorker();
+  showFocusNotification(
+    'SOLO LEVEL · Focus session complete',
+    saved ? 'Your focus time was added to the ledger.' : 'Time is up. Open SOLO LEVEL to check your session.',
+    'complete'
+  );
 }
 function startFocusKeepAlive() {
   if (focusKeepAlive.ctx) { resumeFocusKeepAlive(); return; }
@@ -7163,6 +7329,8 @@ function stopFocusTimer() {
   focusTimerState.running = false;
   focusTimerState.endsAt = null;
   stopFocusKeepAlive();
+  releaseFocusWakeLock();
+  clearFocusNotification();
 }
 function startFocusTimer() {
   if (focusTimerState.running) return;
@@ -7175,6 +7343,7 @@ function startFocusTimer() {
   if (focusTimerState.interval) clearInterval(focusTimerState.interval);
   focusTimerState.interval = setInterval(tickFocusTimer, 500);
   startFocusKeepAlive();
+  beginFocusNotification();
   updateFocusTimerUI();
 }
 function resetFocusTimer(minutes = focusTimerState.minutes) {
@@ -7208,7 +7377,8 @@ function completeFocusTimer() {
   focusTimerState.remaining = 0;
   focusTimerState.completed = true;
   updateFocusTimerUI();
-  autoLogFocusSession();
+  const saved = autoLogFocusSession();
+  finishFocusNotification(saved);
 }
 function tickFocusTimer() {
   if (!focusTimerState.running) return;
@@ -7217,6 +7387,7 @@ function tickFocusTimer() {
   if (remaining === focusTimerState.remaining) { resumeFocusKeepAlive(); return; }
   focusTimerState.remaining = remaining;
   updateFocusTimerUI();
+  maybeSyncFocusNotification();
 }
 function toggleFocusTimer() {
   if (focusTimerState.running) { stopFocusTimer(); updateFocusTimerUI(); return; }
@@ -9229,9 +9400,14 @@ function setupEventListeners() {
     if (!document.hidden) {
       handleDayRollover();
       updateStreakChip();
-      if (focusTimerState.running) tickFocusTimer();
+      if (focusTimerState.running) {
+        tickFocusTimer();
+        acquireFocusWakeLock();
+        maybeSyncFocusNotification(true);
+      }
     } else {
       resumeFocusKeepAlive();
+      if (focusTimerState.running) maybeSyncFocusNotification(true);
     }
   });
   window.addEventListener('pageshow', (event) => {
