@@ -1,8 +1,9 @@
 /* ==========================================================================
-   SOLO LEVEL — Firebase bridge (Google sign-in, Firestore sync, friends)
+   SOLO LEVEL — Firebase bridge (Google sign-in, Firestore progress, friends)
    Loaded as an ES module from index.html after the main app script.
    Exposes window.SoloCloud and hands it to window.SoloCloudBridge.attach().
-   If firebase-config.js still has placeholder values, the app stays local-only.
+   Progress lives only in Firestore; if firebase-config.js still has
+   placeholder values, the app stays on the "Cloud unavailable" gate.
    ========================================================================== */
 const cfg = (window.FIREBASE_CONFIG || {});
 const isPlaceholder = (value) => !value || /^YOUR_/i.test(String(value).trim());

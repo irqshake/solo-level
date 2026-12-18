@@ -1,8 +1,8 @@
 # SOLO LEVEL
 
-A local-first personal leveling system — goals, daily tasks, focus sessions, streaks, ranks, and an honest failure ledger — with optional **Google Sign-In**, **Firestore progress sync**, **Friends**, a **global Leaderboard**, and a **hunter profile inspector** that shows each hunter's unlocked achievements and monthly passes collected so far.
+A cloud-only personal leveling system — goals, daily tasks, focus sessions, streaks, ranks, and an honest failure ledger — backed by **Google Sign-In** and **Firestore**, with **Friends**, a **global Leaderboard**, and a **hunter profile inspector** that shows each hunter's unlocked achievements and monthly passes collected so far.
 
-Everything works offline and stores data in your browser first. Cloud features are optional and only switch on once you paste your own free Firebase project keys into `firebase-config.js`.
+**Google sign-in is required.** Every change is saved directly to Firestore under your Google account. SOLO LEVEL does not store progress, settings, or account metadata in the browser, and it cannot be used offline — without a connection or a signed-in Google account you only see a sign-in / connection gate.
 
 ---
 
@@ -18,7 +18,7 @@ Everything works offline and stores data in your browser first. Cloud features a
 | Authorized domains | `localhost`, `solo-level-9adaf.firebaseapp.com`, `solo-level-9adaf.web.app`, `irqshake.github.io` |
 | Web app config | Filled in `firebase-config.js` (keys are public by design) |
 
-Google sign-in, progress sync, friend codes, the global Leaderboard, and the hunter profile inspector were verified against this real project on both `http://localhost:8080` and <https://irqshake.github.io/solo-level/>. The Firebase parts of Part 1–4 below are already done; keep them as a reference or if you ever recreate the project.
+Google sign-in, cloud-only progress, friend codes, the global Leaderboard, and the hunter profile inspector were verified against this real project on both `http://localhost:8080` and <https://irqshake.github.io/solo-level/>. The Firebase parts of Part 1–4 below are already done; keep them as a reference or if you ever recreate the project.
 
 ---
 
@@ -26,19 +26,17 @@ Google sign-in, progress sync, friend codes, the global Leaderboard, and the hun
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The entire app (UI, styles, logic). Open this file or serve it as your site root. |
+| `index.html` | The entire app (UI, styles, logic) plus the full-screen cloud sign-in / connection gate. |
 | `cloud.js` | Firebase bridge (ES module): Google sign-in, Firestore reads/writes, realtime friend listeners, and the live leaderboard query. Loaded after the app. |
-| `firebase-config.js` | Your Firebase web keys. Placeholder values keep the app in local-only mode. |
+| `firebase-config.js` | Your Firebase web keys. Placeholder values leave the app on the "Cloud unavailable" gate. |
 | `firestore.rules` | Security rules to paste into the Firebase console. |
 | `README.md` | This guide. |
-
-You can run the app with no setup at all — just open `index.html`. Friends and sync stay disabled until the steps below are done.
 
 ---
 
 ## What gets shared (privacy)
 
-- **Private (your Google account only):** your full ledger — goals, tasks, focus sessions, journal/failure records, settings. Stored in Firestore at `progress/{uid}`, minus attached failure photos. Photos are never uploaded (they stay in this browser) to keep the database free and within limits.
+- **Private (your Google account only):** your full ledger — goals, tasks, focus sessions, journal/failure records, settings. Stored in Firestore at `progress/{uid}`, minus attached failure photos. Photos are never uploaded; they exist only in memory for the current browser session to keep the database free and within limits.
 - **Public hunter profile — visible to accepted friends, any signed-in hunter on the global Leaderboard, and through the profile inspector:** display name, Google avatar, level, rank, XP, streak, this week's focus minutes, this week's completed tasks, goals completed, the names/icons of unlocked achievements (plus the earned/total count and rank title), and the list of monthly passes collected so far (month, name, icon, pass level, mastered flag).
 - **Never shared:** goals, tasks, session history, failure records, notes, settings. Your friend code is stored on your public profile document (needed for friend requests) but is never displayed to other hunters on the leaderboard or in the profile inspector.
 
@@ -56,7 +54,7 @@ You can run the app with no setup at all — just open `index.html`. Friends and
    - App nickname: `SOLO LEVEL` (anything).
    - Do **not** tick Firebase Hosting (we use GitHub Pages).
    - Click **Register app**.
-5. Firebase shows a `firebaseConfig` object. Keep this tab open — you'll copy these values in Part 4.
+5. Firebase shows a `firebaseConfig` object. Keep this tab open — you'll copy these values in Part 2.
 6. Under **Project settings → General**, set a **Public-facing name** (e.g. `SOLO LEVEL`) and a support email, then **Save**. This is the name shown on the Google sign-in screen.
 
 ### Enable Google Sign-In
@@ -70,7 +68,7 @@ You can run the app with no setup at all — just open `index.html`. Friends and
    - `localhost` (already there — needed for local testing)
    - `<your-project-id>.firebaseapp.com` (already there)
 
-   Add your GitHub Pages domain here once you know it (Part 6), e.g. `yourname.github.io`. Use only the hostname — no `https://`, no slashes, no repository path.
+   Add your GitHub Pages domain here once you know it (Part 4), e.g. `yourname.github.io`. Use only the hostname — no `https://`, no slashes, no repository path.
 
 ### Create the Firestore database
 
@@ -81,7 +79,7 @@ You can run the app with no setup at all — just open `index.html`. Friends and
 5. Once the database is ready, open the **Rules** tab.
 6. Delete the default rules, paste the entire contents of `firestore.rules` from this folder, and click **Publish**.
 
-> If you skip publishing the rules, sign-in works but syncing and friends fail with "permission-denied" errors.
+> If you skip publishing the rules, sign-in works but progress, friends, and the Leaderboard fail with "permission-denied" errors.
 
 ---
 
@@ -104,13 +102,13 @@ Save the file and reload the page.
 
 - These keys are **public by design** (every Firebase web app ships them in its source). Security comes from the Firestore rules and the Authorized domains list, not from hiding these keys.
 - Do **not** add a service-account JSON, Admin SDK key, or any other secret to these files.
-- As long as the values start with `YOUR_`, the app treats cloud features as "not configured" and stays local-only.
+- As long as the values start with `YOUR_`, the app treats cloud storage as "not configured" and stops on the **Cloud unavailable** gate. Fix `firebase-config.js` to continue.
 
 ---
 
 ## Part 3 — Try it locally
 
-Plain `file://` works for the local-only app, but Google Sign-In and ES modules need a proper web origin, so serve the folder:
+Google Sign-In, ES modules, and Firestore need a proper web origin (opening `index.html` from `file://` or without Firebase keys will stop on the gate), so serve the folder:
 
 ```powershell
 # from the Solo-Levelling folder (any static server works)
@@ -121,12 +119,13 @@ python -m http.server 8080
 
 Then open <http://localhost:8080> (use `localhost`, not `127.0.0.1` — `localhost` is already in Firebase's authorized domains).
 
-1. Complete (or skip) onboarding.
-2. Click **Sign in with Google** in the sidebar (or **Continue with Google** in Settings → Account & sync / the Friends view).
-3. Sign in. On first link, your progress uploads automatically and the status becomes **Synced**.
-4. Open the **Friends** tab (in the sidebar, or the mobile bottom bar) to see your friend code like `SOLO-7K2Q`.
-5. Open **Leaderboard** to see every signed-in hunter ranked by total XP, and click any row (or **Profile** on a friend card) to inspect their achievements and monthly passes.
-6. At the top of Settings → **Account & sync** you can **Sync now**, **Sign out**, or **Delete cloud progress**.
+1. The full-screen gate asks you to **Continue with Google**. Nothing in the app is visible until sign-in finishes and your cloud progress has loaded.
+2. First sign-in ever: a clean default ledger is created in Firestore and the onboarding screen appears.
+3. Return sign-in: your progress loads from Firestore, so you pick up exactly where you left off. Any old browser-storage copy from an earlier version is ignored and removed on boot.
+4. Onboarding and every later change save straight to Firestore; the sidebar status becomes **Synced** (about 0.6 s after your last change).
+5. Open the **Friends** tab (in the sidebar, or the mobile bottom bar) to see your friend code like `SOLO-7K2Q`.
+6. Open **Leaderboard** to see every signed-in hunter ranked by total XP, and click any row (or **Profile** on a friend card) to inspect their achievements and monthly passes.
+7. At the top of Settings → **Account & sync** you can **Sync now**, **Sign out**, or **Delete cloud progress**.
 
 ---
 
@@ -137,7 +136,7 @@ This folder is not a git repository yet. From the folder:
 ```powershell
 git init
 git add index.html cloud.js firebase-config.js firestore.rules README.md
-git commit -m "SOLO LEVEL with cloud sync and friends"
+git commit -m "SOLO LEVEL cloud-only ledger"
 ```
 
 Create an empty **public** repository on GitHub (e.g. `solo-level`), then connect and push:
@@ -182,14 +181,27 @@ GitHub Pages redeploys automatically within a minute or so.
 
 ---
 
-## Part 5 — Test sync and friends end to end
+## Part 5 — Test cloud storage and friends end to end
 
-**Sync across devices**
+**Cloud-only storage across devices**
 
-1. Sign in on your computer, log some focus or create a goal, wait for **Synced** (about 1.5 seconds after your last change).
-2. Open the site on your phone (or another browser), complete/skip onboarding, sign in with the **same Google account**.
-3. Since the device has no progress yet, it loads your cloud ledger automatically.
-4. If a browser has its own progress and has never been linked to that Google account before, a **"Two progress records found"** dialog lets you choose **Use cloud progress** or **Keep this device's progress**. Once a browser is linked to an account, reloads and later sign-ins don't ask again: it loads the latest cloud copy, and any edits made offline or while signed out are pushed up automatically. The choice is remembered per account.
+1. Sign in on your computer, log some focus or create a goal, wait for **Synced** (about 0.6 seconds after your last change).
+2. Open the site on your phone (or another browser). You only see the gate until you sign in with the **same Google account**.
+3. After sign-in, your ledger loads from Firestore exactly as you left it — there is no "two copies" prompt and no browser copy of progress.
+4. Check the browser's DevTools → Application → Local Storage: no `sololevel.*` keys are created, and any keys left over from an older local-first version are deleted on boot.
+5. Reload the page while signed in: it shows the gate briefly ("Connecting…"), loads your progress from Firestore, and reopens the app.
+
+**Offline / save failure behavior**
+
+1. Disconnect the network while signed in. A blocking **You're offline** gate covers the app and says a connection is needed to continue.
+2. Reconnect. The app retries automatically; if the retry needs a manual nudge, click **Try again**. The gate closes and any in-memory changes made just before the disconnect are pushed to Firestore.
+3. If a save is rejected (for example, Firestore rules are missing), a blocking **Couldn't save to the cloud** gate appears with the reason. Click **Try saving again** after fixing the cause, or **Sign out**.
+
+**Sign-out and account switching**
+
+1. Settings → **Sign out** asks for confirmation, clears the in-memory ledger and attached images, stops any running focus timer, and returns to the sign-in gate. Nothing is left in browser storage.
+2. Signing in with a different Google account loads that account's own Firestore progress (or starts fresh with onboarding). The previous account's data never appears.
+3. **Delete cloud progress** removes `progress/{uid}` for the signed-in account and signs you out; your friend connections, friend code, and public profile stay.
 
 **Friends**
 
@@ -203,14 +215,14 @@ GitHub Pages redeploys automatically within a minute or so.
 
 1. Sign in with Google (any account) and open **Leaderboard** in the sidebar (or **Ranks** in the mobile bottom bar). You should see every linked hunter ranked by total XP — your own row is highlighted and marked **You**.
 2. Click a row to open the hunter profile: public stats, the **Trophy hall** (rank title, earned/total count, and unlocked achievements), and **Monthly passes** collected so far with their levels and mastered badges.
-3. Earn an achievement, finish a focus session, or claim this month's pass — your row updates live for other signed-in hunters as soon as your profile republishes (about 1.5 seconds after the change).
-4. Sign out: the Leaderboard tab returns to the **Sign in to see the global ranks** prompt and its realtime listener is released.
+3. Earn an achievement, finish a focus session, or claim this month's pass — your row updates live for other signed-in hunters as soon as your profile republishes (about 0.6 seconds after the change).
+4. Sign out: the app closes behind the sign-in gate and every realtime listener (progress, friends, leaderboard) is released.
 
 > The Leaderboard requires the latest `firestore.rules` (signed-in read/list on `users/{uid}` with owner-only validated writes). If you published the earlier rules, paste and publish `firestore.rules` again.
 
-**What is expected to stay local**
+**Session-only failure images**
 
-- Attached failure photos are stripped before upload and re-attached to matching failure records by id when remote progress arrives. They do not travel between devices.
+- Attached failure photos are never uploaded and never written to browser storage. They live in memory only for the current page session, are excluded from the Firestore payload, and disappear on reload. If a remote update arrives during the same session, images are re-attached to matching failure records by id.
 
 ---
 
@@ -218,34 +230,40 @@ GitHub Pages redeploys automatically within a minute or so.
 
 | Symptom | Fix |
 | --- | --- |
+| Gate says **Cloud unavailable** ("Firebase is not configured") | `firebase-config.js` still has `YOUR_...` placeholders, or the file isn't loading. Paste your web app config and reload. |
+| Gate says **Cloud unavailable** ("The cloud service could not start") | The Firebase SDK from `gstatic.com` could not be loaded. Check your connection, allow the CDN, and reload. |
+| Gate says **Could not load your progress** | Firebase could not be reached or rules rejected the read. Check your connection and that the latest `firestore.rules` are published, then click **Try again**. |
 | "Google sign-in is not enabled yet" (`operation-not-allowed`) | Enable the Google provider under Authentication → Sign-in method. |
 | "This domain is not authorized" (`unauthorized-domain`) | Add `localhost` (for local) or `<username>.github.io` (for live) under Authentication → Settings → Authorized domains. |
 | "Firebase refused the action" (`permission-denied`) | Make sure you pasted and **published** `firestore.rules` on the Firestore **Rules** tab, and that you created the Firestore database (not Realtime Database). |
 | "The Firebase config looks wrong" | Re-copy the config object into `firebase-config.js` — check `apiKey`, `projectId`, `appId`, `authDomain`. |
 | Sign-in popup blocked | Allow popups for the site, or open the site directly in a new tab (not inside a restricted in-app browser). |
-| Cloud panel says "not configured yet" | `firebase-config.js` still has `YOUR_...` placeholders, or the file isn't loading. Check the browser console/Network tab. |
-| Changed `firestore.rules` but friends still fail | Click **Publish** in the Rules tab; rules take a few seconds to deploy. |
+| Changed `firestore.rules` but progress/friends still fail | Click **Publish** in the Rules tab; rules take a few seconds to deploy. |
 | Leaderboard says "Could not load the ranks" (`permission-denied`) | Republish the latest `firestore.rules` — the Leaderboard needs `allow get`/`allow list` on `users/{uid}` for signed-in users, and the profile shape validation must match what the app writes. |
-| A hunter's profile shows "No trophies unlocked yet" or "No monthly passes collected yet" | Expected for profiles saved by an older version (or before they earn anything); their next sync/publish fills in achievements and passes automatically. |
-| "Too large to sync" toast | Your ledger JSON exceeded about 850 KB (Firestore's document limit is 1 MiB). Failure images are already excluded — export a backup and trim old journal entries, or keep using the app locally. |
-| Sync status shows "Offline" | Changes are saved on the device and pushed automatically when you reconnect. |
+| A hunter's profile shows "No trophies unlocked yet" or "No monthly passes collected yet" | Expected for profiles saved by an older version (or before they earn anything); their next save/publish fills in achievements and passes automatically. |
+| Gate says **Couldn't save to the cloud** ("larger than the cloud document limit") | Your ledger JSON exceeded about 850 KB (Firestore's document limit is 1 MiB). Failure images are already excluded; trim long entries — the gate is blocking until the save fits. |
+| Gate says **You're offline** | SOLO LEVEL has no offline copy. Reconnect and click **Try again** (or wait for the automatic retry). |
 
 ### Quick sanity checks
 
 - Open the browser console on the page. On load you should see no errors when everything is configured.
 - In Firebase Console → Firestore Database → Data, after first sign-in you should see:
-  - `progress/{your-uid}` with `stateJson`, `updatedAt`, `deviceId`
+  - `progress/{your-uid}` with `stateJson`, `updatedAt`, `deviceId`, `appVersion`
   - `users/{your-uid}` with your public profile: stats, `friendCode`, `achievements` (earned/total/title/items) and `passes` (monthly pass summaries)
   - `friendCodes/SOLO-XXXX` → `{ uid }`
   - `friendRequests/...` while a request is pending
   - `friendships/...` once accepted
+- In DevTools → Application → Local Storage for the site, there should be **no** `sololevel.*` keys after boot.
 
 ---
 
 ## How it works (for the curious)
 
+- **Cloud-only boot & gate:** the app renders behind a full-screen `#cloudGate` (`loading`, `signed-out`, `unconfigured`, `offline`, `save-error`, `error`). The app shell stays locked until Firebase auth resolves to a signed-in user and their `progress/{uid}` document has been loaded (or a fresh default ledger has been written).
 - **State storage:** the whole app state is saved as a JSON **string** in `progress/{uid}.stateJson` (avoids Firestore's dotted/reserved key restrictions). Failure images are excluded.
-- **Sync policy:** last-write-wins whole-state sync. Writes are debounced ~1.4 s after local changes. Each browser has a random `deviceId`; snapshots from your own device update the "Synced" status without re-applying. Snapshots from another device replace local state and re-render. This browser remembers which account it is linked to (`linkedUid`) plus a fingerprint of the last synced payload, so reloads and repeat sign-ins don't prompt again, and unsynced local edits (offline or while signed out) win on reconnect.
+- **No browser persistence:** `loadState()` always returns a clean default in memory; `saveState()` never touches `localStorage`. Legacy keys (`sololevel.system.v2`, `sololevel.cloud.*`, `sololevel.pendingInvite.v1`) are deleted on boot. `deviceId`, the current account, and invite codes are in-memory only for the tab. A `?add=SOLO-XXXX` invite stays in the URL until the signed-in session consumes it.
+- **Sync policy:** last-write-wins whole-state sync. Writes are debounced ~600 ms after each change. Each tab has a random in-memory `deviceId`; snapshots from your own device just update the "Synced" status, while snapshots from another device replace the in-memory state and re-render. If the browser goes offline or a write fails, the blocking gate appears and **Try again** replays the in-memory state to Firestore.
+- **Sign-out / account switch:** auth loss tears down every realtime listener, stops and resets the focus timer, closes open modals, wipes the in-memory state and images, and returns to the sign-in gate.
 - **Friend codes:** randomly generated `SOLO-XXXX` (unambiguous alphabet), claimed atomically at `friendCodes/{code}`. Rules allow `get` by code but never listing the collection, and codes cannot be changed or deleted by clients.
 - **Requests & friendships:** requests are `friendRequests/{from}_{to}`; the addressee accepts via a batch that creates `friendships/{from}_{to}` and deletes the request. Security rules verify the request exists and that the friendship id, requester, addressee, and members all match before allowing the create. Either member can delete the friendship to unfriend.
 - **Public profile & leaderboard:** `users/{uid}` is the single public profile doc. Any signed-in hunter can `get` and `list` these docs (the leaderboard runs `collection('users')` ordered by `xp` descending, limit 100 — a single-field order, so no composite index is needed on Spark). Only the owner can create/update/delete, `friendCode` is immutable after creation, and the rules whitelist exactly the public keys with type/size bounds. Private data never enters this document.
@@ -267,4 +285,5 @@ All of these are done for `irqshake/solo-level` as of 2026-12-18:
 - [x] Add `irqshake.github.io` to Authentication → Settings → **Authorized domains**.
 - [x] Open the live URL, sign in with Google, and confirm it shows **Synced**.
 - [x] Publish the updated `firestore.rules` that make `users/{uid}` listable for the global Leaderboard and allow achievements/monthly passes on the public profile.
+- [x] Ship the cloud-only build: sign-in gate, no browser progress storage, no Import/Export/Local-first labels, legacy keys purged on boot.
 - [ ] Optionally test friends and the Leaderboard with a second Google account (see Part 5).
