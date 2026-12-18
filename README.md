@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://irqshake.github.io/solo-level/">
-    <img src="assets/banner.svg" alt="SOLO LEVEL — turn your real life into a solo leveling system" width="100%" />
+    <img src="assets/banner.svg" alt="SOLO LEVEL" width="100%" />
   </a>
 </div>
 
