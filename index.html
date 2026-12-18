@@ -3091,7 +3091,7 @@ p{line-height:1.5}
     <header class="topbar">
       <div class="topbar-left">
         <div>
-          <div class="page-kicker" id="pageEyebrow"></div>
+          <div class="page-kicker" id="pageEyebrow">Your day</div>
           <h1 class="page-title" id="pageTitle">Overview</h1>
         </div>
       </div>
@@ -3703,7 +3703,7 @@ const QUEST_KINDS = {
   recovery: { label: 'Recovery',             detail: 'Low-intensity review or movement. Keep the habit without adding load.', minutes: 15, xp: 15, icon: 'shield' }
 };
 const PAGE_META = {
-  dashboard: { title: 'Today',    eyebrow: '' },
+  dashboard: { title: 'Today',    eyebrow: 'Your day' },
   quests:    { title: 'Plan',     eyebrow: '' },
   analytics: { title: 'Progress', eyebrow: '' },
   friends:   { title: 'Friends',  eyebrow: '' },
@@ -5991,10 +5991,10 @@ function renderShell() {
   const level = levelInfo();
   const rank = currentRankTier();
   const meta = PAGE_META[activeView] || PAGE_META.dashboard;
-  $('#pageTitle').textContent = meta.title;
+  $('#pageTitle').textContent = activeView === 'dashboard' ? formatDateLong(todayKey()) : meta.title;
   const eyebrowEl = $('#pageEyebrow');
   if (eyebrowEl) {
-    const eyebrow = activeView === 'dashboard' ? formatDateLong(todayKey()) : (meta.eyebrow || '');
+    const eyebrow = meta.eyebrow || '';
     eyebrowEl.textContent = eyebrow;
     eyebrowEl.hidden = !eyebrow;
   }
