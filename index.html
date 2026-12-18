@@ -4024,7 +4024,7 @@ function createDefaultState() {
     profile: {
       name: 'Hunter', createdAt: new Date().toISOString(), startDate: today, xp: 0, levelBest: 1
     },
-    goals: [], quests: [], sessions: [], recurring: [],
+    goals: [], quests: [], sessions: [], focusDaily: {}, recurring: [],
     precommits: [], forecasts: [], commitments: [], restDays: [],
     streak: { current: 0, best: 0, lastQualified: null },
     meta: {
@@ -4202,6 +4202,31 @@ function normalizeState(raw) {
   next.quests = Array.isArray(raw.quests) ? raw.quests.filter((q) => q && typeof q === 'object').map(normalizeQuest) : [];
   next.recurring = Array.isArray(raw.recurring) ? raw.recurring.map(normalizeRecurringTemplate).filter(Boolean) : [];
   next.sessions = Array.isArray(raw.sessions) ? raw.sessions.filter((s) => s && typeof s === 'object').map(normalizeSession).filter((s) => s.hours > 0) : [];
+  const focusSource = raw.focusDaily && typeof raw.focusDaily === 'object' && !Array.isArray(raw.focusDaily) ? raw.focusDaily : {};
+  next.focusDaily = {};
+  Object.entries(focusSource).forEach(([date, entry]) => {
+    if (!validDateKey(date) || date === todayKey() || !entry || typeof entry !== 'object') return;
+    const hours = Math.max(0, Number(entry.hours) || 0);
+    if (!hours) return;
+    const sessions = Math.max(0, Math.round(Number(entry.sessions) || 0));
+    const maxHours = Math.max(0, Number(entry.maxHours) || 0);
+    const goals = {};
+    Object.entries(entry.goals && typeof entry.goals === 'object' && !Array.isArray(entry.goals) ? entry.goals : {}).forEach(([goalId, value]) => {
+      const goalHours = Math.max(0, Number(value && value.hours) || 0);
+      const goalSessions = Math.max(0, Math.round(Number(value && value.sessions) || 0));
+      if (!goalHours && !goalSessions) return;
+      goals[String(goalId || FOCUS_GENERAL_KEY).slice(0, 80)] = {
+        hours: roundFocusHours(goalHours),
+        sessions: goalSessions || 1
+      };
+    });
+    next.focusDaily[date] = {
+      hours: roundFocusHours(hours),
+      sessions: sessions || 1,
+      maxHours: roundFocusHours(Math.min(hours, maxHours)),
+      goals
+    };
+  });
   next.precommits = Array.isArray(raw.precommits) ? raw.precommits.map(normalizePrecommit).filter(Boolean) : [];
   next.forecasts = Array.isArray(raw.forecasts)
     ? raw.forecasts.map(normalizeForecast).filter((entry) => entry && !entry.scoredAt)
@@ -4703,13 +4728,154 @@ function activeGoals() { return state.goals.filter((goal) => goal.status === 'ac
 function questsForDate(date = todayKey()) { return state.quests.filter((quest) => quest.date === date); }
 function questById(id) { return state.quests.find((quest) => quest.id === id) || null; }
 function sessionsForDate(date = todayKey()) { return state.sessions.filter((session) => session.date === date); }
+const FOCUS_GENERAL_KEY = '_general';
+function roundFocusHours(value) { return Math.round((Number(value) || 0) * 1000) / 1000; }
+function focusGoalKey(goalId) { return goalId ? String(goalId) : FOCUS_GENERAL_KEY; }
+function emptyFocusSummary() { return { hours: 0, sessions: 0, maxHours: 0, goals: {} }; }
+function addSessionToFocusSummary(summary, session) {
+  const hours = Math.max(0, Number(session && session.hours) || 0);
+  if (!hours) return;
+  summary.hours += hours;
+  summary.sessions += 1;
+  summary.maxHours = Math.max(summary.maxHours, hours);
+  const goalKey = focusGoalKey(session.goalId);
+  const goal = summary.goals[goalKey] || (summary.goals[goalKey] = { hours: 0, sessions: 0 });
+  goal.hours += hours;
+  goal.sessions += 1;
+}
+function aggregateSessionsByDate(list) {
+  const out = {};
+  (Array.isArray(list) ? list : []).forEach((session) => {
+    if (!session || !validDateKey(session.date)) return;
+    const entry = out[session.date] || (out[session.date] = emptyFocusSummary());
+    addSessionToFocusSummary(entry, session);
+  });
+  Object.keys(out).forEach((date) => {
+    const entry = out[date];
+    entry.hours = roundFocusHours(entry.hours);
+    entry.maxHours = roundFocusHours(entry.maxHours);
+    Object.values(entry.goals).forEach((goal) => { goal.hours = roundFocusHours(goal.hours); });
+    if (!entry.hours) delete out[date];
+  });
+  return out;
+}
+function liveFocusSummary(date = todayKey()) {
+  const summary = emptyFocusSummary();
+  sessionsForDate(date).forEach((session) => addSessionToFocusSummary(summary, session));
+  summary.hours = roundFocusHours(summary.hours);
+  summary.maxHours = roundFocusHours(summary.maxHours);
+  Object.values(summary.goals).forEach((goal) => { goal.hours = roundFocusHours(goal.hours); });
+  return summary;
+}
+function focusSummaryForDate(date = todayKey()) {
+  if (date >= todayKey()) return liveFocusSummary(date);
+  const entry = state.focusDaily && state.focusDaily[date];
+  return entry && typeof entry === 'object' ? entry : emptyFocusSummary();
+}
 function pruneOldSessions(key = todayKey()) {
+  if (!state.focusDaily || typeof state.focusDaily !== 'object' || Array.isArray(state.focusDaily)) state.focusDaily = {};
+  const old = state.sessions.filter((session) => session && session.date < key);
+  if (old.length) Object.assign(state.focusDaily, aggregateSessionsByDate(old));
   const before = state.sessions.length;
   state.sessions = state.sessions.filter((session) => session && session.date >= key);
   return before - state.sessions.length;
 }
+function totalFocusHours() {
+  const today = todayKey();
+  let total = sum(sessionsForDate(today), (session) => Number(session.hours) || 0);
+  Object.entries(state.focusDaily || {}).forEach(([date, entry]) => {
+    if (validDateKey(date) && date < today) total += Number(entry && entry.hours) || 0;
+  });
+  return roundFocusHours(total);
+}
+function totalFocusSessions() {
+  const today = todayKey();
+  let total = sessionsForDate(today).length;
+  Object.entries(state.focusDaily || {}).forEach(([date, entry]) => {
+    if (validDateKey(date) && date < today) total += Math.max(0, Math.round(Number(entry && entry.sessions) || 0));
+  });
+  return total;
+}
+function focusActivityDates() {
+  const today = todayKey();
+  const dates = new Set();
+  Object.entries(state.focusDaily || {}).forEach(([date, entry]) => {
+    if (validDateKey(date) && date < today && Number(entry && entry.hours) > 0) dates.add(date);
+  });
+  if (sessionsForDate(today).length) dates.add(today);
+  return Array.from(dates).sort();
+}
+function maxFocusSessionHours() {
+  const today = todayKey();
+  let max = 0;
+  Object.entries(state.focusDaily || {}).forEach(([date, entry]) => {
+    if (validDateKey(date) && date < today) max = Math.max(max, Number(entry && entry.maxHours) || 0);
+  });
+  sessionsForDate(today).forEach((session) => { max = Math.max(max, Number(session.hours) || 0); });
+  return roundFocusHours(max);
+}
+function goalFocusOnDate(goalId, date = todayKey()) {
+  const entry = focusSummaryForDate(date);
+  const goal = entry && entry.goals ? entry.goals[focusGoalKey(goalId)] : null;
+  return goal ? { hours: Number(goal.hours) || 0, sessions: Number(goal.sessions) || 0 } : { hours: 0, sessions: 0 };
+}
+function goalFocusSummary(goalId) {
+  const today = todayKey();
+  const key = focusGoalKey(goalId);
+  let hours = 0;
+  let sessions = 0;
+  let lastDate = null;
+  Object.entries(state.focusDaily || {}).forEach(([date, entry]) => {
+    if (!validDateKey(date) || date >= today) return;
+    const goal = entry && entry.goals ? entry.goals[key] : null;
+    if (!goal) return;
+    const goalHours = Number(goal.hours) || 0;
+    const goalSessions = Number(goal.sessions) || 0;
+    if (!goalHours && !goalSessions) return;
+    hours += goalHours;
+    sessions += goalSessions;
+    if (!lastDate || date > lastDate) lastDate = date;
+  });
+  const todayGoal = goalFocusOnDate(key, today);
+  hours += todayGoal.hours;
+  sessions += todayGoal.sessions;
+  if (todayGoal.sessions > 0) lastDate = today;
+  return { hours: roundFocusHours(hours), sessions, lastDate };
+}
+function focusGoalTotalsInRange(since, until = todayKey()) {
+  const today = todayKey();
+  const totals = {};
+  Object.entries(state.focusDaily || {}).forEach(([date, entry]) => {
+    if (!validDateKey(date) || date < since || date > until || date >= today) return;
+    Object.entries(entry && entry.goals ? entry.goals : {}).forEach(([goalKey, value]) => {
+      const hours = Number(value && value.hours) || 0;
+      if (!hours) return;
+      totals[goalKey] = (totals[goalKey] || 0) + hours;
+    });
+  });
+  if (today >= since && today <= until) {
+    sessionsForDate(today).forEach((session) => {
+      const hours = Number(session.hours) || 0;
+      if (!hours) return;
+      const goalKey = focusGoalKey(session.goalId);
+      totals[goalKey] = (totals[goalKey] || 0) + hours;
+    });
+  }
+  return totals;
+}
+function reassignFocusGoal(goalId) {
+  const key = focusGoalKey(goalId);
+  Object.values(state.focusDaily || {}).forEach((entry) => {
+    if (!entry || !entry.goals || !entry.goals[key]) return;
+    const moved = entry.goals[key];
+    const general = entry.goals[FOCUS_GENERAL_KEY] || (entry.goals[FOCUS_GENERAL_KEY] = { hours: 0, sessions: 0 });
+    general.hours = roundFocusHours(general.hours + (Number(moved.hours) || 0));
+    general.sessions += Math.max(0, Number(moved.sessions) || 0);
+    delete entry.goals[key];
+  });
+}
 function todayQuests() { return questsForDate(todayKey()); }
-function hoursForDate(date = todayKey()) { return sum(sessionsForDate(date), (session) => session.hours); }
+function hoursForDate(date = todayKey()) { return focusSummaryForDate(date).hours; }
 function questFocusMinutes(questId) {
   return Math.round(sum(state.sessions.filter((session) => session.questId === questId), (session) => Number(session.hours) || 0) * 60);
 }
@@ -4746,19 +4912,21 @@ function categoryStyle(goal) { return `--category-color:${categoryOf(goal).color
 function goalCurrent(goal) {
   if (!goal) return 0;
   if (goal.metric === 'quests') return state.quests.filter((quest) => quest.goalId === goal.id && quest.completed).length;
-  return sum(state.sessions.filter((session) => session.goalId === goal.id), (session) => session.hours);
+  return goalFocusSummary(goal.id).hours;
 }
 function goalStats(goal) {
   const current = goalCurrent(goal);
   const target = Math.max(1, Number(goal.target) || 1);
   const rawPct = clamp((current / target) * 100, 0, 100);
   const pct = goal.status === 'completed' ? 100 : rawPct;
-  const sessions = state.sessions.filter((session) => session.goalId === goal.id);
+  const focus = goalFocusSummary(goal.id);
   const completedQuests = state.quests.filter((quest) => quest.goalId === goal.id && quest.completed);
-  const lastSession = sessions.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
   const lastQuest = completedQuests.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-  const lastActivity = [lastSession && lastSession.date, lastQuest && lastQuest.date].filter(Boolean).sort().pop() || null;
-  return { current, target, rawPct, pct, sessions, hours: sum(sessions, (session) => session.hours), completedQuests: completedQuests.length, lastSession, lastQuest, lastActivity };
+  const lastActivity = [focus.lastDate, lastQuest && lastQuest.date].filter(Boolean).sort().pop() || null;
+  return {
+    current, target, rawPct, pct, sessionCount: focus.sessions,
+    hours: focus.hours, completedQuests: completedQuests.length, lastQuest, lastActivity
+  };
 }
 function unitForGoal(goal) { return goal.metric === 'quests' ? 'challenges' : 'hours'; }
 function progressValueLabel(goal) {
@@ -5054,7 +5222,7 @@ function computeBurnout() {
   return { risk, label: risk >= 75 ? 'High' : risk >= 50 ? 'Elevated' : risk >= 25 ? 'Moderate' : 'Low', weekHours, capacity, ratio, overloadDays };
 }
 function hoursForGoalOnDate(goalId, key) {
-  return sum(state.sessions.filter((session) => session.goalId === goalId && session.date === key), (session) => session.hours);
+  return goalFocusOnDate(goalId, key).hours;
 }
 function goalVelocity(goal, days = 14) {
   if (!goal) return 0;
@@ -5097,10 +5265,10 @@ function getAnalytics() {
   const burnout = computeBurnout();
   const today = dayMetrics(todayKey());
   const weeklyHours = sum(Array.from({ length: 7 }, (_, i) => hoursForDate(addDays(todayKey(), -i))));
-  const totalHours = sum(state.sessions, (session) => session.hours);
+  const totalHours = totalFocusHours();
   const active = activeGoals();
   const atRisk = active.filter((goal) => forecastGoal(goal).tone === 'red');
-  const daysActive = new Set(state.sessions.map((session) => session.date)).size;
+  const daysActive = focusActivityDates().length;
   return { today, momentum, consistency, apex, burnout, weeklyHours, totalHours, activeGoals: active, atRisk, daysActive, level: levelInfo() };
 }
 function recordChainBreak(streak, missedDate) {
@@ -6466,6 +6634,7 @@ async function deleteGoal(goalId) {
   state.goals = state.goals.filter((g) => g.id !== goalId);
   state.quests.forEach((quest) => { if (quest.goalId === goalId) quest.goalId = null; });
   state.sessions.forEach((session) => { if (session.goalId === goalId) session.goalId = null; });
+  reassignFocusGoal(goalId);
   settle({ announce: false });
   showToast('Goal deleted', 'Past activity was kept as general practice.', 'amber', 3500, 'trash');
 }
@@ -6957,7 +7126,7 @@ function renderQuests() {
 function renderGoals() {
   const active = activeGoals();
   const currentActive = active[0] || null;
-  const allHours = sum(state.sessions, (session) => session.hours);
+  const allHours = totalFocusHours();
   const avgProgress = active.length ? Math.round(sum(active, (goal) => goalStats(goal).rawPct) / active.length) : 0;
   const atRisk = active.filter((goal) => forecastGoal(goal).tone === 'red').length;
   $('#goalSummary').innerHTML = `
@@ -7026,7 +7195,7 @@ function renderGoals() {
         <div class="goal-meta"><span>Deadline</span><strong class="${deadline.tone === 'red' ? 'warn' : ''}">${esc(goal.deadline ? `${formatDate(goal.deadline)} · ${deadline.text}` : 'No deadline')}</strong></div>
         <div class="goal-meta"><span>Trajectory</span><strong class="${forecast.tone === 'red' ? 'warn' : ''}">${esc(forecast.projectedDate ? `Projected ${formatDate(forecast.projectedDate)}` : forecast.label)}</strong></div>
         <div class="goal-meta"><span>Recent velocity</span><strong>${esc(rateText)}</strong></div>
-        <div class="goal-meta"><span>Time invested</span><strong>${formatHours(stats.hours)} · ${stats.sessions.length} sessions</strong></div>
+        <div class="goal-meta"><span>Time invested</span><strong>${formatHours(stats.hours)} · ${stats.sessionCount} ${stats.sessionCount === 1 ? 'session' : 'sessions'}</strong></div>
       </div>
       <div class="goal-card-foot">
         ${footerActions}
@@ -7113,13 +7282,13 @@ function focusChartHTML(days) {
 function renderAllocation() {
   const body = $('#allocationBody');
   const since = addDays(todayKey(), -29);
-  const sessions = state.sessions.filter((session) => session.date >= since && session.date <= todayKey());
+  const totals = focusGoalTotalsInRange(since, todayKey());
   const groups = {};
-  sessions.forEach((session) => {
-    const goal = goalById(session.goalId);
+  Object.entries(totals).forEach(([goalKey, hours]) => {
+    const goal = goalKey === FOCUS_GENERAL_KEY ? null : goalById(goalKey);
     const key = goal ? goal.category : 'general';
     if (!groups[key]) groups[key] = { label: goal ? categoryOf(goal).label : 'General', color: goal ? categoryOf(goal).color : 'var(--accent)', hours: 0 };
-    groups[key].hours += session.hours;
+    groups[key].hours += hours;
   });
   const total = sum(Object.values(groups), (entry) => entry.hours);
   const entries = Object.values(groups).sort((a, b) => b.hours - a.hours);
@@ -7153,26 +7322,26 @@ function renderRhythm() {
     return `<div class="rhythm-col ${index === todayWeekday ? 'today' : ''}"><div class="rhythm-bar" style="height:${height}%">${avg >= 0.05 ? `<em class="rhythm-val">${avg.toFixed(avg >= 1 ? 1 : 2)}h</em>` : ''}</div><span>${label}</span></div>`;
   }).join('');
   const bestIndex = averages.indexOf(Math.max(...averages));
-  const total = sum(averages);
-  $('#rhythmFoot').innerHTML = total > 0
-    ? `<span>Strongest day: <strong>${weekdays[bestIndex]}</strong> · ${averages[bestIndex].toFixed(1)}h avg</span><span>${formatHours(sum(state.sessions.filter((s) => s.date >= addDays(todayKey(), -27)), (s) => s.hours))} in 28d</span>`
+  const daysTotal = sum(Array.from({ length: 28 }, (_, i) => hoursForDate(addDays(todayKey(), -i))));
+  $('#rhythmFoot').innerHTML = daysTotal > 0
+    ? `<span>Strongest day: <strong>${weekdays[bestIndex]}</strong> · ${averages[bestIndex].toFixed(1)}h avg</span><span>${formatHours(daysTotal)} in 28d</span>`
     : '<span>No rhythm data yet.</span><span>Log a focus session to begin mapping your week.</span>';
 }
 function achievementStats() {
   const analytics = getAnalytics();
   const totalHours = analytics.totalHours;
-  const sessionCount = state.sessions.length;
+  const sessionCount = totalFocusSessions();
   const bestStreak = Math.max(0, Number(state.streak.best) || 0, Number(state.streak.current) || 0);
   const completedGoals = state.goals.filter((goal) => goal.status === 'completed').length;
   const totalGoals = state.goals.length;
   const shields = Math.max(0, Number(state.meta.shields) || 0);
   const relics = new Set(state.meta.mysteryRelics || []);
   const completedTasks = state.quests.filter((quest) => quest.completed).length;
-  const focusDays = new Set(state.sessions.map((session) => session.date)).size;
-  const maxSessionHours = state.sessions.reduce((max, session) => Math.max(max, Number(session.hours) || 0), 0);
+  const focusDays = focusActivityDates().length;
+  const maxSessionHours = maxFocusSessionHours();
   const activityDates = new Set([
     ...state.quests.map((quest) => quest.date),
-    ...state.sessions.map((session) => session.date)
+    ...focusActivityDates()
   ]);
   let flawlessDays = 0;
   activityDates.forEach((date) => {
