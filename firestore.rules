@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---------- helpers ---------- */
+    function signedIn() {
+      return request.auth != null;
+    }
+    function me() {
+      return request.auth.uid;
+    }
+    function pair(a, b) {
+      return a + '_' + b;
+    }
+    function friendshipDoc(a, b) {
+      let id = a + '_' + b;
+      return /databases/$(database)/documents/friendships/$(id);
+    }
+    function requestDoc(a, b) {
+      let id = a + '_' + b;
+      return /databases/$(database)/documents/friendRequests/$(id);
+    }
+    function areFriends(a, b) {
+      return exists(friendshipDoc(a, b)) || exists(friendshipDoc(b, a));
+    }
+    function hasPendingRequest(a, b) {
+      return exists(requestDoc(a, b)) || exists(requestDoc(b, a));
+    }
+
+    /* ---------- private progress (the app state, minus images) ---------- */
+    match /progress/{ownerUid} {
+      allow read, write: if signedIn() && me() == ownerUid;
+    }
+
+    /* ---------- public stats profile ----------
+       Readable by yourself, accepted friends, and the other side of a
+       pending request (so requests can show a name and avatar).
+       The users collection can never be listed/enumerated. */
+    match /users/{ownerUid} {
+      allow get: if signedIn() && (
+        me() == ownerUid ||
+        areFriends(me(), ownerUid) ||
+        hasPendingRequest(me(), ownerUid)
+      );
+      allow list: if false;
+      allow create: if signedIn()
+        && me() == ownerUid
+        && request.resource.data.friendCode is string
+        && request.resource.data.friendCode.matches('^SOLO-[A-Z0-9]{4}$');
+      allow update: if signedIn()
+        && me() == ownerUid
+        && request.resource.data.friendCode == resource.data.friendCode;
+      allow delete: if signedIn() && me() == ownerUid;
+    }
+
+    /* ---------- friend codes: get-by-code only, no listing ---------- */
+    match /friendCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == me();
+      allow update, delete: if false;
+    }
+
+    /* ---------- friend requests ---------- */
+    match /friendRequests/{reqId} {
+      allow get: if signedIn() && (me() == resource.data.from || me() == resource.data.to);
+      allow list: if signedIn() && (me() == resource.data.from || me() == resource.data.to);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'createdAt'])
+        && request.resource.data.from == me()
+        && request.resource.data.to is string
+        && request.resource.data.to != me()
+        && !areFriends(request.resource.data.from, request.resource.data.to);
+      allow delete: if signedIn() && (me() == resource.data.from || me() == resource.data.to);
+      allow update: if signedIn()
+        && resource.data.from == me()
+        && resource.data.to != me()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'createdAt'])
+        && request.resource.data.from == me()
+        && request.resource.data.to == resource.data.to
+        && !areFriends(me(), resource.data.to);
+    }
+
+    /* ---------- friendships ----------
+       Only the addressee can create one, and only while a matching pending
+       request exists. The document id must be "{requester}_{addressee}". */
+    match /friendships/{fid} {
+      allow get, list: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['requester', 'addressee', 'members', 'createdAt'])
+        && request.resource.data.addressee == me()
+        && request.resource.data.requester != me()
+        && request.resource.data.requester is string
+        && request.resource.data.members == [request.resource.data.requester, me()]
+        && fid == pair(request.resource.data.requester, me())
+        && exists(requestDoc(request.resource.data.requester, me()));
+      allow delete: if signedIn() && me() in resource.data.members;
+      allow update: if false;
+    }
+
+    /* Everything else is denied by default. */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
