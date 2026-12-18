@@ -8623,7 +8623,7 @@ function cloudAvatarHTML(name, photoURL) {
   return `<span class="cloud-avatar" aria-hidden="true">${esc(initials)}</span>`;
 }
 function cloudAccountLabel() {
-  return (CLOUD.user && (CLOUD.user.displayName || CLOUD.user.email)) || state.profile.name || 'Hunter';
+  return state.profile.name || (CLOUD.user && (CLOUD.user.displayName || CLOUD.user.email)) || 'Hunter';
 }
 function cloudUpdateFriendsNavBadge() {
   const count = CLOUD.user ? CLOUD.requests.incoming.length : 0;
