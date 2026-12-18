@@ -6,6 +6,22 @@ Everything works offline and stores data in your browser first. Cloud features a
 
 ---
 
+## Live deployment (already set up)
+
+| Item | Value |
+| --- | --- |
+| Live app (GitHub Pages) | <https://irqshake.github.io/solo-level/> |
+| Repository | <https://github.com/irqshake/solo-level> (branch `main`, folder `/ (root)`) |
+| Firebase project | `solo-level-9adaf` (Spark plan, project name `SOLO LEVEL`) |
+| Firestore database | `(default)`, location `asia-south1` (Mumbai), production mode, `firestore.rules` published |
+| Google sign-in | Enabled, public-facing name `SOLO LEVEL`, support email set |
+| Authorized domains | `localhost`, `solo-level-9adaf.firebaseapp.com`, `solo-level-9adaf.web.app`, `irqshake.github.io` |
+| Web app config | Filled in `firebase-config.js` (keys are public by design) |
+
+Google sign-in, progress sync, and friend codes were verified against this real project on both `http://localhost:8080` and <https://irqshake.github.io/solo-level/>. The Firebase parts of Part 1–4 below are already done; keep them as a reference or if you ever recreate the project.
+
+---
+
 ## Files
 
 | File | Purpose |
@@ -227,12 +243,14 @@ GitHub Pages redeploys automatically within a minute or so.
 
 ## Manual checklist (everything you need to do yourself)
 
-- [ ] Create a Firebase project (Spark plan) and register a **Web app**.
-- [ ] Enable **Google** under Authentication → Sign-in method.
-- [ ] Create a **Firestore Database** (Production mode) and **publish** `firestore.rules`.
-- [ ] Paste your web app config into `firebase-config.js`.
-- [ ] Push the folder to a public GitHub repository.
-- [ ] Enable **GitHub Pages** (branch `main`, folder `/ (root)`).
-- [ ] Add `<your-username>.github.io` to Authentication → Settings → **Authorized domains**.
-- [ ] Open the live URL, sign in with Google, and confirm it shows **Synced**.
-- [ ] Optionally test friends with a second Google account.
+All of these are done for `irqshake/solo-level` as of 2026-12-18:
+
+- [x] Create a Firebase project (Spark plan) and register a **Web app**.
+- [x] Enable **Google** under Authentication → Sign-in method.
+- [x] Create a **Firestore Database** (Production mode) and **publish** `firestore.rules`.
+- [x] Paste your web app config into `firebase-config.js`.
+- [x] Push the folder to a public GitHub repository.
+- [x] Enable **GitHub Pages** (branch `main`, folder `/ (root)`).
+- [x] Add `irqshake.github.io` to Authentication → Settings → **Authorized domains**.
+- [x] Open the live URL, sign in with Google, and confirm it shows **Synced**.
+- [ ] Optionally test friends with a second Google account (see Part 5).
