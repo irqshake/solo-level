@@ -3259,6 +3259,7 @@ p{line-height:1.5}
           <div class="goals-panel-head">
             <div>
               <h2 id="goalsHeading">Objectives</h2>
+              <p>Focus on one objective at a time. Complete it or switch to another before starting a new one.</p>
             </div>
             <button class="btn btn-primary" data-action="open-goal"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>New goal</button>
           </div>
@@ -3266,6 +3267,7 @@ p{line-height:1.5}
           <div class="toolbar">
             <div class="segmented" id="goalFilters">
               <button data-goal-filter="active" class="active">Active</button>
+              <button data-goal-filter="paused">Paused</button>
               <button data-goal-filter="completed">Completed</button>
               <button data-goal-filter="all">All</button>
             </div>
@@ -3400,7 +3402,7 @@ p{line-height:1.5}
   <div class="modal-backdrop" data-close-modal="goalModal"></div>
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
     <div class="modal-head">
-      <div class="modal-head-copy"><span class="eyebrow">Goals</span><h2 id="goalModalTitle">Add a goal</h2><p>Give it a clear target and a way to tell whether you’re moving.</p></div>
+      <div class="modal-head-copy"><span class="eyebrow">Objective</span><h2 id="goalModalTitle">Create objective</h2><p>Give it a clear target and a way to tell whether you’re moving. Only one objective can be active at a time.</p></div>
       <button class="modal-close" data-close-modal="goalModal" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <form id="goalForm">
@@ -3826,7 +3828,7 @@ function normalizeGoal(raw) {
     target,
     deadline: validDateKey(raw.deadline) ? raw.deadline : '',
     priority: ['low', 'standard', 'high'].includes(raw.priority) ? raw.priority : 'standard',
-    status: raw.status === 'completed' ? 'completed' : 'active',
+    status: raw.status === 'completed' ? 'completed' : raw.status === 'paused' ? 'paused' : 'active',
     autoCompleted: Boolean(raw.autoCompleted),
     createdDate: validDateKey(raw.createdDate) ? raw.createdDate : dateKey(raw.createdAt || new Date()),
     createdAt: raw.createdAt || new Date().toISOString(),
@@ -3947,6 +3949,13 @@ function normalizeState(raw) {
   );
   next.profile.startDate = validDateKey(next.profile.startDate) ? next.profile.startDate : dateKey(next.profile.createdAt || new Date());
   next.goals = Array.isArray(raw.goals) ? raw.goals.filter((g) => g && typeof g === 'object').map(normalizeGoal) : [];
+  /* Only one objective may be active at a time. Legacy ledgers with several
+     active goals keep the newest one active and pause the rest. */
+  const activeGoalList = next.goals.filter((goal) => goal.status === 'active');
+  if (activeGoalList.length > 1) {
+    const keepActive = activeGoalList[activeGoalList.length - 1];
+    next.goals.forEach((goal) => { if (goal.status === 'active' && goal !== keepActive) goal.status = 'paused'; });
+  }
   next.quests = Array.isArray(raw.quests) ? raw.quests.filter((q) => q && typeof q === 'object').map(normalizeQuest) : [];
   next.recurring = Array.isArray(raw.recurring) ? raw.recurring.map(normalizeRecurringTemplate).filter(Boolean) : [];
   next.sessions = Array.isArray(raw.sessions) ? raw.sessions.filter((s) => s && typeof s === 'object').map(normalizeSession).filter((s) => s.hours > 0) : [];
@@ -5362,16 +5371,22 @@ function checkDailyBonus({ announce = true } = {}) {
 function syncGoalStatus({ announce = true } = {}) {
   const completed = [];
   state.goals.forEach((goal) => {
-    if (goal.status === 'active') {
-      const stats = goalStats(goal);
-      if (stats.current >= stats.target) {
-        goal.status = 'completed'; goal.autoCompleted = true; goal.completedAt = new Date().toISOString(); completed.push(goal);
-      }
-    } else if (goal.status === 'completed' && goal.autoCompleted) {
-      const stats = goalStats(goal);
-      if (stats.current < stats.target) { goal.status = 'active'; goal.autoCompleted = false; goal.completedAt = null; }
+    if (goal.status !== 'active') return;
+    const stats = goalStats(goal);
+    if (stats.current >= stats.target) {
+      goal.status = 'completed'; goal.autoCompleted = true; goal.completedAt = new Date().toISOString(); completed.push(goal);
     }
   });
+  /* Auto-reopen a previously auto-completed objective only when no other
+     objective is active, preserving the one-active-objective rule. */
+  if (!activeGoals().length) {
+    const reopen = state.goals.find((goal) => {
+      if (goal.status !== 'completed' || !goal.autoCompleted) return false;
+      const stats = goalStats(goal);
+      return stats.current < stats.target;
+    });
+    if (reopen) { reopen.status = 'active'; reopen.autoCompleted = false; reopen.completedAt = null; }
+  }
   if (announce && completed.length) {
     completed.slice(0, 2).forEach((goal) => showToast('Objective complete', `${goal.title} reached its target. Open a new frontier when ready.`, 'success', 5000, 'target'));
   }
@@ -5845,23 +5860,49 @@ function saveGoalFromForm(event) {
     settle({ announce: false });
     showToast('Objective updated', `${title} now tracked at ${target} ${unitForGoal(goal)}.`, 'success', 3500, 'target');
   } else {
+    const currentActive = activeGoals()[0];
+    if (currentActive) {
+      closeModal('goalModal');
+      showToast('One objective at a time', `“${currentActive.title}” is already active. Complete it or switch objectives before creating another.`, 'amber', 4800, 'target');
+      return;
+    }
     const goal = normalizeGoal(Object.assign({ id: uid('goal'), createdDate: todayKey(), createdAt: new Date().toISOString(), status: 'active' }, payload));
     state.goals.push(goal);
     closeModal('goalModal');
     settle({ announce: false });
-    showToast('Objective registered', `${title} is now part of the system. Add a daily task to move it forward.`, 'success', 4200, 'target');
+    showToast('Objective registered', `${title} is now your active objective. Add a daily task to move it forward.`, 'success', 4200, 'target');
     switchView('goals');
   }
 }
-function toggleGoalStatus(goalId) {
+async function toggleGoalStatus(goalId) {
   const goal = goalById(goalId);
   if (!goal) return;
-  if (goal.status === 'completed') {
-    goal.status = 'active'; goal.completedAt = null; goal.autoCompleted = false;
-    showToast('Objective reopened', `${goal.title} is active again.`, 'amber', 3000, 'refresh');
-  } else {
+  if (goal.status === 'active') {
     goal.status = 'completed'; goal.completedAt = new Date().toISOString(); goal.autoCompleted = false;
     showToast('Objective completed', `${goal.title} closed by your command.`, 'success', 4000, 'target');
+    settle({ announce: false });
+    return;
+  }
+  const reactivating = goal.status === 'completed';
+  const current = activeGoals().find((entry) => entry.id !== goal.id) || null;
+  let switchedFrom = null;
+  if (current) {
+    const ok = await askConfirm({
+      eyebrow: 'One objective at a time',
+      title: reactivating ? 'Reopen this objective?' : 'Switch active objective?',
+      message: `“${current.title}” is your active objective. Activating “${goal.title}” will pause it — its progress and history stay saved, and you can switch back whenever you want.`,
+      confirmLabel: reactivating ? 'Reopen objective' : 'Switch objective',
+      hint: 'Only one objective can be active at a time.'
+    });
+    if (!ok) return;
+    current.status = 'paused';
+    switchedFrom = current;
+  }
+  goal.status = 'active'; goal.completedAt = null; goal.autoCompleted = false;
+  if (switchedFrom) {
+    showToast('Objective switched', `“${goal.title}” is now active. “${switchedFrom.title}” was paused with its progress saved.`, 'success', 4200, 'target');
+  } else {
+    showToast(reactivating ? 'Objective reopened' : 'Objective activated', reactivating ? `${goal.title} is active again.` : `${goal.title} is now active.`, 'amber', 3000, 'refresh');
   }
   settle({ announce: false });
 }
@@ -6356,28 +6397,43 @@ function renderQuests() {
 }
 function renderGoals() {
   const active = activeGoals();
-  const completed = state.goals.filter((goal) => goal.status === 'completed');
+  const currentActive = active[0] || null;
   const allHours = sum(state.sessions, (session) => session.hours);
   const avgProgress = active.length ? Math.round(sum(active, (goal) => goalStats(goal).rawPct) / active.length) : 0;
   const atRisk = active.filter((goal) => forecastGoal(goal).tone === 'red').length;
   $('#goalSummary').innerHTML = `
-    <div class="summary-tile"><span>Active objectives</span><strong>${active.length}<small>tracked</small></strong></div>
+    <div class="summary-tile"><span>Active objective</span><strong>${active.length}<small>of 1</small></strong></div>
     <div class="summary-tile"><span>Focus invested</span><strong>${formatHours(allHours)}</strong></div>
     <div class="summary-tile"><span>Average progress</span><strong>${avgProgress}<small>%</small></strong></div>
     <div class="summary-tile"><span>Trajectory alerts</span><strong style="color:${atRisk ? 'var(--red)' : 'var(--text)'}">${atRisk}<small>${atRisk === 1 ? 'at risk' : 'at risk'}</small></strong></div>`;
   $$('#goalFilters button').forEach((button) => button.classList.toggle('active', button.dataset.goalFilter === goalFilter));
   let filtered = state.goals.slice();
   if (goalFilter === 'active') filtered = filtered.filter((goal) => goal.status === 'active');
+  if (goalFilter === 'paused') filtered = filtered.filter((goal) => goal.status === 'paused');
   if (goalFilter === 'completed') filtered = filtered.filter((goal) => goal.status === 'completed');
   const filterLabel = goalFilter === 'all' ? state.goals.length : filtered.length;
   $('#goalFilterNote').textContent = `${filterLabel} ${filterLabel === 1 ? 'objective' : 'objectives'} ${goalFilter === 'all' ? 'registered' : goalFilter}`;
   if (!filtered.length) {
     const noGoals = state.goals.length === 0;
-    $('#goalsGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${icon('target')}</div><h3>${noGoals ? 'Your first objective awaits' : `No ${goalFilter === 'all' ? '' : goalFilter} objectives`}</h3><p>${noGoals ? 'A leveling system is only as good as the target it points at. Create something concrete, measurable, and worth your hours.' : 'Switch filters or create a new objective to keep the system moving.'}</p><button class="btn btn-primary btn-sm" data-action="open-goal">${icon('plus', 'ico-sm')}Create objective</button></div>`;
+    const emptyTitle = noGoals
+      ? 'Your first objective awaits'
+      : goalFilter === 'active'
+        ? 'No active objective'
+        : `No ${goalFilter === 'all' ? '' : `${goalFilter} `}objectives`;
+    const emptyCopy = noGoals
+      ? 'A leveling system is only as good as the target it points at. Create something concrete, measurable, and worth your hours.'
+      : goalFilter === 'active'
+        ? 'Only one objective can be active at a time. Create a new objective to get moving.'
+        : currentActive
+          ? 'Switch filters to review your active objective, or pause it to work on something else.'
+          : 'Switch filters or create a new objective to keep the system moving.';
+    const createButton = currentActive ? '' : `<button class="btn btn-primary btn-sm" data-action="open-goal">${icon('plus', 'ico-sm')}Create objective</button>`;
+    $('#goalsGrid').innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${icon('target')}</div><h3>${esc(emptyTitle)}</h3><p>${esc(emptyCopy)}</p>${createButton}</div>`;
     return;
   }
   filtered.sort((a, b) => {
-    if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
+    const rank = { active: 0, paused: 1, completed: 2 };
+    if (a.status !== b.status) return (rank[a.status] ?? 3) - (rank[b.status] ?? 3);
     return String(a.deadline || '9999-12-31').localeCompare(String(b.deadline || '9999-12-31'));
   });
   $('#goalsGrid').innerHTML = filtered.map((goal) => {
@@ -6389,11 +6445,18 @@ function renderGoals() {
       ? `${goalVelocity(goal).toFixed(2)} ch/day`
       : `${formatHours(goalVelocity(goal))}/day`;
     const priorityLabel = goal.priority === 'high' ? 'High priority' : goal.priority === 'low' ? 'Background' : 'Standard';
+    const statusBadge = goal.status === 'completed'
+      ? '<span class="badge green">COMPLETE</span>'
+      : goal.status === 'paused' ? '<span class="badge">PAUSED</span>' : '';
+    const footerActions = goal.status === 'active'
+      ? `<button class="btn btn-soft btn-sm" data-action="log-goal-focus" data-goal-id="${esc(goal.id)}">${icon('clock', 'ico-sm')}Log focus</button>
+        <button class="btn btn-ghost btn-sm" data-action="toggle-goal" data-goal-id="${esc(goal.id)}">Mark complete</button>`
+      : `<button class="btn btn-soft btn-sm" data-action="toggle-goal" data-goal-id="${esc(goal.id)}">${goal.status === 'paused' ? 'Make active' : 'Reopen'}</button>`;
     return `<article class="card goal-card ${goal.status === 'completed' ? 'completed' : ''}" style="${categoryStyle(goal)}">
       <div class="goal-card-top">
         <div class="goal-card-icon">${icon(cat.icon)}</div>
         <div class="goal-card-title"><h3>${esc(goal.title)}</h3>
-          <div class="goal-card-tags"><span class="badge" style="color:${cat.color};border-color:${cat.color}33;background:${cat.color}0d">${esc(cat.label)}</span><span class="badge">${esc(priorityLabel)}</span>${goal.status === 'completed' ? '<span class="badge green">COMPLETE</span>' : ''}</div>
+          <div class="goal-card-tags"><span class="badge" style="color:${cat.color};border-color:${cat.color}33;background:${cat.color}0d">${esc(cat.label)}</span><span class="badge">${esc(priorityLabel)}</span>${statusBadge}</div>
         </div>
         <div class="goal-card-actions"><button class="icon-btn" data-action="edit-goal" data-goal-id="${esc(goal.id)}" aria-label="Edit objective">${icon('edit')}</button><button class="icon-btn danger" data-action="delete-goal" data-goal-id="${esc(goal.id)}" aria-label="Delete objective">${icon('trash')}</button></div>
       </div>
@@ -6409,8 +6472,7 @@ function renderGoals() {
         <div class="goal-meta"><span>Time invested</span><strong>${formatHours(stats.hours)} · ${stats.sessions.length} sessions</strong></div>
       </div>
       <div class="goal-card-foot">
-        <button class="btn btn-soft btn-sm" data-action="log-goal-focus" data-goal-id="${esc(goal.id)}">${icon('clock', 'ico-sm')}Log focus</button>
-        <button class="btn btn-ghost btn-sm" data-action="toggle-goal" data-goal-id="${esc(goal.id)}">${goal.status === 'completed' ? 'Reopen' : 'Mark complete'}</button>
+        ${footerActions}
         <span class="forecast">${esc(forecast.label)}<em>${esc(goal.metric === 'quests' ? 'challenge-based' : 'hour-based')}</em></span>
       </div>
     </article>`;
@@ -6814,6 +6876,13 @@ function acceptConfirm() {
 }
 function openGoalModal(goalId = null) {
   const goal = goalId ? goalById(goalId) : null;
+  if (!goal) {
+    const currentActive = activeGoals()[0];
+    if (currentActive) {
+      showToast('One objective at a time', `“${currentActive.title}” is already active. Complete it or switch objectives before creating another.`, 'amber', 4800, 'target');
+      return;
+    }
+  }
   $('#goalForm').reset();
   $('#goalId').value = goal ? goal.id : '';
   $('#goalModalTitle').textContent = goal ? 'Edit objective' : 'Create objective';
@@ -7125,7 +7194,7 @@ function initializeFromOnboarding(event) {
     deadline: $('#onboardDeadline').value || '', priority: 'standard',
     status: 'active', createdDate: todayKey(), createdAt: new Date().toISOString()
   });
-  state.goals.push(goal);
+  if (!activeGoals().length) state.goals.push(goal);
   ensureRecurringTasks({ announce: false });
   closeModal('onboardingModal');
   settle({ announce: false });
