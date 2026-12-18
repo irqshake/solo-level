@@ -27,7 +27,7 @@ service cloud.firestore {
       return exists(requestDoc(a, b)) || exists(requestDoc(b, a));
     }
 
-    /* ---------- private progress (the app state, minus images) ---------- */
+    /* ---------- private progress (the app state JSON) ---------- */
     match /progress/{ownerUid} {
       allow read, write: if signedIn() && me() == ownerUid;
     }
@@ -37,7 +37,7 @@ service cloud.firestore {
        identity, aggregate stats, unlocked trophy names, and monthly passes.
        Any signed-in hunter can read/list profiles for the global leaderboard
        and profile inspector. Writes are owner-only and shape-validated.
-       Private data (goals, tasks, sessions, failure journal) lives in
+       Private data (goals, tasks, sessions) lives in
        progress/{uid} and is never written here. */
     function validPublicProfile(data) {
       return data.keys().hasOnly([

@@ -1,6 +1,6 @@
 # SOLO LEVEL
 
-A cloud-only personal leveling system — goals, daily tasks, focus sessions, streaks, ranks, and an honest failure ledger — backed by **Google Sign-In** and **Firestore**, with **Friends**, a **global Leaderboard**, and a **hunter profile inspector** that shows each hunter's unlocked achievements and monthly passes collected so far.
+A cloud-only personal leveling system — goals, daily tasks, focus sessions, streaks, ranks, and earned milestones — backed by **Google Sign-In** and **Firestore**, with **Friends**, a **global Leaderboard**, and a **hunter profile inspector** that shows each hunter's unlocked achievements and monthly passes collected so far.
 
 **Google sign-in is required.** Every change is saved directly to Firestore under your Google account. SOLO LEVEL does not store progress, settings, or account metadata in the browser, and it cannot be used offline — without a connection or a signed-in Google account you only see a sign-in / connection gate.
 
@@ -36,9 +36,9 @@ Google sign-in, cloud-only progress, friend codes, the global Leaderboard, and t
 
 ## What gets shared (privacy)
 
-- **Private (your Google account only):** your full ledger — goals, tasks, focus sessions, journal/failure records, settings. Stored in Firestore at `progress/{uid}`, minus attached failure photos. Photos are never uploaded; they exist only in memory for the current browser session to keep the database free and within limits.
+- **Private (your Google account only):** your full ledger — goals, tasks, focus sessions, settings, and app bookkeeping. Stored in Firestore at `progress/{uid}`. There is no failure journal and no image upload or attachment feature.
 - **Public hunter profile — visible to accepted friends, any signed-in hunter on the global Leaderboard, and through the profile inspector:** display name, Google avatar, level, rank, XP, streak, this week's focus minutes, this week's completed tasks, goals completed, the names/icons of unlocked achievements (plus the earned/total count and rank title), and the list of monthly passes collected so far (month, name, icon, pass level, mastered flag).
-- **Never shared:** goals, tasks, session history, failure records, notes, settings. Your friend code is stored on your public profile document (needed for friend requests) but is never displayed to other hunters on the leaderboard or in the profile inspector.
+- **Never shared:** goals, tasks, session history, notes, settings. Your friend code is stored on your public profile document (needed for friend requests) but is never displayed to other hunters on the leaderboard or in the profile inspector.
 
 ---
 
@@ -199,7 +199,7 @@ GitHub Pages redeploys automatically within a minute or so.
 
 **Sign-out and account switching**
 
-1. Settings → **Sign out** asks for confirmation, clears the in-memory ledger and attached images, stops any running focus timer, and returns to the sign-in gate. Nothing is left in browser storage.
+1. Settings → **Sign out** asks for confirmation, clears the in-memory ledger, stops any running focus timer, and returns to the sign-in gate. Nothing is left in browser storage.
 2. Signing in with a different Google account loads that account's own Firestore progress (or starts fresh with onboarding). The previous account's data never appears.
 3. **Delete cloud progress** removes `progress/{uid}` for the signed-in account and signs you out; your friend connections, friend code, and public profile stay.
 
@@ -220,9 +220,9 @@ GitHub Pages redeploys automatically within a minute or so.
 
 > The Leaderboard requires the latest `firestore.rules` (signed-in read/list on `users/{uid}` with owner-only validated writes). If you published the earlier rules, paste and publish `firestore.rules` again.
 
-**Session-only failure images**
+**Legacy failure journal removed**
 
-- Attached failure photos are never uploaded and never written to browser storage. They live in memory only for the current page session, are excluded from the Firestore payload, and disappear on reload. If a remote update arrives during the same session, images are re-attached to matching failure records by id.
+- The failure journal (records, triggers, lessons, and attached evidence images) has been removed completely. New saves never include a `failures` field. If an older `progress/{uid}` document still contains one, it is stripped in memory on load and the cleaned ledger is written back to Firestore automatically.
 
 ---
 
@@ -241,7 +241,7 @@ GitHub Pages redeploys automatically within a minute or so.
 | Changed `firestore.rules` but progress/friends still fail | Click **Publish** in the Rules tab; rules take a few seconds to deploy. |
 | Leaderboard says "Could not load the ranks" (`permission-denied`) | Republish the latest `firestore.rules` — the Leaderboard needs `allow get`/`allow list` on `users/{uid}` for signed-in users, and the profile shape validation must match what the app writes. |
 | A hunter's profile shows "No trophies unlocked yet" or "No monthly passes collected yet" | Expected for profiles saved by an older version (or before they earn anything); their next save/publish fills in achievements and passes automatically. |
-| Gate says **Couldn't save to the cloud** ("larger than the cloud document limit") | Your ledger JSON exceeded about 850 KB (Firestore's document limit is 1 MiB). Failure images are already excluded; trim long entries — the gate is blocking until the save fits. |
+| Gate says **Couldn't save to the cloud** ("larger than the cloud document limit") | Your ledger JSON exceeded about 850 KB (Firestore's document limit is 1 MiB). Trim long entries — the gate is blocking until the save fits. |
 | Gate says **You're offline** | SOLO LEVEL has no offline copy. Reconnect and click **Try again** (or wait for the automatic retry). |
 
 ### Quick sanity checks
@@ -260,10 +260,10 @@ GitHub Pages redeploys automatically within a minute or so.
 ## How it works (for the curious)
 
 - **Cloud-only boot & gate:** the app renders behind a full-screen `#cloudGate` (`loading`, `signed-out`, `unconfigured`, `offline`, `save-error`, `error`). The app shell stays locked until Firebase auth resolves to a signed-in user and their `progress/{uid}` document has been loaded (or a fresh default ledger has been written).
-- **State storage:** the whole app state is saved as a JSON **string** in `progress/{uid}.stateJson` (avoids Firestore's dotted/reserved key restrictions). Failure images are excluded.
+- **State storage:** the whole app state is saved as a JSON **string** in `progress/{uid}.stateJson` (avoids Firestore's dotted/reserved key restrictions). Legacy `failures` keys from older documents are stripped on load; no failure journal or images are stored.
 - **No browser persistence:** `loadState()` always returns a clean default in memory; `saveState()` never touches `localStorage`. Legacy keys (`sololevel.system.v2`, `sololevel.cloud.*`, `sololevel.pendingInvite.v1`) are deleted on boot. `deviceId`, the current account, and invite codes are in-memory only for the tab. A `?add=SOLO-XXXX` invite stays in the URL until the signed-in session consumes it.
 - **Sync policy:** last-write-wins whole-state sync. Writes are debounced ~600 ms after each change. Each tab has a random in-memory `deviceId`; snapshots from your own device just update the "Synced" status, while snapshots from another device replace the in-memory state and re-render. If the browser goes offline or a write fails, the blocking gate appears and **Try again** replays the in-memory state to Firestore.
-- **Sign-out / account switch:** auth loss tears down every realtime listener, stops and resets the focus timer, closes open modals, wipes the in-memory state and images, and returns to the sign-in gate.
+- **Sign-out / account switch:** auth loss tears down every realtime listener, stops and resets the focus timer, closes open modals, wipes the in-memory state, and returns to the sign-in gate.
 - **Friend codes:** randomly generated `SOLO-XXXX` (unambiguous alphabet), claimed atomically at `friendCodes/{code}`. Rules allow `get` by code but never listing the collection, and codes cannot be changed or deleted by clients.
 - **Requests & friendships:** requests are `friendRequests/{from}_{to}`; the addressee accepts via a batch that creates `friendships/{from}_{to}` and deletes the request. Security rules verify the request exists and that the friendship id, requester, addressee, and members all match before allowing the create. Either member can delete the friendship to unfriend.
 - **Public profile & leaderboard:** `users/{uid}` is the single public profile doc. Any signed-in hunter can `get` and `list` these docs (the leaderboard runs `collection('users')` ordered by `xp` descending, limit 100 — a single-field order, so no composite index is needed on Spark). Only the owner can create/update/delete, `friendCode` is immutable after creation, and the rules whitelist exactly the public keys with type/size bounds. Private data never enters this document.
