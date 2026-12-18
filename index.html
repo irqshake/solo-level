@@ -2792,6 +2792,7 @@ p{line-height:1.5}
 .cloud-dot.is-pending,.cloud-dot.is-offline{background:var(--amber)}
 .cloud-dot.is-error{background:var(--clay)}
 .cloud-dot.is-signed-out,.cloud-dot.is-disabled{background:var(--muted-3)}
+.cloud-dot.is-local{background:var(--brass-strong);box-shadow:0 0 8px rgba(99,102,241,.45)}
 @keyframes cloudPulse{0%,100%{opacity:1}50%{opacity:.3}}
 .cloud-panel{display:flex;flex-direction:column;gap:12px}
 .cloud-panel-row{display:flex;align-items:center;gap:11px;min-width:0}
@@ -3378,7 +3379,7 @@ p{line-height:1.5}
       </div>
       <div class="onboard-form-wrap">
         <div class="modal-head">
-          <div class="modal-head-copy"><span class="eyebrow">A fresh start</span><h2 id="onboardingTitle">Begin with one honest goal.</h2><p>Choose a first goal and a daily focus target. Your progress is saved to your Google account and syncs across devices.</p></div>
+          <div class="modal-head-copy"><span class="eyebrow">A fresh start</span><h2 id="onboardingTitle">Begin with one honest goal.</h2><p>Choose a first goal and a daily focus target. Your progress is saved automatically.</p></div>
         </div>
         <form id="onboardingForm" class="onboard-form">
           <div class="form-grid">
@@ -3570,9 +3571,9 @@ p{line-height:1.5}
 (() => {
 'use strict';
 
-/* SOLO LEVEL — cloud personal leveling system.
-   Progress is stored only in Firestore under the signed-in Google account.
-   Nothing is saved in browser storage; the app requires sign-in and a connection. */
+/* SOLO LEVEL — personal leveling system.
+   Cloud mode stores progress in Firestore under a Google account.
+   Local mode stores progress only in this browser. */
 
 const APP_VERSION = '2.0';
 const APEX_BASE = 1000;
@@ -4140,14 +4141,58 @@ const LEGACY_LOCAL_KEYS = [
   'sololevel.pendingInvite.v1', 'sololevel.cloud.link.v1', 'sololevel.cloud.dirty.v1',
   'sololevel.cloud.syncedSig.v1'
 ];
+const LOCAL_STATE_KEY = 'sololevel.local.state.v1';
+const LOCAL_MODE_KEY = 'sololevel.local.mode.v1';
+let LOCAL_MODE = false;
+let localSaveFailed = false;
+function readLocalMode() {
+  try { return localStorage.getItem(LOCAL_MODE_KEY) === 'local'; } catch { return false; }
+}
+function writeLocalMode(enabled) {
+  try {
+    if (enabled) localStorage.setItem(LOCAL_MODE_KEY, 'local');
+    else localStorage.removeItem(LOCAL_MODE_KEY);
+  } catch { /* noop */ }
+}
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(LOCAL_STATE_KEY);
+    if (!raw) return null;
+    return normalizeState(JSON.parse(raw));
+  } catch (err) {
+    console.warn('Local progress could not be read:', err);
+    return null;
+  }
+}
+function saveLocalState() {
+  if (!LOCAL_MODE) return;
+  try {
+    localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+    localSaveFailed = false;
+  } catch (err) {
+    console.warn('Local save failed:', err);
+    if (!localSaveFailed) {
+      localSaveFailed = true;
+      showToast('Local save failed', 'Browser storage is full or unavailable. Free some space and try again.', 'error', 6000, 'warning');
+    }
+  }
+}
+function clearLocalData() {
+  try {
+    localStorage.removeItem(LOCAL_STATE_KEY);
+    localStorage.removeItem(LOCAL_MODE_KEY);
+  } catch { /* noop */ }
+}
 function purgeLegacyLocalData() {
   LEGACY_LOCAL_KEYS.forEach((key) => { try { localStorage.removeItem(key); } catch { /* noop */ } });
 }
 function loadState() {
+  if (LOCAL_MODE) return loadLocalState() || createDefaultState();
   return createDefaultState();
 }
 function saveState() {
   trackPlanBaseline();
+  if (LOCAL_MODE) { saveLocalState(); return; }
   cloudOnLocalChange();
 }
 function goalById(id) { return state.goals.find((goal) => goal.id === id) || null; }
@@ -6020,6 +6065,11 @@ function renderShell() {
   $('#navXpFill').style.width = `${level.pct}%`;
   $('#navXpText').textContent = `${formatXP(level.into)} / ${formatXP(level.need)} XP`;
   $$('.nav-link[data-view], .mobile-link[data-view]').forEach((button) => {
+    if (LOCAL_MODE && (button.dataset.view === 'friends' || button.dataset.view === 'leaderboard')) {
+      button.hidden = true;
+      return;
+    }
+    button.hidden = false;
     const isActive = button.dataset.view === activeView;
     button.classList.toggle('active', isActive);
     if (isActive) button.setAttribute('aria-current', 'page');
@@ -6757,6 +6807,10 @@ function switchView(view) {
   const scrollToGoals = view === 'goals';
   if (view === 'goals') view = 'quests';
   if (!PAGE_META[view]) return;
+  if (LOCAL_MODE && (view === 'friends' || view === 'leaderboard')) {
+    showToast('Google sign-in required', 'Friends and Leaderboard are available in cloud mode only.', 'amber', 4200, 'cloud');
+    return;
+  }
   activeView = view;
   $$('.view').forEach((section) => section.classList.toggle('active', section.dataset.viewPanel === view));
   renderShell();
@@ -7223,15 +7277,17 @@ function saveSettings(event) {
 }
 /* ---------- data reset ---------- */
 async function deleteProgressAndReset() {
-  if (!cloudSignedIn()) return;
+  if (!LOCAL_MODE && !cloudSignedIn()) return;
   const confirmation = await askConfirm({
     eyebrow: 'Your data', title: 'Delete your progress?',
-    message: 'This deletes your progress data and resets your ledger to a clean slate: goals, tasks, focus sessions, streaks, XP, achievements, and settings. Your account, friend code, friends, public profile, and monthly titles stay.',
+    message: LOCAL_MODE
+      ? 'This deletes your local progress and resets your ledger to a clean slate: goals, tasks, focus sessions, streaks, XP, achievements, and settings. Your monthly titles stay.'
+      : 'This deletes your progress data and resets your ledger to a clean slate: goals, tasks, focus sessions, streaks, XP, achievements, and settings. Your account, friend code, friends, public profile, and monthly titles stay.',
     confirmLabel: 'Delete progress', tone: 'danger',
     requireText: 'RESET', inputLabel: 'Type to confirm', hint: 'Type RESET exactly. This cannot be undone.'
   });
   if (confirmation !== 'RESET') return;
-  const uidNow = CLOUD.user.uid;
+  const uidNow = CLOUD.user ? CLOUD.user.uid : null;
   clearTimeout(CLOUD.pushTimer);
   CLOUD.pushTimer = null;
   CLOUD.pushSeq += 1;
@@ -7248,6 +7304,15 @@ async function deleteProgressAndReset() {
   activeView = 'dashboard';
   goalFilter = 'active';
   analyticsRange = 30;
+  if (LOCAL_MODE) {
+    saveLocalState();
+    renderAll();
+    switchView('dashboard');
+    populateCategorySelects();
+    openModal('onboardingModal');
+    showToast('Progress deleted', 'Your local progress is reset. Complete initialization to start fresh.', 'amber', 4000, 'refresh');
+    return;
+  }
   CLOUD.lastProfileSig = '';
   CLOUD.syncedSig = '';
   renderAll();
@@ -7380,6 +7445,7 @@ function cloudRelativeTime(ms) {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 function cloudStatusMeta() {
+  if (LOCAL_MODE) return { key: 'local', label: 'Local only', detail: 'Saved in this browser.' };
   if (!CLOUD.api || !CLOUD.api.available) return { key: 'disabled', label: 'Unavailable', detail: 'Cloud storage is not configured.' };
   if (!CLOUD.user) return { key: 'signed-out', label: 'Signed out', detail: 'Sign in with Google to continue.' };
   if (CLOUD.status === 'synced') return { key: 'synced', label: 'Synced', detail: CLOUD.lastSyncedAt ? `Last synced ${cloudRelativeTime(CLOUD.lastSyncedAt)}` : 'Progress is up to date.' };
@@ -7429,20 +7495,21 @@ function renderCloudGate() {
   let body = 'Loading your progress from the cloud.';
   let buttons = '';
   let foot = '';
+  const localButton = '<button class="btn btn-ghost" type="button" data-action="local-start">Continue locally</button>';
   if (mode === 'unconfigured') {
-    eyebrowText = 'Cloud required';
+    eyebrowText = 'Cloud unavailable';
     heading = 'Cloud unavailable';
     body = api && api.reason === 'load-failed'
-      ? 'The Firebase SDK could not be loaded. Check your internet connection and reload.'
-      : 'Firebase is not configured. Add your web app keys to firebase-config.js and reload.';
-    foot = 'SOLO LEVEL stores progress only in Firebase.';
-    buttons = '<button class="btn btn-ghost" type="button" data-action="cloud-gate-reload">Reload</button>';
+      ? 'The Firebase SDK could not be loaded. You can still continue locally and keep your progress in this browser.'
+      : 'Firebase is not configured. You can still continue locally and keep your progress in this browser.';
+    foot = 'Local mode saves progress in this browser only.';
+    buttons = `<button class="btn btn-primary" type="button" data-action="local-start">Continue locally</button><button class="btn btn-ghost" type="button" data-action="cloud-gate-reload">Reload</button>`;
   } else if (mode === 'signed-out') {
     heading = 'Sign in to continue';
-    body = 'SOLO LEVEL stores your progress in your Google account. Sign in with Google to load and save your ledger, add friends, and appear on the leaderboard.';
+    body = 'Sign in with Google to sync your progress across devices and unlock Friends and the Leaderboard. Or continue locally and keep your progress in this browser.';
     const busy = Boolean(CLOUD.signingIn);
-    buttons = `<button class="btn btn-primary btn-lg google-btn" type="button" data-action="cloud-signin" ${busy ? 'disabled' : ''}>${GOOGLE_G_SVG}${busy ? 'Waiting for Google…' : 'Continue with Google'}</button>`;
-    foot = 'Progress is never stored in this browser.';
+    buttons = `<button class="btn btn-primary btn-lg google-btn" type="button" data-action="cloud-signin" ${busy ? 'disabled' : ''}>${GOOGLE_G_SVG}${busy ? 'Waiting for Google…' : 'Continue with Google'}</button>${localButton}`;
+    foot = 'Local mode saves progress in this browser only.';
   } else if (mode === 'offline') {
     eyebrowText = 'Connection lost';
     heading = 'You’re offline';
@@ -7793,6 +7860,21 @@ async function cloudSignOut({ confirm = true } = {}) {
   }
 }
 async function cloudDeleteAccount() {
+  if (LOCAL_MODE) {
+    const ok = await askConfirm({
+      eyebrow: 'Your data', title: 'Delete local data?',
+      message: 'This permanently deletes all SOLO LEVEL progress saved in this browser, including goals, tasks, focus sessions, streaks, XP, and monthly titles. This cannot be undone.',
+      confirmLabel: 'Delete local data', tone: 'danger',
+      requireText: 'DELETE', inputLabel: 'Type to confirm', hint: 'Type DELETE exactly. This cannot be undone.'
+    });
+    if (ok !== 'DELETE') return;
+    closeModal('settingsModal');
+    clearLocalData();
+    LOCAL_MODE = false;
+    state = createDefaultState();
+    location.reload();
+    return;
+  }
   if (!cloudSignedIn()) return;
   const ok = await askConfirm({
     eyebrow: 'Your data', title: 'Delete your account?',
@@ -7856,6 +7938,25 @@ function cloudResetSession() {
   renderAll();
   switchView('dashboard');
   populateCategorySelects();
+}
+function startLocalMode({ announce = true } = {}) {
+  LOCAL_MODE = true;
+  writeLocalMode(true);
+  CLOUD.user = null;
+  CLOUD.ready = true;
+  CLOUD.linked = false;
+  CLOUD.activeUid = null;
+  CLOUD.status = 'local';
+  CLOUD.gate = '';
+  CLOUD.gateDetail = '';
+  const saved = loadLocalState();
+  state = saved || createDefaultState();
+  state.meta.lastOpenedDate = todayKey();
+  activeView = 'dashboard';
+  goalFilter = 'active';
+  analyticsRange = 30;
+  cloudEnterApp();
+  if (announce) showToast('Local mode', 'Your progress is saved only in this browser.', 'success', 5200, 'shield');
 }
 function cloudEnterApp() {
   cloudHideGate();
@@ -7924,6 +8025,7 @@ async function cloudRetryGate() {
   }
 }
 async function cloudHandleAuth(user, { force = false } = {}) {
+  if (LOCAL_MODE) return;
   CLOUD.authSettled = true;
   if (!user) {
     CLOUD.authSeq += 1;
@@ -8207,6 +8309,9 @@ function leaderboardRowHTML(entry, rank, mode = 'all') {
   </button>`;
 }
 function leaderboardHTML() {
+  if (LOCAL_MODE) {
+    return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Leaderboard needs Google sign-in</h3><p>Local mode keeps your progress in this browser. The Leaderboard is available in cloud mode with a Google account.</p></div>`;
+  }
   const api = CLOUD.api;
   if (!api || !api.available) {
     return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Leaderboard needs cloud storage</h3><p>Cloud storage is not configured. Add your Firebase web app keys to <code>firebase-config.js</code> and reload. See <code>README.md</code>.</p></div>`;
@@ -8627,7 +8732,7 @@ function cloudAccountLabel() {
   return state.profile.name || (CLOUD.user && (CLOUD.user.displayName || CLOUD.user.email)) || 'Hunter';
 }
 function cloudUpdateFriendsNavBadge() {
-  const count = CLOUD.user ? CLOUD.requests.incoming.length : 0;
+  const count = !LOCAL_MODE && CLOUD.user ? CLOUD.requests.incoming.length : 0;
   const badgeHosts = [
     document.querySelector('.nav-link[data-view="friends"]'),
     document.querySelector('.mobile-link[data-view="friends"]')
@@ -8644,7 +8749,27 @@ function cloudUpdateFriendsNavBadge() {
     }
   });
 }
+function updateDataActionLabels() {
+  const btn = $('#deleteAccountBtn');
+  if (btn) btn.innerHTML = `<svg class="ico ico-sm" aria-hidden="true"><use href="#i-trash"/></svg>${LOCAL_MODE ? 'Delete local data' : 'Delete Account'}`;
+}
 function renderCloudAccount() {
+  updateDataActionLabels();
+  if (LOCAL_MODE) {
+    const localBox = $('#sideAccount');
+    if (localBox) {
+      localBox.hidden = false;
+      const meta = cloudStatusMeta();
+      localBox.innerHTML = `<button class="cloud-user" type="button" data-action="open-account" title="Local mode">
+        ${cloudAvatarHTML(cloudAccountLabel(), '')}
+        <span class="cloud-user-copy"><strong>${esc(cloudAccountLabel())}</strong><span class="cloud-status"><i class="cloud-dot is-${meta.key}"></i><span class="cloud-status-text">${esc(meta.label)}</span></span></span>
+      </button>`;
+    }
+    const localSettings = $('#settingsModal');
+    if (localSettings && localSettings.classList.contains('is-open')) renderCloudSettings();
+    cloudUpdateFriendsNavBadge();
+    return;
+  }
   const box = $('#sideAccount');
   if (box) {
     const api = CLOUD.api;
@@ -8670,6 +8795,18 @@ function renderCloudAccount() {
 function renderCloudSettings() {
   const box = $('#cloudSettingsBody');
   if (!box) return;
+  if (LOCAL_MODE) {
+    const meta = cloudStatusMeta();
+    box.innerHTML = `<div class="cloud-panel">
+      <div class="cloud-panel-row">
+        ${cloudAvatarHTML(cloudAccountLabel(), '')}
+        <div class="cloud-panel-copy"><strong>${esc(cloudAccountLabel())}</strong><span>Local mode</span></div>
+      </div>
+      <div class="cloud-status"><i class="cloud-dot is-${meta.key}"></i><span class="cloud-status-text">${esc(meta.label)}</span><span aria-hidden="true">·</span><span>${esc(meta.detail)}</span></div>
+      <p class="cloud-note">Your progress is saved only in this browser. Friends and the Leaderboard need Google sign-in and are unavailable in local mode.</p>
+    </div>`;
+    return;
+  }
   const api = CLOUD.api;
   if (!api || !api.available) {
     const reason = api && api.reason === 'load-failed'
@@ -8701,6 +8838,9 @@ function renderCloudSettings() {
   </div>`;
 }
 function friendsHTML() {
+  if (LOCAL_MODE) {
+    return `<div class="empty-state"><div class="empty-icon">${icon('users')}</div><h3>Friends needs Google sign-in</h3><p>Local mode keeps your progress in this browser. Friends are available in cloud mode with a Google account.</p></div>`;
+  }
   const api = CLOUD.api;
   if (!api || !api.available) {
     return `<div class="empty-state"><div class="empty-icon">${icon('users')}</div><h3>Friends need cloud storage</h3><p>Cloud storage is not configured. Add your Firebase web app keys to <code>firebase-config.js</code> and reload. See <code>README.md</code>.</p></div>`;
@@ -8804,6 +8944,7 @@ function renderFriends() {
 function cloudHandleAction(action, button) {
   switch (action) {
     case 'cloud-signin': cloudSignIn(); return true;
+    case 'local-start': startLocalMode(); return true;
     case 'open-account': openSettingsModal(); return true;
     case 'cloud-sync-now': cloudSyncNow(); return true;
     case 'cloud-signout': cloudSignOut(); return true;
@@ -8836,13 +8977,18 @@ function cloudHandleAddFriendSubmit(event) {
   });
 }
 function cloudBoot() {
+  if (LOCAL_MODE) {
+    CLOUD.status = 'local';
+    CLOUD.ready = true;
+    return;
+  }
   cloudInitialMeta();
   cloudCaptureInvite();
   renderCloudAccount();
   cloudShowGate('loading');
   if (!CLOUD.api) {
     setTimeout(() => {
-      if (CLOUD.api) return;
+      if (LOCAL_MODE || CLOUD.api) return;
       CLOUD.status = 'disabled';
       cloudShowGate('error', 'The cloud service could not start. Check your connection and reload.');
     }, 12000);
@@ -8851,6 +8997,11 @@ function cloudBoot() {
 window.SoloCloudBridge = {
   attach(api) {
     CLOUD.api = api || null;
+    if (LOCAL_MODE) {
+      if (api && api.available) api.onAuth((user) => { cloudHandleAuth(user); });
+      renderCloudAccount();
+      return;
+    }
     if (!api || !api.available) {
       CLOUD.authSeq += 1;
       CLOUD.user = null; CLOUD.ready = false; CLOUD.linked = false; CLOUD.dirty = false;
@@ -8864,6 +9015,7 @@ window.SoloCloudBridge = {
     }
     api.onAuth((user) => { cloudHandleAuth(user); });
     setTimeout(() => {
+      if (LOCAL_MODE) return;
       if (CLOUD.gate === 'loading' && !CLOUD.authSettled && !CLOUD.user) {
         CLOUD.status = 'error';
         cloudShowGate('error', 'Cloud sign-in did not respond. Check your connection and try again.');
@@ -9054,7 +9206,7 @@ function setupEventListeners() {
 }
 
 function handleDayRollover() {
-  if (!CLOUD.ready || !CLOUD.linked) return;
+  if (!(LOCAL_MODE || (CLOUD.ready && CLOUD.linked))) return;
   const key = todayKey();
   if (state.meta.lastOpenedDate === key) return;
   const previous = state.meta.lastOpenedDate;
@@ -9089,6 +9241,7 @@ function handleDayRollover() {
 }
 
 function init() {
+  LOCAL_MODE = readLocalMode();
   purgeLegacyLocalData();
   state = loadState();
   state.meta.lastOpenedDate = todayKey();
@@ -9098,7 +9251,8 @@ function init() {
   if (deadlineInput) deadlineInput.min = todayKey();
   setupEventListeners();
   setupMicroInteractions();
-  cloudBoot();
+  if (LOCAL_MODE) startLocalMode({ announce: false });
+  else cloudBoot();
   setInterval(() => {
     if (document.hidden) return;
     if (todayKey() !== state.meta.lastOpenedDate) handleDayRollover();

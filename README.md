@@ -22,8 +22,8 @@
 **1. Open the app**<br>
 Go to **[irqshake.github.io/solo-level](https://irqshake.github.io/solo-level/)** on your computer or phone.
 
-**2. Sign in with Google**<br>
-Your progress is tied to your Google account and loads automatically on every device.
+**2. Choose Google or local mode**<br>
+Sign in with Google to sync progress across devices, or choose **Continue locally** to keep progress only in this browser.
 
 **3. Complete initialization**<br>
 Choose your hunter name, daily focus target, and first objective.
@@ -38,10 +38,10 @@ Use the focus timer when you begin deep work. Complete tasks and sessions to ear
 Protect your streak, climb hunter ranks, unlock achievements, and collect monthly pass rewards.
 
 **7. Compete and connect**<br>
-Open **Leaderboard** to compare hunters. Use your friend code to add friends and inspect their profiles.
+In cloud mode, open **Leaderboard** to compare hunters. Use your friend code to add friends and inspect their profiles. Friends and Leaderboard require Google sign-in.
 
 **8. Manage your account**<br>
-In **Settings → Account & sync**, use **Sync now**, copy your friend code, or sign out. Under **Your data**, you can delete your progress or your account.
+In **Settings → Account & sync**, cloud users can use **Sync now**, copy their friend code, or sign out. Under **Your data**, you can delete your progress or your account. Local users can delete their progress or local data there.
 
 ---
 
@@ -50,4 +50,4 @@ In **Settings → Account & sync**, use **Sync now**, copy your friend code, or 
 - Only **one objective** can be active at a time.
 - XP and monthly XP update automatically as you complete tasks and focus sessions.
 - The top 3 hunters each month earn permanent **Champion**, **Silver**, or **Bronze** titles.
-- A connection is required. There is no offline mode.
+- A connection is required in cloud mode. Local mode keeps progress in this browser only, and clearing browser data erases it.
