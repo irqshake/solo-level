@@ -96,6 +96,59 @@ async function bootFirebase() {
       async deleteProgress(uid) {
         await dbSdk.deleteDoc(docPath(`progress/${uid}`));
       },
+      /* Permanently delete the signed-in account and every database record tied to it. */
+      async deleteAccount({ uid, friendCode } = {}) {
+        const user = auth.currentUser;
+        if (!user || (uid && user.uid !== uid)) {
+          throw Object.assign(new Error('You are not signed in.'), { code: 'auth/not-signed-in' });
+        }
+        const ownerUid = user.uid;
+        const reauthenticate = async () => {
+          const provider = new authSdk.GoogleAuthProvider();
+          if (user.email) provider.setCustomParameters({ login_hint: user.email });
+          const cred = await authSdk.reauthenticateWithPopup(user, provider);
+          if (!cred || !cred.user || cred.user.uid !== ownerUid) {
+            throw Object.assign(new Error('Use the same Google account to confirm deletion.'), { code: 'auth/user-mismatch' });
+          }
+        };
+        /* Firebase requires a recent sign-in before deleting an auth account. */
+        let needsReauth = true;
+        try {
+          const token = await user.getIdTokenResult();
+          const authTime = Number(token && token.claims && token.claims.auth_time) * 1000;
+          if (authTime && Date.now() - authTime < 4 * 60 * 1000) needsReauth = false;
+        } catch { /* ask to confirm below */ }
+        if (needsReauth) await reauthenticate();
+        /* Collect everything linked to this account, then remove it in one atomic batch. */
+        const [sentReq, recvReq, links] = await Promise.all([
+          dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'friendRequests'), dbSdk.where('from', '==', ownerUid))),
+          dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'friendRequests'), dbSdk.where('to', '==', ownerUid))),
+          dbSdk.getDocs(dbSdk.query(dbSdk.collection(db, 'friendships'), dbSdk.where('members', 'array-contains', ownerUid)))
+        ]);
+        const batch = dbSdk.writeBatch(db);
+        batch.delete(docPath(`progress/${ownerUid}`));
+        batch.delete(docPath(`users/${ownerUid}`));
+        const code = String(friendCode || '').trim();
+        if (/^SOLO-[A-Z0-9]{4}$/.test(code)) batch.delete(docPath(`friendCodes/${code}`));
+        const seen = new Set();
+        sentReq.docs.concat(recvReq.docs, links.docs).forEach((entry) => {
+          if (!entry || seen.has(entry.ref.path)) return;
+          seen.add(entry.ref.path);
+          batch.delete(entry.ref);
+        });
+        await batch.commit();
+        try {
+          await authSdk.deleteUser(user);
+        } catch (err) {
+          if (err && err.code === 'auth/requires-recent-login') {
+            await reauthenticate();
+            await authSdk.deleteUser(user);
+          } else {
+            throw err;
+          }
+        }
+        return true;
+      },
       watchProgress(uid, onData, onError) {
         return dbSdk.onSnapshot(
           docPath(`progress/${uid}`),

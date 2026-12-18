@@ -125,7 +125,7 @@ Then open <http://localhost:8080> (use `localhost`, not `127.0.0.1` — `localho
 4. Onboarding and every later change save straight to Firestore; the sidebar status becomes **Synced** (about 0.6 s after your last change).
 5. Open the **Friends** tab (in the sidebar, or the mobile bottom bar) to see your friend code like `SOLO-7K2Q`.
 6. Open **Leaderboard** to see every signed-in hunter ranked by total XP, and click any row (or **Profile** on a friend card) to inspect their achievements and monthly passes.
-7. At the top of Settings → **Account & sync** you can **Sync now**, **Sign out**, or **Delete cloud progress**.
+7. At the top of Settings → **Account & sync** you can **Sync now**, **Copy friend code**, or **Sign out**. Under **Your data** you can **Delete Progress** or **Delete Account**.
 
 ---
 
@@ -201,7 +201,8 @@ GitHub Pages redeploys automatically within a minute or so.
 
 1. Settings → **Sign out** asks for confirmation, clears the in-memory ledger, stops any running focus timer, and returns to the sign-in gate. Nothing is left in browser storage.
 2. Signing in with a different Google account loads that account's own Firestore progress (or starts fresh with onboarding). The previous account's data never appears.
-3. **Delete cloud progress** removes `progress/{uid}` for the signed-in account and signs you out; your friend connections, friend code, and public profile stay.
+3. Settings → **Your data → Delete Progress** (type `RESET`) deletes `progress/{uid}`, resets your goals, tasks, sessions, stats, achievements, and settings to a clean slate, resets your public stats, reopens onboarding, and keeps you signed in with your friend code and friends intact.
+4. Settings → **Your data → Delete Account** (type `DELETE`) permanently deletes your Firebase Auth sign-in account and every database record tied to it: `progress/{uid}`, `users/{uid}`, `friendCodes/{code}`, and all of your `friendRequests` and `friendships`. It then signs you out. A recent Google sign-in may be requested. This cannot be undone.
 
 **Friends**
 
@@ -240,6 +241,8 @@ GitHub Pages redeploys automatically within a minute or so.
 | Sign-in popup blocked | Allow popups for the site, or open the site directly in a new tab (not inside a restricted in-app browser). |
 | Changed `firestore.rules` but progress/friends still fail | Click **Publish** in the Rules tab; rules take a few seconds to deploy. |
 | Leaderboard says "Could not load the ranks" (`permission-denied`) | Republish the latest `firestore.rules` — the Leaderboard needs `allow get`/`allow list` on `users/{uid}` for signed-in users, and the profile shape validation must match what the app writes. |
+| **Delete Account** fails with `permission-denied` | Republish the latest `firestore.rules` — account deletion needs owner delete on `friendCodes/{code}` as well as `progress/{uid}`, `users/{uid}`, friend requests, and friendships. The batch is atomic, so nothing is deleted until every rule allows it. |
+| **Delete Account** says sign-in was cancelled | The Google confirmation popup was closed or blocked. Nothing was deleted — allow popups and try again. |
 | A hunter's profile shows "No trophies unlocked yet" or "No monthly passes collected yet" | Expected for profiles saved by an older version (or before they earn anything); their next save/publish fills in achievements and passes automatically. |
 | Gate says **Couldn't save to the cloud** ("larger than the cloud document limit") | Your ledger JSON exceeded about 850 KB (Firestore's document limit is 1 MiB). Trim long entries — the gate is blocking until the save fits. |
 | Gate says **You're offline** | SOLO LEVEL has no offline copy. Reconnect and click **Try again** (or wait for the automatic retry). |
@@ -264,10 +267,11 @@ GitHub Pages redeploys automatically within a minute or so.
 - **No browser persistence:** `loadState()` always returns a clean default in memory; `saveState()` never touches `localStorage`. Legacy keys (`sololevel.system.v2`, `sololevel.cloud.*`, `sololevel.pendingInvite.v1`) are deleted on boot. `deviceId`, the current account, and invite codes are in-memory only for the tab. A `?add=SOLO-XXXX` invite stays in the URL until the signed-in session consumes it.
 - **Sync policy:** last-write-wins whole-state sync. Writes are debounced ~600 ms after each change. Each tab has a random in-memory `deviceId`; snapshots from your own device just update the "Synced" status, while snapshots from another device replace the in-memory state and re-render. If the browser goes offline or a write fails, the blocking gate appears and **Try again** replays the in-memory state to Firestore.
 - **Sign-out / account switch:** auth loss tears down every realtime listener, stops and resets the focus timer, closes open modals, wipes the in-memory state, and returns to the sign-in gate.
-- **Friend codes:** randomly generated `SOLO-XXXX` (unambiguous alphabet), claimed atomically at `friendCodes/{code}`. Rules allow `get` by code but never listing the collection, and codes cannot be changed or deleted by clients.
+- **Friend codes:** randomly generated `SOLO-XXXX` (unambiguous alphabet), claimed atomically at `friendCodes/{code}`. Rules allow `get` by code but never listing the collection; codes cannot be changed by clients, and only the owner can delete their own code as part of account deletion.
 - **Requests & friendships:** requests are `friendRequests/{from}_{to}`; the addressee accepts via a batch that creates `friendships/{from}_{to}` and deletes the request. Security rules verify the request exists and that the friendship id, requester, addressee, and members all match before allowing the create. Either member can delete the friendship to unfriend.
 - **Public profile & leaderboard:** `users/{uid}` is the single public profile doc. Any signed-in hunter can `get` and `list` these docs (the leaderboard runs `collection('users')` ordered by `xp` descending, limit 100 — a single-field order, so no composite index is needed on Spark). Only the owner can create/update/delete, `friendCode` is immutable after creation, and the rules whitelist exactly the public keys with type/size bounds. Private data never enters this document.
 - **Profile inspector:** the Leaderboard and Friends views reuse one modal; rows render from the leaderboard snapshot, falling back to a direct profile read if needed. All remote strings are HTML-escaped, avatars/icons are whitelisted, and older docs missing `achievements`/`passes` get friendly empty states.
+- **Delete Progress vs Delete Account:** Delete Progress removes and rewrites your private ledger as a clean default (goals, tasks, sessions, settings, stats) and refreshes your public stats, while keeping your sign-in, friend code, and friendships. Delete Account confirms recent Google sign-in, then atomically deletes `progress/{uid}`, `users/{uid}`, `friendCodes/{code}`, and all linked `friendRequests` and `friendships` in one Firestore batch before deleting the Firebase Auth user. After the Auth user is removed, the app signs out to the gate.
 - **No Cloud Functions / no Storage:** everything runs client-side on the free Spark plan; the rules enforce the integrity checks.
 
 ---
@@ -286,4 +290,5 @@ All of these are done for `irqshake/solo-level` as of 2026-12-18:
 - [x] Open the live URL, sign in with Google, and confirm it shows **Synced**.
 - [x] Publish the updated `firestore.rules` that make `users/{uid}` listable for the global Leaderboard and allow achievements/monthly passes on the public profile.
 - [x] Ship the cloud-only build: sign-in gate, no browser progress storage, no Import/Export/Local-first labels, legacy keys purged on boot.
+- [ ] Publish the latest `firestore.rules` (adds owner delete on `friendCodes/{code}`) so **Delete Account** can remove every database record.
 - [ ] Optionally test friends and the Leaderboard with a second Google account (see Part 5).

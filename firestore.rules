@@ -86,7 +86,8 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == me();
-      allow update, delete: if false;
+      allow delete: if signedIn() && resource.data.uid == me();
+      allow update: if false;
     }
 
     /* ---------- friend requests ---------- */

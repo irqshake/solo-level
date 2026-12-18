@@ -3490,7 +3490,8 @@ p{line-height:1.5}
         <div class="settings-section">
           <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Your data</div>
           <div class="data-actions">
-            <button class="btn btn-danger btn-sm" type="button" id="resetDataBtn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-trash"/></svg>Erase everything</button>
+            <button class="btn btn-danger btn-sm" type="button" id="deleteProgressBtn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Delete Progress</button>
+            <button class="btn btn-danger btn-sm" type="button" id="deleteAccountBtn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-trash"/></svg>Delete Account</button>
           </div>
         </div>
       </div>
@@ -7008,28 +7009,45 @@ function saveSettings(event) {
   showToast('Configuration saved', `Your profile is up to date.${targetNote}`, 'success', 4600, 'settings');
 }
 /* ---------- data reset ---------- */
-async function resetSystem() {
+async function deleteProgressAndReset() {
   if (!cloudSignedIn()) return;
   const confirmation = await askConfirm({
-    eyebrow: 'Your data', title: 'Erase everything?',
-    message: 'This replaces every goal, task, focus session, and setting in your cloud ledger with a clean slate. This cannot be undone.',
-    confirmLabel: 'Erase everything', tone: 'danger',
+    eyebrow: 'Your data', title: 'Delete your progress?',
+    message: 'This deletes your progress data and resets your ledger to a clean slate: goals, tasks, focus sessions, streaks, XP, achievements, and settings. Your account, friend code, friends, and public profile stay.',
+    confirmLabel: 'Delete progress', tone: 'danger',
     requireText: 'RESET', inputLabel: 'Type to confirm', hint: 'Type RESET exactly. This cannot be undone.'
   });
   if (confirmation !== 'RESET') return;
+  const uidNow = CLOUD.user.uid;
+  clearTimeout(CLOUD.pushTimer);
+  CLOUD.pushTimer = null;
+  CLOUD.pushSeq += 1;
+  closeModal('settingsModal');
+  stopFocusTimer();
+  resetFocusTimer();
   state = createDefaultState();
   state.meta.lastOpenedDate = todayKey();
   activeView = 'dashboard';
   goalFilter = 'active';
   analyticsRange = 30;
   CLOUD.lastProfileSig = '';
-  closeModal('settingsModal');
+  CLOUD.syncedSig = '';
   renderAll();
   switchView('dashboard');
   populateCategorySelects();
   openModal('onboardingModal');
-  cloudPushNow({ manual: false, quiet: true });
-  showToast('System wiped', 'A clean initialization screen is ready.', 'amber', 3600, 'refresh');
+  CLOUD.resetInFlight = true;
+  try {
+    await CLOUD.api.deleteProgress(uidNow);
+    const saved = await cloudPushNow({ manual: false, quiet: true });
+    if (!saved) throw new Error(CLOUD.lastError || 'Could not save the clean progress.');
+    showToast('Progress deleted', 'Your progress is reset. Complete initialization to start fresh.', 'amber', 4000, 'refresh');
+  } catch (err) {
+    console.warn('Delete progress failed:', err);
+    showToast('Could not delete progress', friendlyCloudError(err), 'error', 5400, 'warning');
+  } finally {
+    CLOUD.resetInFlight = false;
+  }
 }
 
 /* ---------- cloud sync + friends (Firebase via cloud.js) ---------- */
@@ -7066,6 +7084,7 @@ const CLOUD = {
   signingIn: false,
   welcomePending: false,
   legacyPurge: false,
+  resetInFlight: false,
   authSettled: false,
   gate: 'loading',
   gateDetail: ''
@@ -7231,6 +7250,8 @@ function friendlyCloudError(err) {
   if (raw.includes('unavailable') || raw.includes('offline') || raw.includes('network')) return 'You appear to be offline. Try again when connected.';
   if (raw.includes('popup-closed-by-user') || raw.includes('cancelled-popup-request')) return 'Sign-in was cancelled.';
   if (raw.includes('popup-blocked')) return 'Your browser blocked the sign-in popup. Allow popups for this site and try again.';
+  if (raw.includes('user-mismatch')) return 'Use the same Google account you are signed in with to confirm.';
+  if (raw.includes('requires-recent-login')) return 'Confirm your Google account again and retry.';
   if (raw.includes('unauthorized-domain')) return 'This domain is not authorized in Firebase Authentication. Add it under Authentication → Settings → Authorized domains.';
   if (raw.includes('operation-not-allowed')) return 'Google sign-in is not enabled yet. Enable it under Authentication → Sign-in method in the Firebase console.';
   if (raw.includes('api-key') || raw.includes('invalid-api-key')) return 'The Firebase config looks wrong. Check firebase-config.js against your Firebase project settings.';
@@ -7438,7 +7459,7 @@ function cloudSubscribeProgress(uidNow) {
 }
 function cloudHandleSnapshot(data) {
   if (!CLOUD.linked || !CLOUD.ready) return;
-  if (!data) { if (CLOUD.dirty) cloudSchedulePush(400); return; }
+  if (!data) { if (CLOUD.resetInFlight) return; if (CLOUD.dirty) cloudSchedulePush(400); return; }
   const stamp = Number(data.updatedAt) || 0;
   if (data.deviceId === CLOUD.deviceId) {
     if (stamp > CLOUD.lastSyncedAt) CLOUD.lastSyncedAt = stamp;
@@ -7519,12 +7540,12 @@ async function cloudSignOut({ confirm = true } = {}) {
     showToast('Sign out failed', friendlyCloudError(err), 'error', 4800, 'warning');
   }
 }
-async function cloudDeleteData() {
+async function cloudDeleteAccount() {
   if (!cloudSignedIn()) return;
   const ok = await askConfirm({
-    eyebrow: 'Cloud data', title: 'Delete your progress?',
-    message: 'This permanently removes your cloud ledger from Firebase for this Google account and signs you out. Your friend connections, friend code, and public profile stay.',
-    confirmLabel: 'Delete progress', tone: 'danger',
+    eyebrow: 'Your data', title: 'Delete your account?',
+    message: 'This permanently deletes your SOLO LEVEL account and everything in the database for it: progress, public profile and leaderboard entry, friend code, friendships, and pending friend requests. Your Google sign-in for SOLO LEVEL is removed too. This cannot be undone.',
+    confirmLabel: 'Delete account', tone: 'danger',
     requireText: 'DELETE', inputLabel: 'Type to confirm', hint: 'Type DELETE exactly. This cannot be undone.'
   });
   if (ok !== 'DELETE') return;
@@ -7532,17 +7553,14 @@ async function cloudDeleteData() {
   clearTimeout(CLOUD.pushTimer);
   CLOUD.pushTimer = null;
   CLOUD.pushSeq += 1;
-  CLOUD.linked = false;
+  closeModal('settingsModal');
   try {
-    await CLOUD.api.deleteProgress(uidNow);
-    CLOUD.ready = false;
-    CLOUD.activeUid = null;
-    await CLOUD.api.signOut();
-    showToast('Progress deleted', 'Your cloud ledger was removed and you have been signed out.', 'success', 4600, 'trash');
+    await CLOUD.api.deleteAccount({ uid: uidNow, friendCode: CLOUD.friendCode });
+    showToast('Account deleted', 'Your account and all cloud data were permanently removed.', 'success', 4600, 'trash');
   } catch (err) {
-    console.warn('Delete cloud progress failed:', err);
-    if (CLOUD.user) CLOUD.linked = true;
-    showToast('Could not delete progress', friendlyCloudError(err), 'error', 5400, 'warning');
+    console.warn('Delete account failed:', err);
+    showToast('Could not delete account', friendlyCloudError(err), 'error', 5600, 'warning');
+    renderCloudAccount();
   }
 }
 async function cloudSyncNow() {
@@ -7659,7 +7677,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
     CLOUD.authSeq += 1;
     cloudTeardownRealtime();
     clearTimeout(CLOUD.pushTimer); CLOUD.pushTimer = null; CLOUD.pushSeq += 1;
-    CLOUD.user = null; CLOUD.ready = false; CLOUD.linked = false; CLOUD.dirty = false; CLOUD.legacyPurge = false;
+    CLOUD.user = null; CLOUD.ready = false; CLOUD.linked = false; CLOUD.dirty = false; CLOUD.legacyPurge = false; CLOUD.resetInFlight = false;
     CLOUD.activeUid = null; CLOUD.friendCode = null;
     CLOUD.friends = []; CLOUD.requests = { incoming: [], outgoing: [] }; CLOUD.profiles = {}; CLOUD.lastProfileSig = '';
     CLOUD.leaderboard = []; CLOUD.leaderboardStatus = 'idle'; CLOUD.leaderboardError = '';
@@ -7679,7 +7697,7 @@ async function cloudHandleAuth(user, { force = false } = {}) {
   clearTimeout(CLOUD.pushTimer); CLOUD.pushTimer = null; CLOUD.pushSeq += 1;
   CLOUD.activeUid = user.uid;
   CLOUD.user = { uid: user.uid, displayName: user.displayName || '', email: user.email || '', photoURL: user.photoURL || '' };
-  CLOUD.ready = false; CLOUD.linked = false; CLOUD.dirty = false; CLOUD.applyingRemote = false; CLOUD.legacyPurge = false;
+  CLOUD.ready = false; CLOUD.linked = false; CLOUD.dirty = false; CLOUD.applyingRemote = false; CLOUD.legacyPurge = false; CLOUD.resetInFlight = false;
   CLOUD.status = 'syncing'; CLOUD.lastError = ''; CLOUD.lastErrorOffline = false;
   CLOUD.friendCode = null; CLOUD.friends = []; CLOUD.requests = { incoming: [], outgoing: [] };
   CLOUD.profiles = {}; CLOUD.lastProfileSig = ''; CLOUD.lastRemoteAt = 0; CLOUD.lastSyncedAt = 0;
@@ -8247,7 +8265,6 @@ function renderCloudSettings() {
       <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-sync-now"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg>Sync now</button>
       <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-copy-code" ${CLOUD.friendCode ? '' : 'hidden'}><svg class="ico ico-sm" aria-hidden="true"><use href="#i-copy"/></svg>Copy friend code</button>
       <button class="btn btn-ghost btn-sm" type="button" data-action="cloud-signout"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
-      <button class="btn btn-danger btn-sm" type="button" data-action="cloud-delete"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-trash"/></svg>Delete cloud progress</button>
     </div>
   </div>`;
 }
@@ -8360,7 +8377,6 @@ function cloudHandleAction(action, button) {
     case 'cloud-gate-retry': cloudRetryGate(); return true;
     case 'cloud-gate-reload': location.reload(); return true;
     case 'cloud-gate-signout': cloudSignOut({ confirm: false }); return true;
-    case 'cloud-delete': cloudDeleteData(); return true;
     case 'cloud-copy-code': cloudCopyText(CLOUD.friendCode, 'Friend code copied', 'Send it to a friend so they can add you.'); return true;
     case 'cloud-copy-invite': cloudCopyText(CLOUD.friendCode ? cloudInviteLink() : '', 'Invite link copied', 'When a friend opens it, your code is filled in for them.'); return true;
     case 'friend-accept': cloudAcceptRequest(button.dataset.uid); return true;
@@ -8554,7 +8570,8 @@ function setupEventListeners() {
   $('#skipOnboardingBtn').addEventListener('click', skipOnboarding);
   $('#settingsForm').addEventListener('submit', saveSettings);
   $('#settingsDailyMinutes').addEventListener('input', updateWeeklyRead);
-  $('#resetDataBtn').addEventListener('click', resetSystem);
+  $('#deleteProgressBtn').addEventListener('click', deleteProgressAndReset);
+  $('#deleteAccountBtn').addEventListener('click', cloudDeleteAccount);
 
   document.addEventListener('keydown', (event) => {
     const levelup = $('#levelupLayer');
