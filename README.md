@@ -7,8 +7,6 @@
 <div align="center">
 
 [![Open the live app](https://img.shields.io/badge/OPEN_THE_APP-irqshake.github.io%2Fsolo--level-6366F1?style=for-the-badge&logo=googlechrome&logoColor=white)](https://irqshake.github.io/solo-level/)
-[![Firebase](https://img.shields.io/badge/FIREBASE-AUTH_%2B_FIRESTORE-18181B?style=for-the-badge&logo=firebase&logoColor=FFCA28)](https://firebase.google.com/)
-[![Cloud only](https://img.shields.io/badge/STORAGE-CLOUD_ONLY-18181B?style=for-the-badge&logo=icloud&logoColor=A78BFA)](#privacy)
 [![License](https://img.shields.io/badge/LICENSE-GPL--3.0-18181B?style=for-the-badge&logo=gnu&logoColor=white)](LICENSE)
 
 ### Level up in real life.
