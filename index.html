@@ -556,7 +556,6 @@ ul,ol{margin:0;padding:0}
 .radio-card span.badge{display:inline-flex;position:absolute;top:10px;right:10px;padding:1px 4px;font-size:7.5px;margin:0}
 .data-actions{display:flex;gap:8px;flex-wrap:wrap}
 .data-note{font-size:11.5px;color:var(--muted-2);line-height:1.6;margin-top:10px}
-.version-line{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:8.5px;color:var(--muted-2);margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
 .confirm-body{padding:0 28px 8px}
 .confirm-message{font-size:14px;line-height:1.7;color:var(--text-dim)}
 .confirm-field{margin-top:18px}
@@ -2274,8 +2273,7 @@ p{line-height:1.5}
 .settings-section{gap:14px;padding:20px 0 4px;border-top-color:var(--line-soft)}
 .settings-section-head{font-size:13px;font-weight:600}
 .settings-section-head span{font-family:var(--font);font-size:8px;color:var(--muted-2)}
-.data-note,.version-line{font-family:var(--font);font-size:11px;color:var(--muted-2)}
-.version-line{font-size:9px;border-top-color:var(--line-soft)}
+.data-note{font-family:var(--font);font-size:11px;color:var(--muted-2)}
 .onboarding-modal{border-radius:18px;overflow:hidden}
 .onboarding-grid{min-height:560px}
 .onboard-visual{background:radial-gradient(480px 380px at 50% 26%,rgba(99,102,241,.1),transparent 66%),var(--panel);border-right:1px solid var(--line);padding:32px}
@@ -3377,11 +3375,6 @@ p{line-height:1.5}
         <div id="friendsRoot"></div>
       </section>
       <section class="view" id="view-leaderboard" data-view-panel="leaderboard">
-        <div class="view-intro">
-          <div>
-            <span class="eyebrow">Global ranks</span>
-          </div>
-        </div>
         <div id="leaderboardRoot"></div>
       </section>
     </main>
@@ -3605,31 +3598,29 @@ p{line-height:1.5}
   <div class="modal-backdrop" data-close-modal="settingsModal"></div>
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-head">
-      <div class="modal-head-copy"><span class="eyebrow">Settings</span><h2 id="settingsTitle">Settings</h2></div>
+      <div class="modal-head-copy"><h2 id="settingsTitle">Settings</h2></div>
       <button class="modal-close" data-close-modal="settingsModal" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <form id="settingsForm">
       <div class="modal-body">
         <div class="settings-section" id="cloudSettingsSection">
-          <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg>Account &amp; sync <span>Google · Firebase</span></div>
+          <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-cloud"/></svg>Account &amp; sync</div>
           <div id="cloudSettingsBody"></div>
         </div>
         <div class="settings-section">
-          <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Your profile <span>Identity</span></div>
+          <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Your profile</div>
           <div class="form-grid">
             <div class="field"><label for="settingsName">Name</label><input class="input" id="settingsName" type="text" maxlength="28"></div>
             <div class="field"><label>Daily task cap</label><div class="input" style="display:flex;align-items:center;color:var(--muted)">5 tasks maximum</div></div>
             <div class="field"><label for="settingsDailyMinutes">Daily focus target</label><div class="input-unit"><input class="input" id="settingsDailyMinutes" type="number" min="5" max="960" step="5" required><span class="unit">min</span></div></div>
             <div class="field"><label>Weekly capacity</label><div class="input" style="display:flex;align-items:center;color:var(--muted)" id="settingsWeeklyRead">—</div></div>
           </div>
-          <p class="field-hint">There is a hard cap of five tasks per day. Tasks are never generated automatically — you add them yourself, or let a repeating task return each morning. Once a day has any logged activity, its focus target is locked so the day cannot be made easier retroactively. Changes take effect tomorrow.</p>
         </div>
         <div class="settings-section">
           <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Your data</div>
           <div class="data-actions">
             <button class="btn btn-danger btn-sm" type="button" id="resetDataBtn"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-trash"/></svg>Erase everything</button>
           </div>
-          <div class="version-line"><span>SOLO LEVEL · V2.0</span><span id="settingsVersion">—</span></div>
         </div>
       </div>
       <div class="modal-foot"><button class="btn btn-ghost" type="button" data-close-modal="settingsModal">Cancel</button><button class="btn btn-primary" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Save settings</button></div>
@@ -3812,7 +3803,7 @@ const PAGE_META = {
   quests:    { title: 'Plan',     eyebrow: '' },
   analytics: { title: 'Progress', eyebrow: '' },
   friends:   { title: 'Friends',  eyebrow: '' },
-  leaderboard: { title: 'Leaderboard', eyebrow: 'Global ranks' }
+  leaderboard: { title: 'Leaderboard', eyebrow: '' }
 };
 const FAILURE_KINDS = {
   avoidance:   { label: 'Avoidance',     icon: 'shield' },
@@ -6177,11 +6168,6 @@ function renderShell() {
     if (isActive) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
-  const settingsVersion = $('#settingsVersion');
-  if (settingsVersion) {
-    const imageCount = state.failures.reduce((total, failure) => total + (failure.images ? failure.images.length : 0), 0);
-    settingsVersion.textContent = `${state.goals.length} goals · ${state.sessions.length} sessions · ${imageCount} images · saved in cloud`;
-  }
   renderTopHud();
   renderRankSurfaces();
   renderCloudAccount();
@@ -7364,7 +7350,6 @@ function openSettingsModal() {
   $('#settingsName').value = state.profile.name;
   $('#settingsDailyMinutes').value = Math.round(state.profile.dailyHoursTarget * 60);
   updateWeeklyRead();
-  $('#settingsVersion').textContent = `CLOUD LEDGER · ${state.goals.length} GOALS · ${state.sessions.length} SESSIONS`;
   renderCloudSettings();
   openModal('settingsModal');
 }
@@ -8339,7 +8324,7 @@ function leaderboardHTML() {
     return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Leaderboard needs cloud storage</h3><p>Cloud storage is not configured. Add your Firebase web app keys to <code>firebase-config.js</code> and reload — see <code>README.md</code>.</p></div>`;
   }
   if (!CLOUD.user) {
-    return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Sign in to see the global ranks</h3><p>Sign in with Google to publish your public hunter profile, climb the leaderboard, and inspect other hunters’ trophies and monthly passes. Only public progress is shared — goals, tasks, and journal stay private.</p><button class="btn btn-primary" type="button" data-action="cloud-signin">${GOOGLE_G_SVG}Continue with Google</button></div>`;
+    return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Sign in to see the leaderboard</h3><p>Sign in with Google to publish your public hunter profile, climb the leaderboard, and inspect other hunters’ trophies and monthly passes. Only public progress is shared — goals, tasks, and journal stay private.</p><button class="btn btn-primary" type="button" data-action="cloud-signin">${GOOGLE_G_SVG}Continue with Google</button></div>`;
   }
   const status = CLOUD.leaderboardStatus;
   if (status === 'error') {
