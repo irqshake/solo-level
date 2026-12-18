@@ -50,4 +50,4 @@ In **Settings → Account & sync**, use **Sync now**, copy your friend code, or 
 - Only **one objective** can be active at a time.
 - XP and monthly XP update automatically as you complete tasks and focus sessions.
 - The top 3 hunters each month earn permanent **Champion**, **Silver**, or **Bronze** titles.
-- A connection is required — there is no offline mode.
+- A connection is required. There is no offline mode.

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#09090B">
-<meta name="description" content="SOLO LEVEL — goals, a daily plan, focus tracking, honest progress, and earned milestones.">
+<meta name="description" content="SOLO LEVEL: goals, a daily plan, focus tracking, honest progress, and earned milestones.">
 <title>SOLO LEVEL</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090B'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%236366F1' stroke-width='2'/%3E%3Cpath d='M32 14v36M14 32h36' stroke='%236366F1' stroke-width='1.2' opacity='.55'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23818CF8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3184,7 +3184,7 @@ p{line-height:1.5}
               <div class="card-head" style="margin-bottom:12px">
                 <div>
                   <h3>Focus log</h3>
-                  <p>Run the countdown — sessions log automatically.</p>
+                  <p>Run the countdown. Sessions log automatically.</p>
                 </div>
                 <div class="badge cyan" id="todayHoursBadge">0h today</div>
               </div>
@@ -4357,7 +4357,7 @@ function evaluateWeeklyRank({ announce = true } = {}) {
   if (formIndex > currentIndex) {
     state.meta.rankCode = form.code;
     if (announce) {
-      showToast(`Rank ${form.code} secured`, `${form.score}/100 weekly form. Rank only moves up — this one is yours to keep.`, 'levelup', 6800, 'shield');
+      showToast(`Rank ${form.code} secured`, `${form.score}/100 weekly form. Rank only moves up, so this one is yours to keep.`, 'levelup', 6800, 'shield');
       pulseRank();
     }
     return { form, current, promoted: true, exposed: false };
@@ -4614,7 +4614,7 @@ function evaluateStreak({ announce = true } = {}) {
       state.meta.shieldUses.push({ date: key, covered: missedDate });
       state.streak.current = Math.max(1, state.streak.current + 1);
       protectionUsed = true;
-      if (announce) showToast('Chain shield spent', `${formatDate(missedDate)} is covered. Today still had to count — and it does.`, 'success', 5200, 'shield');
+      if (announce) showToast('Chain shield spent', `${formatDate(missedDate)} is covered. Today still had to count, and it does.`, 'success', 5200, 'shield');
     } else {
       recordChainBreak(state.streak.current, missedDate);
       state.streak.current = 1;
@@ -4952,7 +4952,7 @@ function showMonthlyPassList() {
     showToast('No monthly passes yet', 'Claim this month’s pass in Progress to start your monthly vault.', 'info', 4400, 'calendar');
     return;
   }
-  const lines = badges.map((entry) => `${entry.label} — Lv ${entry.passLevel || 1}${entry.mastered ? ' ★' : ''}`).join(' · ');
+  const lines = badges.map((entry) => `${entry.label} · Lv ${entry.passLevel || 1}${entry.mastered ? ' ★' : ''}`).join(' · ');
   showToast(`${plural(badges.length, 'monthly pass', 'monthly passes')} earned`, lines, 'levelup', 8200, 'spark');
 }
 
@@ -5048,7 +5048,7 @@ function announceCriticalHit() {
   if (!quest) return false;
   state.meta.critAnnounced[key] = true;
   if (quest.completed) return false;
-  showToast('Lucky day', `“${quest.title}” pays triple XP today. One task, tripled reward — do not skip it.`, 'levelup', 5600, 'bolt');
+  showToast('Lucky day', `“${quest.title}” pays triple XP today. One task, tripled reward. Do not skip it.`, 'levelup', 5600, 'bolt');
   return true;
 }
 function renderCriticalBanner() {
@@ -5231,7 +5231,7 @@ function renderMonthlyCard() {
   const copy = !status.claimed
     ? 'Claim free to open this month’s 20-level track. Every XP gain after claiming levels the pass and unlocks rewards.'
     : level >= MONTHLY_PASS_LEVELS
-      ? 'Final level reached. Claim any remaining rewards before the month ends — the badge and mastery stay forever.'
+      ? 'Final level reached. Claim any remaining rewards before the month ends. The badge and mastery stay forever.'
       : 'Every XP gain this month levels the pass. Unclaimed rewards and unused benefits expire at month end.';
   let actions = '';
   if (!status.claimed) {
@@ -5326,10 +5326,10 @@ function renderMysteryCard() {
     : '';
   const copy = reward
     ? (reward.type === 'surge'
-      ? 'Revealed this week. The Surge charge is waiting on the Monthly Pass card — activate it to double positive XP for a day.'
+      ? 'Revealed this week. The Surge charge is waiting on the Monthly Pass card. Activate it to double positive XP for a day.'
       : 'Revealed this week. The vault keeps every drop.')
     : info.eligible
-      ? 'Five days counted. The cache is unlocked and waiting — it can hide a cache-exclusive relic, a Surge charge, or a burst of XP.'
+      ? 'Five days counted. The cache is unlocked and waiting. It can hide a cache-exclusive relic, a Surge charge, or a burst of XP.'
       : `Count ${plural(Math.max(0, info.required - info.logged), 'more day')} this week to unlock the cache. A day counts once you log 20 minutes of focus.`;
   const action = reward || !info.eligible
     ? ''
@@ -5486,7 +5486,7 @@ function renderDailyChecklist() {
   const foot = $('#checklistFoot');
   if (foot) {
     foot.textContent = claimedCount === items.length
-      ? 'All clear. Nothing else is owed today — anything more is a bonus rep.'
+      ? 'All clear. Nothing else is owed today. Anything more is a bonus rep.'
       : '';
     foot.hidden = !foot.textContent.trim();
   }
@@ -5890,7 +5890,7 @@ async function toggleGoalStatus(goalId) {
     const ok = await askConfirm({
       eyebrow: 'One objective at a time',
       title: reactivating ? 'Reopen this objective?' : 'Switch active objective?',
-      message: `“${current.title}” is your active objective. Activating “${goal.title}” will pause it — its progress and history stay saved, and you can switch back whenever you want.`,
+      message: `“${current.title}” is your active objective. Activating “${goal.title}” will pause it. Its progress and history stay saved, and you can switch back whenever you want.`,
       confirmLabel: reactivating ? 'Reopen objective' : 'Switch objective',
       hint: 'Only one objective can be active at a time.'
     });
@@ -5972,8 +5972,8 @@ function updateStreakChip() {
     ? `${freeze.available ? 'A weekly freeze is ready.' : 'This week’s freeze is used.'}${monthFreezes ? ` ${monthFreezes} monthly pass freeze${monthFreezes === 1 ? '' : 's'} left.` : ''}`
     : 'No freezes left this week.';
   const riskCopy = metrics.active
-    ? `Today does not count yet — ${focusMinutesRemaining(metrics.hours)}m of focus still needed before midnight.`
-    : `Nothing logged yet — log ${DAILY_FOCUS_MINUTES} minutes of focus before midnight.`;
+    ? `Today does not count yet. ${focusMinutesRemaining(metrics.hours)}m of focus still needed before midnight.`
+    : `Nothing logged yet. Log ${DAILY_FOCUS_MINUTES} minutes of focus before midnight.`;
   chip.title = (atRisk ? `${riskCopy} ${freezeNote}` : freezeNote) + bankedNote;
   chip.setAttribute('aria-label', `${streak} day streak.${atRisk ? ' At risk.' : ''} ${freezeNote}` + bankedNote);
 }
@@ -6271,13 +6271,13 @@ function renderDashboard() {
     <div class="stat-card lead">
       <div class="stat-top"><span class="stat-label">Focus today</span><span class="stat-icon">${icon('clock', 'ico-sm')}</span></div>
       <div class="stat-value">${formatHours(todayHours)}<small>/ ${formatHours(target)}</small></div>
-      <div class="stat-sub${focusAlmost ? ' is-near' : ''}">${today.qualified ? `Today counts · ${DAILY_FOCUS_MINUTES}m focus secured` : focusAlmost ? `${streakRemaining}m left · Almost there — finish strong.` : streak > 0 ? `${streakRemaining}m of focus left to keep the ${streak}-day chain` : `${streakRemaining}m of focus left to secure today`}${analytics.burnout.risk >= 65 ? ' · recovery advised' : ''}</div>
+      <div class="stat-sub${focusAlmost ? ' is-near' : ''}">${today.qualified ? `Today counts · ${DAILY_FOCUS_MINUTES}m focus secured` : focusAlmost ? `${streakRemaining}m left · Almost there, finish strong.` : streak > 0 ? `${streakRemaining}m of focus left to keep the ${streak}-day chain` : `${streakRemaining}m of focus left to secure today`}${analytics.burnout.risk >= 65 ? ' · recovery advised' : ''}</div>
       <div class="stat-meter ${todayHours >= target ? 'green' : 'amber'}"><i style="width:${clamp((todayHours / Math.max(target, 0.1)) * 100, 0, 100)}%"></i></div>
     </div>
     <div class="stat-card">
       <div class="stat-top"><span class="stat-label">Daily checklist</span><span class="stat-icon">${icon('check', 'ico-sm')}</span></div>
       <div class="stat-value"><span data-count="${claimedCount}" data-count-key="checklist-done">0</span><small>/ ${checklist.length} claimed</small></div>
-      <div class="stat-sub${checkAlmost ? ' is-near' : ''}">${claimedXp} XP today · ${checkAlmost ? 'Almost there — finish strong.' : readyCount ? `${readyCount} ready to claim` : claimedCount === checklist.length ? 'all claimed' : 'build the day'}</div>
+      <div class="stat-sub${checkAlmost ? ' is-near' : ''}">${claimedXp} XP today · ${checkAlmost ? 'Almost there, finish strong.' : readyCount ? `${readyCount} ready to claim` : claimedCount === checklist.length ? 'all claimed' : 'build the day'}</div>
       <div class="stat-meter green"><i style="width:${Math.round((claimedCount / checklist.length) * 100)}%"></i></div>
     </div>
     <div class="stat-card">
@@ -6289,7 +6289,7 @@ function renderDashboard() {
     <div class="stat-card">
       <div class="stat-top"><span class="stat-label">Level</span><span class="stat-icon">${icon('bolt', 'ico-sm')}</span></div>
       <div class="stat-value"><span data-count="${level.level}" data-count-key="level-stat">0</span></div>
-      <div class="stat-sub${levelAlmost ? ' is-near' : ''}">${levelAlmost ? 'Almost there — finish strong.' : `<span>${formatXPCompact(state.profile.xp)} XP</span><span class="muted">·</span><span>${formatXPCompact(levelRemaining)} to next</span>`}</div>
+      <div class="stat-sub${levelAlmost ? ' is-near' : ''}">${levelAlmost ? 'Almost there, finish strong.' : `<span>${formatXPCompact(state.profile.xp)} XP</span><span class="muted">·</span><span>${formatXPCompact(levelRemaining)} to next</span>`}</div>
       <div class="stat-meter"><i style="width:${level.pct}%"></i></div>
     </div>`;
   animateCounters($('#statGrid'));
@@ -6303,7 +6303,7 @@ function renderDashboard() {
   if (dashTaskSub) {
     dashTaskSub.textContent = questsToday.length
       ? `${today.done} of ${plural(questsToday.length, 'task')} done · ${formatHours(sum(questsToday, (quest) => quest.minutes) / 60)} planned`
-      : 'Nothing planned yet — add one small task.';
+      : 'Nothing planned yet. Add one small task.';
   }
   if (questsToday.length) {
     renderQuestList($('#dashQuestList'), questsToday, { compact: true });
@@ -7037,11 +7037,11 @@ function updateFocusTimerUI() {
 }
 function updateFocusTimerTitle() {
   document.title = focusTimerState.running
-    ? `${formatTimerDisplay(focusTimerState.remaining)} — SOLO LEVEL`
+    ? `${formatTimerDisplay(focusTimerState.remaining)} · SOLO LEVEL`
     : focusTimerState.completed
-      ? `Done — SOLO LEVEL`
+      ? `Done · SOLO LEVEL`
       : focusTimerState.remaining < focusTimerState.minutes * 60
-        ? `Paused · ${formatTimerDisplay(focusTimerState.remaining)} — SOLO LEVEL`
+        ? `Paused · ${formatTimerDisplay(focusTimerState.remaining)} · SOLO LEVEL`
         : 'SOLO LEVEL';
 }
 function focusBlockActive() {
@@ -8209,10 +8209,10 @@ function leaderboardRowHTML(entry, rank, mode = 'all') {
 function leaderboardHTML() {
   const api = CLOUD.api;
   if (!api || !api.available) {
-    return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Leaderboard needs cloud storage</h3><p>Cloud storage is not configured. Add your Firebase web app keys to <code>firebase-config.js</code> and reload — see <code>README.md</code>.</p></div>`;
+    return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Leaderboard needs cloud storage</h3><p>Cloud storage is not configured. Add your Firebase web app keys to <code>firebase-config.js</code> and reload. See <code>README.md</code>.</p></div>`;
   }
   if (!CLOUD.user) {
-    return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Sign in to see the leaderboard</h3><p>Sign in with Google to publish your public hunter profile, climb the leaderboard, and inspect other hunters’ trophies and monthly passes. Only public progress is shared — goals and tasks stay private.</p><button class="btn btn-primary" type="button" data-action="cloud-signin">${GOOGLE_G_SVG}Continue with Google</button></div>`;
+    return `<div class="lb-empty"><div class="empty-icon">${icon('trophy')}</div><h3>Sign in to see the leaderboard</h3><p>Sign in with Google to publish your public hunter profile, climb the leaderboard, and inspect other hunters’ trophies and monthly passes. Only public progress is shared. Goals and tasks stay private.</p><button class="btn btn-primary" type="button" data-action="cloud-signin">${GOOGLE_G_SVG}Continue with Google</button></div>`;
   }
   const mode = leaderboardMode === 'month' ? 'month' : 'all';
   const month = currentMonthKey();
@@ -8406,7 +8406,7 @@ async function cloudResolveMonthlyHonors(uidNow) {
     const first = awarded[0];
     const titles = awarded.map((entry) => `“${monthlyHonorTitle(entry.month, entry.place)}”`);
     if (awarded.length === 1) {
-      showToast('Monthly title earned', `You finished ${first.def.rank} in ${monthLabel(first.month)} — ${titles[0]} is yours to keep.`, 'levelup', 7200, first.def.icon);
+      showToast('Monthly title earned', `You finished ${first.def.rank} in ${monthLabel(first.month)}. ${titles[0]} is yours to keep.`, 'levelup', 7200, first.def.icon);
     } else {
       showToast(`${awarded.length} monthly titles earned`, `You earned ${titles.join(', ')}. These titles are yours to keep.`, 'levelup', 8200, first.def.icon);
     }
@@ -8535,7 +8535,7 @@ async function cloudSendRequestByCode(rawCode) {
     if (CLOUD.requests.outgoing.some((req) => req.to === targetUid)) { showToast('Request already sent', 'Waiting for them to accept it.', 'amber', 3800, 'send'); return false; }
     if (CLOUD.requests.incoming.some((req) => req.from === targetUid)) {
       await CLOUD.api.acceptFriendRequest(targetUid, uidNow);
-      showToast('Friend added', 'You accepted their request — stats are now shared.', 'success', 4200, 'users');
+      showToast('Friend added', 'You accepted their request. Stats are now shared.', 'success', 4200, 'users');
       return true;
     }
     await CLOUD.api.sendFriendRequest(uidNow, targetUid);
@@ -8673,7 +8673,7 @@ function renderCloudSettings() {
   const api = CLOUD.api;
   if (!api || !api.available) {
     const reason = api && api.reason === 'load-failed'
-      ? 'The Firebase SDK could not be loaded — check your internet connection and reload.'
+      ? 'The Firebase SDK could not be loaded. Check your internet connection and reload.'
       : 'Add your Firebase web app keys to <code>firebase-config.js</code> and reload (see <code>README.md</code> for setup).';
     box.innerHTML = `<div class="cloud-panel"><p class="cloud-note">SOLO LEVEL requires cloud storage. ${reason}</p></div>`;
     return;
@@ -8703,7 +8703,7 @@ function renderCloudSettings() {
 function friendsHTML() {
   const api = CLOUD.api;
   if (!api || !api.available) {
-    return `<div class="empty-state"><div class="empty-icon">${icon('users')}</div><h3>Friends need cloud storage</h3><p>Cloud storage is not configured. Add your Firebase web app keys to <code>firebase-config.js</code> and reload — see <code>README.md</code>.</p></div>`;
+    return `<div class="empty-state"><div class="empty-icon">${icon('users')}</div><h3>Friends need cloud storage</h3><p>Cloud storage is not configured. Add your Firebase web app keys to <code>firebase-config.js</code> and reload. See <code>README.md</code>.</p></div>`;
   }
   if (!CLOUD.user) {
     return `<div class="empty-state"><div class="empty-icon">${icon('users')}</div><h3>Sign in to add friends</h3><p>Sign in with Google to get your friend code, send requests, and compare public stats. Your goals and tasks always stay private.</p><button class="btn btn-primary" type="button" data-action="cloud-signin">${GOOGLE_G_SVG}Continue with Google</button></div>`;
