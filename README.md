@@ -53,4 +53,4 @@ In **Settings → Account & sync**, cloud users can use **Sync now** or sign out
 - A connection is required in cloud mode. Local mode keeps progress in this browser only, and clearing browser data erases it.
 - Signing in with Google from local mode switches to your cloud ledger. Local progress stays saved in this browser and returns if you choose local mode again.
 - While the focus timer runs, allow notifications to see the countdown on your phone. The screen stays awake where supported.
-- Choose an accent theme or enter a custom hex color in Settings → Appearance. Your choice stays with this browser.
+- Choose **Dark** or **Light** mode and an accent theme (or custom hex color) in Settings → Appearance. Your choices stay with this browser.

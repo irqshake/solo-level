@@ -10,6 +10,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+try {
+  var savedMode = localStorage.getItem('sololevel.mode.v1');
+  if (savedMode === 'light' || savedMode === 'dark') {
+    document.documentElement.dataset.mode = savedMode;
+    if (savedMode === 'light') {
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', '#F4F4F6');
+    }
+  }
+} catch (err) {}
+</script>
 <style>
 /* ==========================================================================
    SOLO LEVEL — 90/10 dopamine palette
@@ -3017,6 +3029,177 @@ p{line-height:1.5}
 .accent-custom-row .input.is-invalid{border-color:var(--clay);box-shadow:0 0 0 3px rgba(248,113,113,.12)}
 .accent-custom .field-hint{margin-top:8px}
 .accent-custom .field-hint.is-invalid{color:var(--clay)}
+
+/* ---------- light mode ---------- */
+.theme-mode-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+:root[data-mode="light"]{
+  color-scheme:light;
+  --bg:#F4F4F6;
+  --bg-deep:#FBFBFD;
+  --bg-raised:#FFFFFF;
+  --panel:#FFFFFF;
+  --panel-solid:#FFFFFF;
+  --panel-bright:#F1F1F5;
+  --paper:#18181B;
+  --text:#18181B;
+  --text-dim:#3F3F46;
+  --muted:#52525B;
+  --muted-2:#71717A;
+  --muted-3:#7A7A85;
+  --line:rgba(24,24,27,.09);
+  --line-strong:rgba(24,24,27,.18);
+  --line-soft:rgba(24,24,27,.06);
+  --sage:#047857;
+  --sage-soft:rgba(4,120,87,.1);
+  --clay:#DC2626;
+  --clay-soft:rgba(220,38,38,.09);
+  --amber:#B45309;
+  --orange:#C2410C;
+  --red:#DC2626;
+  --green:#047857;
+  --momentum:#D97706;
+  --momentum-hot:#EA580C;
+  --notify:#DC2626;
+  --notify-fill:#DC2626;
+  --surface:#FFFFFF;
+  --surface-raised:#F1F1F5;
+  --shadow-card:0 1px 2px rgba(24,24,27,.05),0 12px 32px -26px rgba(24,24,27,.22);
+  --shadow-pop:0 24px 64px -28px rgba(24,24,27,.3),0 2px 8px rgba(24,24,27,.08);
+  --accent:#0891B2;--accent-rgb:8,145,178;--accent-fill-rgb:14,116,144;--accent-strong-rgb:8,145,178;
+  --accent-alt:#0E7490;--accent-deep:#164E63;--accent-pale:#155E75;
+  --brass:#0E7490;--brass-strong:#155E75;--action:#0E7490;--action-hover:#155E75;
+}
+:root[data-mode="light"][data-accent="violet"]{
+  --accent:#7C3AED;--accent-rgb:124,58,237;--accent-fill-rgb:109,40,217;--accent-strong-rgb:109,40,217;
+  --accent-alt:#6D28D9;--accent-deep:#4C1D95;--accent-pale:#5B21B6;
+  --brass:#6D28D9;--brass-strong:#5B21B6;--action:#6D28D9;--action-hover:#5B21B6;
+}
+:root[data-mode="light"][data-accent="emerald"]{
+  --accent:#059669;--accent-rgb:5,150,105;--accent-fill-rgb:4,120,87;--accent-strong-rgb:4,120,87;
+  --accent-alt:#047857;--accent-deep:#064E3B;--accent-pale:#065F46;
+  --brass:#047857;--brass-strong:#065F46;--action:#047857;--action-hover:#065F46;
+}
+:root[data-mode="light"][data-accent="amber"]{
+  --accent:#D97706;--accent-rgb:217,119,6;--accent-fill-rgb:180,83,9;--accent-strong-rgb:180,83,9;
+  --accent-alt:#B45309;--accent-deep:#78350F;--accent-pale:#92400E;
+  --brass:#B45309;--brass-strong:#92400E;--action:#B45309;--action-hover:#92400E;
+}
+:root[data-mode="light"][data-accent="rose"]{
+  --accent:#E11D48;--accent-rgb:225,29,72;--accent-fill-rgb:190,18,60;--accent-strong-rgb:190,18,60;
+  --accent-alt:#BE123C;--accent-deep:#881337;--accent-pale:#9F1239;
+  --brass:#BE123C;--brass-strong:#9F1239;--action:#BE123C;--action-hover:#9F1239;
+}
+:root[data-mode="light"][data-accent="cyan"]{
+  --accent:#0891B2;--accent-rgb:8,145,178;--accent-fill-rgb:14,116,144;--accent-strong-rgb:8,145,178;
+  --accent-alt:#0E7490;--accent-deep:#164E63;--accent-pale:#155E75;
+  --brass:#0E7490;--brass-strong:#155E75;--action:#0E7490;--action-hover:#155E75;
+}
+:root[data-mode="light"] ::selection{background:rgba(var(--accent-rgb),.22);color:var(--text)}
+:root[data-mode="light"] ::-webkit-scrollbar-thumb{background:#C7C7CF;border:2px solid var(--bg);border-radius:999px}
+:root[data-mode="light"] ::-webkit-scrollbar-thumb:hover{background:#A8A8B3}
+:root[data-mode="light"] .ambient-grid{opacity:.5;background-image:linear-gradient(rgba(24,24,27,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(24,24,27,.04) 1px,transparent 1px)}
+:root[data-mode="light"] .topbar{background:rgba(244,244,246,.86)}
+:root[data-mode="light"] .mobile-bottom{background:rgba(255,255,255,.94);box-shadow:0 -10px 30px rgba(24,24,27,.08)}
+:root[data-mode="light"] .modal-backdrop{background:rgba(24,24,27,.38)}
+:root[data-mode="light"] .levelup-layer{background:rgba(24,24,27,.4)}
+:root[data-mode="light"] .side-xp-bar,
+:root[data-mode="light"] .level-xp-bar,
+:root[data-mode="light"] .stat-meter,
+:root[data-mode="light"] .goal-progress-bar,
+:root[data-mode="light"] .history-bar,
+:root[data-mode="light"] .engine-meter,
+:root[data-mode="light"] .goal-snap-bar,
+:root[data-mode="light"] .forecast-progress,
+:root[data-mode="light"] .achievement-overall-bar,
+:root[data-mode="light"] .achievement-bar,
+:root[data-mode="light"] .mini-dots i,
+:root[data-mode="light"] .mystery-pips i{background:rgba(24,24,27,.1)}
+:root[data-mode="light"] .progress-ring{background:conic-gradient(var(--action) calc(var(--p)*1%),rgba(24,24,27,.1) 0)}
+:root[data-mode="light"] .level-orbit{background:conic-gradient(from -90deg,var(--action) calc(var(--p)*1%),rgba(24,24,27,.1) 0)}
+:root[data-mode="light"] .donut{background:conic-gradient(rgba(24,24,27,.1) 0 100%)}
+:root[data-mode="light"] .pass-bar{background:rgba(24,24,27,.08)}
+:root[data-mode="light"] .input,
+:root[data-mode="light"] .select,
+:root[data-mode="light"] .textarea,
+:root[data-mode="light"] .input:focus,
+:root[data-mode="light"] .select:focus,
+:root[data-mode="light"] .textarea:focus{background:#FFFFFF}
+:root[data-mode="light"] .select{background-color:#FFFFFF}
+:root[data-mode="light"] .segmented{background:#ECECF0}
+:root[data-mode="light"] .level-hex,
+:root[data-mode="light"] .levelup-orb{background:#FFFFFF}
+:root[data-mode="light"] .date-chip{background:rgba(24,24,27,.03)}
+:root[data-mode="light"] .streak-chip{background:rgba(251,191,36,.1)}
+:root[data-mode="light"] .nav-link:hover,
+:root[data-mode="light"] .checkline:hover,
+:root[data-mode="light"] .segmented button:hover,
+:root[data-mode="light"] .mobile-link:active{background:rgba(24,24,27,.05)}
+:root[data-mode="light"] .quest-row:hover{background:rgba(24,24,27,.035)}
+:root[data-mode="light"] .cloud-signin,
+:root[data-mode="light"] .loot-shelf,
+:root[data-mode="light"] .loot-chip,
+:root[data-mode="light"] .focus-timer,
+:root[data-mode="light"] .pass-level,
+:root[data-mode="light"] .pass-meta > span,
+:root[data-mode="light"] .quest-empty,
+:root[data-mode="light"] .empty-state{background:rgba(24,24,27,.02)}
+:root[data-mode="light"] .achievement,
+:root[data-mode="light"] .achievement-icon,
+:root[data-mode="light"] .goal-card-icon,
+:root[data-mode="light"] .pass-level-icon{background:rgba(24,24,27,.03)}
+:root[data-mode="light"] .cloud-signin:hover,
+:root[data-mode="light"] .cloud-user:hover{background:rgba(24,24,27,.06)}
+:root[data-mode="light"] .btn-ghost:hover,
+:root[data-mode="light"] .input:hover,
+:root[data-mode="light"] .select:hover,
+:root[data-mode="light"] .textarea:hover{border-color:rgba(24,24,27,.24)}
+:root[data-mode="light"] .monthly-card{background:linear-gradient(180deg,rgba(var(--accent-rgb),.07),rgba(24,24,27,.02)),var(--panel)}
+:root[data-mode="light"] .pass-orb,
+:root[data-mode="light"] .mystery-orb{border-color:rgba(24,24,27,.2)}
+:root[data-mode="light"] .pass-track{scrollbar-color:rgba(24,24,27,.18) transparent}
+:root[data-mode="light"] .pass-track::-webkit-scrollbar-thumb{background:rgba(24,24,27,.16)}
+:root[data-mode="light"] .rank-chip{background:linear-gradient(100deg,var(--rank-soft),rgba(24,24,27,.02))}
+:root[data-mode="light"] .rank-chip.is-exposed{background:linear-gradient(100deg,rgba(220,38,38,.1),rgba(24,24,27,.02))}
+:root[data-mode="light"] .accent-swatch{box-shadow:0 0 0 1px rgba(24,24,27,.16),0 0 12px -4px var(--swatch)}
+:root[data-mode="light"] .accent-custom-preview{box-shadow:0 0 0 1px rgba(24,24,27,.16),0 0 12px -4px var(--accent)}
+:root[data-mode="light"] .btn-danger{color:#B91C1C}
+:root[data-mode="light"] .focus-stop:hover:not(:disabled){color:#B91C1C}
+:root[data-mode="light"] .badge.green{color:#047857}
+:root[data-mode="light"] .badge.amber{color:#B45309}
+:root[data-mode="light"] .badge.red{color:#B91C1C}
+:root[data-mode="light"] .badge.violet{color:#6D28D9}
+:root[data-mode="light"] .quest-row.completed .quest-toggle,
+:root[data-mode="light"] .protocol-item.done .protocol-check{color:#FFFFFF}
+:root[data-mode="light"] .checkline-box::after{border-color:#FFFFFF}
+:root[data-mode="light"] .hero-level.is-near .level-hex-inner strong{color:var(--text)}
+:root[data-mode="light"] .hero-honor-badge.honor-2{border-color:rgba(24,24,27,.2);background:linear-gradient(100deg,rgba(24,24,27,.07),rgba(24,24,27,.015) 65%,transparent)}
+:root[data-mode="light"] .hero-honor-badge.honor-2 .ico{color:#3F3F46}
+:root[data-mode="light"] .hero-honor-badge.honor-3 .ico{color:#C2410C}
+:root[data-mode="light"] .lb-rank-1{color:#92400E}
+:root[data-mode="light"] .lb-rank-2{color:#3F3F46;border-color:rgba(24,24,27,.22);background:rgba(24,24,27,.05)}
+:root[data-mode="light"] .lb-rank-3{color:#C2410C}
+:root[data-mode="light"] .lb-honor{color:#92400E}
+:root[data-mode="light"] .lb-honor.honor-2{color:#3F3F46;border-color:rgba(24,24,27,.22);background:rgba(24,24,27,.05)}
+:root[data-mode="light"] .lb-honor.honor-2 .ico{color:#3F3F46}
+:root[data-mode="light"] .lb-honor.honor-3{color:#C2410C}
+:root[data-mode="light"] .lb-honor.honor-3 .ico{color:#C2410C}
+:root[data-mode="light"] .profile-honor.honor-2{border-color:rgba(24,24,27,.2);background:linear-gradient(100deg,rgba(24,24,27,.06),rgba(24,24,27,.01) 70%,transparent)}
+:root[data-mode="light"] .profile-honor.honor-2 .profile-honor-icon{border-color:rgba(24,24,27,.22);background:rgba(24,24,27,.05);color:#3F3F46}
+:root[data-mode="light"] .profile-honor.honor-3 .profile-honor-icon{color:#C2410C}
+:root[data-mode="light"] .achievement-group.tone-red{--ach-solid:#DC2626}
+:root[data-mode="light"] .achievement-group.tone-blue{--ach-solid:#2563EB}
+:root[data-mode="light"] .achievement-group.tone-green{--ach-solid:#047857}
+:root[data-mode="light"] .achievement-group.tone-white{--ach:113,113,122;--ach-solid:#3F3F46}
+:root[data-mode="light"] .achievement-group.tone-amber{--ach-solid:#B45309}
+:root[data-mode="light"] .achievement-group .achievement-group-head em{color:var(--muted)}
+:root[data-mode="light"] .achievement-group .achievement:not(.earned) .achievement-icon{color:var(--ach-solid);opacity:.75}
+:root[data-mode="light"] .rank-f{--rank:#71717A;--rank-soft:rgba(113,113,122,.1);--rank-edge:rgba(113,113,122,.3)}
+:root[data-mode="light"] .rank-e{--rank:#52525B;--rank-soft:rgba(82,82,91,.1);--rank-edge:rgba(82,82,91,.32)}
+:root[data-mode="light"] .rank-d{--rank:#2563EB;--rank-soft:rgba(37,99,235,.1);--rank-edge:rgba(37,99,235,.32)}
+:root[data-mode="light"] .rank-c{--rank:#047857;--rank-soft:rgba(4,120,87,.1);--rank-edge:rgba(4,120,87,.32)}
+:root[data-mode="light"] .rank-b{--rank:#4F46E5;--rank-soft:rgba(79,70,229,.1);--rank-edge:rgba(79,70,229,.32)}
+:root[data-mode="light"] .rank-a{--rank:#7C3AED;--rank-soft:rgba(124,58,237,.1);--rank-edge:rgba(124,58,237,.34)}
+:root[data-mode="light"] .rank-s{--rank:#B45309;--rank-soft:rgba(180,83,9,.12);--rank-edge:rgba(180,83,9,.4)}
 </style>
 </head>
 <body>
@@ -3073,7 +3256,7 @@ p{line-height:1.5}
       <svg class="brand-sigil" viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs><linearGradient id="gateGrad" x1="0" y1="0" x2="1" y2="1"><stop style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--brass)"/></linearGradient></defs>
         <path d="M24 1 46 13v26L24 51 2 39V13Z" style="fill:rgba(var(--accent-rgb),.04)" stroke="url(#gateGrad)" stroke-width="1.4"/>
-        <path d="M24 8 39 16.7v18.6L24 44 9 35.3V16.7Z" fill="none" stroke="rgba(245,245,247,.17)" stroke-width=".8"/>
+        <path d="M24 8 39 16.7v18.6L24 44 9 35.3V16.7Z" fill="none" style="stroke:var(--line-strong)" stroke-width=".8"/>
         <path d="M28 15h-8v4h8a3 3 0 0 1 0 6h-4a3 3 0 0 0-3 3v2h3v-2h4a6 6 0 0 0 0-12Z" fill="url(#gateGrad)"/>
         <circle cx="24" cy="40" r="1.5" style="fill:var(--accent)"/>
       </svg>
@@ -3093,7 +3276,7 @@ p{line-height:1.5}
       <svg class="brand-sigil" viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs><linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1"><stop style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--brass)"/></linearGradient></defs>
         <path d="M24 1 46 13v26L24 51 2 39V13Z" style="fill:rgba(var(--accent-rgb),.04)" stroke="url(#brandGrad)" stroke-width="1.4"/>
-        <path d="M24 8 39 16.7v18.6L24 44 9 35.3V16.7Z" fill="none" stroke="rgba(245,245,247,.17)" stroke-width=".8"/>
+        <path d="M24 8 39 16.7v18.6L24 44 9 35.3V16.7Z" fill="none" style="stroke:var(--line-strong)" stroke-width=".8"/>
         <path d="M28 15h-8v4h8a3 3 0 0 1 0 6h-4a3 3 0 0 0-3 3v2h3v-2h4a6 6 0 0 0 0-12Z" fill="url(#brandGrad)"/>
         <circle cx="24" cy="40" r="1.5" style="fill:var(--accent)"/>
       </svg>
@@ -3402,7 +3585,7 @@ p{line-height:1.5}
         <div class="onboard-brand">
           <svg class="brand-sigil" viewBox="0 0 48 52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M24 1 46 13v26L24 51 2 39V13Z" style="fill:rgba(var(--accent-rgb),.04)" stroke="url(#brandGrad)" stroke-width="1.4"/>
-            <path d="M24 8 39 16.7v18.6L24 44 9 35.3V16.7Z" fill="none" stroke="rgba(245,245,247,.17)" stroke-width=".8"/>
+            <path d="M24 8 39 16.7v18.6L24 44 9 35.3V16.7Z" fill="none" style="stroke:var(--line-strong)" stroke-width=".8"/>
             <path d="M28 15h-8v4h8a3 3 0 0 1 0 6h-4a3 3 0 0 0-3 3v2h3v-2h4a6 6 0 0 0 0-12Z" fill="url(#brandGrad)"/>
           </svg>
           <div><strong>Solo Level</strong><span>A field ledger · setup</span></div>
@@ -3551,6 +3734,13 @@ p{line-height:1.5}
         </div>
         <div class="settings-section">
           <div class="settings-section-head"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>Appearance</div>
+          <div class="theme-mode-row">
+            <span class="field-label" id="themeModeLabel">Mode</span>
+            <div class="segmented" id="themeMode" role="group" aria-labelledby="themeModeLabel">
+              <button type="button" data-theme-mode="dark" class="active" aria-pressed="true">Dark</button>
+              <button type="button" data-theme-mode="light" aria-pressed="false">Light</button>
+            </div>
+          </div>
           <div class="accent-themes" id="accentThemes" role="group" aria-label="Accent theme"></div>
           <div class="accent-custom" id="accentCustomPanel" hidden>
             <div class="accent-custom-head"><label for="accentCustomHex">Custom hex color</label><span class="accent-custom-preview" id="accentCustomPreview" aria-hidden="true"></span></div>
@@ -4191,6 +4381,7 @@ const LOCAL_MODE_KEY = 'sololevel.local.mode.v1';
 const LOCAL_SWITCH_KEY = 'sololevel.local.switch.v1';
 const ACCENT_STORAGE_KEY = 'sololevel.accent.v1';
 const ACCENT_CUSTOM_KEY = 'sololevel.accent.custom.v1';
+const THEME_MODE_KEY = 'sololevel.mode.v1';
 const ACCENT_CUSTOM_DEFAULT = '#F97316';
 const ACCENT_CUSTOM_HINT = 'Enter a 6-digit hex code, like #14B8A6.';
 const ACCENT_CUSTOM_VARS = [
@@ -4207,6 +4398,7 @@ const ACCENT_THEMES = [
 ];
 let ACCENT_THEME = 'cyan';
 let CUSTOM_ACCENT = ACCENT_CUSTOM_DEFAULT;
+let THEME_MODE = 'dark';
 let LOCAL_MODE = false;
 let localSaveFailed = false;
 function normalizeAccentHex(value) {
@@ -4226,6 +4418,35 @@ function normalizeAccentTheme(value) {
 }
 function readAccentTheme() {
   try { return normalizeAccentTheme(localStorage.getItem(ACCENT_STORAGE_KEY)); } catch { return 'cyan'; }
+}
+function normalizeThemeMode(value) {
+  return String(value || '').trim().toLowerCase() === 'light' ? 'light' : 'dark';
+}
+function readThemeMode() {
+  try { return normalizeThemeMode(localStorage.getItem(THEME_MODE_KEY)); } catch { return 'dark'; }
+}
+function renderThemeModePicker() {
+  const host = $('#themeMode');
+  if (!host) return;
+  $$('[data-theme-mode]', host).forEach((button) => {
+    const active = button.dataset.themeMode === THEME_MODE;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+function updateThemeColorMeta() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME_MODE === 'light' ? '#F4F4F6' : '#09090B');
+}
+function applyThemeMode(value, { persist = false } = {}) {
+  THEME_MODE = normalizeThemeMode(value);
+  document.documentElement.dataset.mode = THEME_MODE;
+  updateThemeColorMeta();
+  if (isCustomAccent(ACCENT_THEME)) applyAccentTheme(ACCENT_THEME);
+  renderThemeModePicker();
+  if (persist) {
+    try { localStorage.setItem(THEME_MODE_KEY, THEME_MODE); } catch { /* noop */ }
+  }
 }
 function readCustomAccentColor() {
   try { return normalizeAccentHex(localStorage.getItem(ACCENT_CUSTOM_KEY)) || ACCENT_CUSTOM_DEFAULT; } catch { return ACCENT_CUSTOM_DEFAULT; }
@@ -4303,6 +4524,22 @@ function buildCustomAccentTokens(hex) {
     guard += 1;
   }
   const actionHover = hslToRgb(h, s, Math.max(0, actionL - 6));
+  if (document.documentElement.dataset.mode === 'light') {
+    const lightAlt = hslToRgb(h, workSat, Math.max(16, Math.min(38, actionL - 2)));
+    return {
+      '--accent': rgbToHex(r, g, b),
+      '--accent-rgb': base.join(','),
+      '--accent-fill-rgb': actionRgb.join(','),
+      '--accent-strong-rgb': actionRgb.join(','),
+      '--accent-alt': rgbToHex(...lightAlt),
+      '--accent-deep': rgbToHex(...deep),
+      '--accent-pale': rgbToHex(...actionRgb),
+      '--brass': rgbToHex(...actionRgb),
+      '--brass-strong': rgbToHex(...actionHover),
+      '--action': rgbToHex(...actionRgb),
+      '--action-hover': rgbToHex(...actionHover)
+    };
+  }
   return {
     '--accent': rgbToHex(r, g, b),
     '--accent-rgb': base.join(','),
@@ -4444,6 +4681,7 @@ function clearLocalData() {
     localStorage.removeItem(LOCAL_MODE_KEY);
     localStorage.removeItem(ACCENT_STORAGE_KEY);
     localStorage.removeItem(ACCENT_CUSTOM_KEY);
+    localStorage.removeItem(THEME_MODE_KEY);
     sessionStorage.removeItem(LOCAL_SWITCH_KEY);
   } catch { /* noop */ }
 }
@@ -6819,8 +7057,8 @@ function focusChartHTML(days) {
   for (let i = 0; i <= 4; i += 1) {
     const value = (niceMax / 4) * i;
     const gy = y(value);
-    grid += `<line x1="${left}" y1="${gy}" x2="${right}" y2="${gy}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`;
-    grid += `<text x="${left - 8}" y="${gy + 3}" text-anchor="end" fill="#A1A1AA" font-family="Inter,sans-serif" font-size="8">${value % 1 === 0 ? value : value.toFixed(1)}h</text>`;
+    grid += `<line x1="${left}" y1="${gy}" x2="${right}" y2="${gy}" style="stroke:var(--line)" stroke-width="1"/>`;
+    grid += `<text x="${left - 8}" y="${gy + 3}" text-anchor="end" style="fill:var(--muted-2)" font-family="Inter,sans-serif" font-size="8">${value % 1 === 0 ? value : value.toFixed(1)}h</text>`;
   }
   const bars = entries.map((entry, index) => {
     const x = left + index * slot + (slot - barW) / 2;
@@ -6847,7 +7085,7 @@ function focusChartHTML(days) {
     const index = Math.round((i / (labelCount - 1)) * (entries.length - 1));
     const entry = entries[index];
     const x = left + index * slot + slot / 2;
-    xLabels += `<text x="${x.toFixed(1)}" y="${bottom + 20}" text-anchor="middle" fill="#A1A1AA" font-family="Inter,sans-serif" font-size="8">${esc(formatDate(entry.key))}</text>`;
+    xLabels += `<text x="${x.toFixed(1)}" y="${bottom + 20}" text-anchor="middle" style="fill:var(--muted-2)" font-family="Inter,sans-serif" font-size="8">${esc(formatDate(entry.key))}</text>`;
   }
   return `<svg class="focus-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Focus hours and daily challenge completion for the last ${days} days">
     <defs><linearGradient id="chartBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent)" stop-opacity=".85"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity=".07"/></linearGradient><linearGradient id="chartLineGrad" x1="0" x2="1"><stop style="stop-color:var(--accent-alt)"/><stop offset="1" style="stop-color:var(--brass)"/></linearGradient></defs>
@@ -7627,6 +7865,7 @@ function toggleFocusTimer() {
 }
 function openSettingsModal() {
   $('#settingsName').value = state.profile.name;
+  renderThemeModePicker();
   renderAccentThemePicker();
   renderCloudSettings();
   openModal('settingsModal');
@@ -9212,6 +9451,11 @@ function setupEventListeners() {
   });
   $('#accentCustomApply').addEventListener('click', () => applyCustomAccentInput($('#accentCustomHex').value));
   $('#settingsForm').addEventListener('submit', saveSettings);
+  $('#themeMode').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-theme-mode]');
+    if (!button) return;
+    applyThemeMode(button.dataset.themeMode, { persist: true });
+  });
   $('#deleteProgressBtn').addEventListener('click', deleteProgressAndReset);
   $('#deleteAccountBtn').addEventListener('click', cloudDeleteAccount);
 
@@ -9299,6 +9543,7 @@ function handleDayRollover() {
 function init() {
   CUSTOM_ACCENT = readCustomAccentColor();
   applyAccentTheme(readAccentTheme());
+  applyThemeMode(readThemeMode());
   LOCAL_MODE = readLocalMode();
   purgeLegacyLocalData();
   state = loadState();
