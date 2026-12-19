@@ -23,13 +23,16 @@ service cloud.firestore {
        progress/{uid} and is never written here. */
     function validPublicProfile(data) {
       return data.keys().hasOnly([
-          'displayName', 'photoURL', 'friendCode', 'level', 'rankCode', 'rankLabel',
+          'displayName', 'photoURL', 'avatar', 'friendCode', 'level', 'rankCode', 'rankLabel',
           'xp', 'monthKey', 'monthXp', 'streak', 'weekMinutes', 'weekTasksDone', 'goalsCompleted', 'updatedAt',
           'achievements', 'passes', 'passCount', 'honors'
         ])
         && data.displayName is string && data.displayName.size() <= 40
         && data.photoURL is string && data.photoURL.size() <= 500
         && (data.photoURL == '' || data.photoURL.matches('^https://.*'))
+        && (!data.keys().hasAny(['avatar']) || (
+          data.avatar is string && data.avatar.size() <= 40 && data.avatar.matches('^[a-z0-9-]+$')
+        ))
         /* friendCode is retired: current builds no longer send it, but cached
            older builds still do. Accept either shape so profile publishes that
            feed the leaderboard never fail mid-rollout. The next full-overwrite
@@ -84,7 +87,7 @@ service cloud.firestore {
         && month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
         && request.resource.data.keys().hasOnly([
           'uid', 'month', 'monthXp', 'xp', 'level', 'displayName', 'updatedAt',
-          'photoURL', 'rankCode', 'rankLabel', 'achTitle', 'streak', 'passCount', 'honorMonth', 'honorPlace'
+          'photoURL', 'avatar', 'rankCode', 'rankLabel', 'achTitle', 'streak', 'passCount', 'honorMonth', 'honorPlace'
         ])
         && request.resource.data.uid == me()
         && request.resource.data.month == month
@@ -96,6 +99,10 @@ service cloud.firestore {
         && (!request.resource.data.keys().hasAny(['photoURL']) || (
           request.resource.data.photoURL is string && request.resource.data.photoURL.size() <= 500
           && (request.resource.data.photoURL == '' || request.resource.data.photoURL.matches('^https://.*'))
+        ))
+        && (!request.resource.data.keys().hasAny(['avatar']) || (
+          request.resource.data.avatar is string && request.resource.data.avatar.size() <= 40
+          && request.resource.data.avatar.matches('^[a-z0-9-]+$')
         ))
         && (!request.resource.data.keys().hasAny(['rankCode']) || (request.resource.data.rankCode is string && request.resource.data.rankCode.size() <= 4))
         && (!request.resource.data.keys().hasAny(['rankLabel']) || (request.resource.data.rankLabel is string && request.resource.data.rankLabel.size() <= 24))

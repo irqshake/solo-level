@@ -311,12 +311,14 @@ async function bootFirebase() {
           ? [{ month: String(src.honorMonth), place: Number(src.honorPlace) }]
           : [];
         const achTitle = String(src.achTitle || '').slice(0, 48);
+        const rawAvatar = String(src.avatar || '');
         return {
           uid,
           id: uid,
           __summary: true,
           displayName: String(src.displayName || 'Hunter').slice(0, 40),
           photoURL: /^https:\/\//i.test(String(src.photoURL || '')) ? String(src.photoURL).slice(0, 500) : '',
+          avatar: /^[a-z0-9-]{1,40}$/.test(rawAvatar) ? rawAvatar : 'hunter',
           level: Math.max(1, Math.round(Number(src.level) || 1)),
           rankCode: String(src.rankCode || 'F').slice(0, 4),
           rankLabel: String(src.rankLabel || 'F-Rank').slice(0, 24),
@@ -374,6 +376,8 @@ async function bootFirebase() {
           throw Object.assign(new Error('You are not signed in.'), { code: 'auth/not-signed-in' });
         }
         const photo = String(standing.photoURL || '');
+        const rawAvatar = String(standing.avatar || '');
+        const avatar = /^[a-z0-9-]{1,40}$/.test(rawAvatar) ? rawAvatar : 'hunter';
         const honorMonth = /^\d{4}-\d{2}$/.test(String(standing.honorMonth || '')) ? String(standing.honorMonth) : '';
         const honorPlace = [1, 2, 3].includes(Number(standing.honorPlace)) ? Number(standing.honorPlace) : 0;
         await dbSdk.setDoc(docPath(`monthlyStandings/${safeMonth}/entries/${uid}`), {
@@ -384,6 +388,7 @@ async function bootFirebase() {
           level: Math.max(1, Math.round(Number(standing.level) || 1)),
           displayName: String(standing.displayName || 'Hunter').slice(0, 40),
           photoURL: /^https:\/\//i.test(photo) ? photo.slice(0, 500) : '',
+          avatar,
           rankCode: String(standing.rankCode || 'F').slice(0, 4),
           rankLabel: String(standing.rankLabel || 'F-Rank').slice(0, 24),
           achTitle: String(standing.achTitle || '').slice(0, 48),

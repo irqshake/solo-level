@@ -2924,6 +2924,8 @@ p{line-height:1.5}
 .lb-rank-2{color:#E4E4E7;border-color:rgba(228,228,231,.32);background:rgba(228,228,231,.07)}
 .lb-rank-3{color:#FDBA74;border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.1)}
 .lb-row .cloud-avatar{width:38px;height:38px;font-size:13px}
+.lb-row .avatar-emblem{width:38px;height:38px}
+.lb-row .avatar-emblem .ico{width:16px;height:16px}
 .lb-main{min-width:0;display:flex;flex-direction:column;gap:4px}
 .lb-name{display:flex;align-items:center;gap:7px;min-width:0;font-size:14px;font-weight:600;color:var(--text)}
 .lb-name em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2956,6 +2958,8 @@ p{line-height:1.5}
   .lb-row{grid-template-columns:38px 36px minmax(0,1fr) 14px;gap:10px;padding:11px 12px}
   .lb-rank{width:36px;height:36px;font-size:12px}
   .lb-row .cloud-avatar{width:34px;height:34px}
+  .lb-row .avatar-emblem{width:34px;height:34px}
+  .lb-row .avatar-emblem .ico{width:14px;height:14px}
   .lb-go{grid-column:4;grid-row:1}
   .lb-stats{grid-column:1/-1;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--line-soft)}
   .lb-stats > span{align-items:flex-start;min-width:0;flex:1}
@@ -2964,6 +2968,8 @@ p{line-height:1.5}
 .profile-body{display:flex;flex-direction:column;gap:16px}
 .profile-hero{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-deep)}
 .profile-hero .cloud-avatar{width:52px;height:52px;font-size:17px}
+.profile-hero .avatar-emblem{width:52px;height:52px}
+.profile-hero .avatar-emblem .ico{width:23px;height:23px}
 .profile-hero-copy{min-width:0;flex:1}
 .profile-hero-copy strong{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-hero-copy span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
@@ -6268,6 +6274,13 @@ function avatarUnlocked(avatar, metrics = achievementStats().metrics) {
   if (avatar.source === 'achievement' && typeof avatar.check === 'function') return Boolean(avatar.check(metrics || {}));
   return true;
 }
+function equippedAvatar(metrics = achievementStats().metrics) {
+  const selected = avatarByKey(state.profile.avatar);
+  return avatarUnlocked(selected, metrics) ? selected : AVATARS[0];
+}
+function equippedAvatarKey(metrics = achievementStats().metrics) {
+  return equippedAvatar(metrics).key;
+}
 function avatarEmblemHTML(key, sizeClass = '') {
   const avatar = avatarByKey(key);
   return `<span class="avatar-emblem tone-${esc(avatar.tone || 'indigo')}${sizeClass ? ` ${sizeClass}` : ''}" aria-hidden="true">${icon(avatar.icon || 'user')}</span>`;
@@ -6278,8 +6291,7 @@ function renderAvatarPanel() {
   if (!grid && !current) return;
   const metrics = achievementStats().metrics || {};
   const unlocked = AVATARS.filter((avatar) => avatarUnlocked(avatar, metrics));
-  const selected = avatarByKey(state.profile.avatar);
-  const active = avatarUnlocked(selected, metrics) ? selected : AVATARS[0];
+  const active = equippedAvatar(metrics);
   const count = $('#avatarUnlockCount');
   if (count) count.textContent = `${unlocked.length} / ${AVATARS.length} unlocked`;
   if (current) {
@@ -7068,7 +7080,7 @@ function renderShell() {
   }
   $('#navName').textContent = state.profile.name;
   const navAvatar = $('#navAvatar');
-  if (navAvatar) navAvatar.innerHTML = avatarEmblemHTML(state.profile.avatar, 'is-sm');
+  if (navAvatar) navAvatar.innerHTML = avatarEmblemHTML(equippedAvatarKey(), 'is-sm');
   $('#navRank').textContent = rank.code;
   $('#navLevel').textContent = `LEVEL ${String(level.level).padStart(2, '0')} · ${rank.label.toUpperCase()}`;
   $('#navXpFill').style.width = `${level.pct}%`;
@@ -8719,6 +8731,7 @@ function buildPublicProfile() {
   return {
     displayName: String(state.profile.name || googleName || 'Hunter').slice(0, 40),
     photoURL: /^https:\/\//i.test(photo) ? photo.slice(0, 500) : '',
+    avatar: cleanAvatarKey(equippedAvatarKey()),
     level: clamp(Math.round(level.level) || 1, 1, 100000),
     rankCode: String(rank.code || 'F').slice(0, 4),
     rankLabel: String(rank.label || 'F-Rank').slice(0, 24),
@@ -8741,7 +8754,7 @@ function publicProfileSignature(p) {
   const items = Array.isArray(ach.items) ? ach.items.map((item) => `${item.title}:${item.icon}`).join(',') : '';
   const passes = Array.isArray(p.passes) ? p.passes.map((entry) => `${entry.month}:${entry.passLevel}:${entry.mastered ? 1 : 0}`).join(',') : '';
   const honors = Array.isArray(p.honors) ? p.honors.map((entry) => `${entry.month}:${entry.place}`).join(',') : '';
-  return [p.displayName, p.photoURL, p.level, p.rankCode, p.xp, p.streak, p.weekMinutes, p.weekTasksDone, p.goalsCompleted,
+  return [p.displayName, p.photoURL, p.avatar, p.level, p.rankCode, p.xp, p.streak, p.weekMinutes, p.weekTasksDone, p.goalsCompleted,
     ach.earned, ach.total, ach.title, items, passes, p.passCount, honors, p.monthKey, p.monthXp].join('|');
 }
 async function cloudPublishProfile() {
@@ -8761,6 +8774,7 @@ async function cloudPublishProfile() {
           level: profile.level,
           displayName: profile.displayName,
           photoURL: profile.photoURL,
+          avatar: profile.avatar,
           rankCode: profile.rankCode,
           rankLabel: profile.rankLabel,
           achTitle: profile.achievements ? profile.achievements.title : '',
@@ -9255,6 +9269,10 @@ function cleanProfileIcon(raw) {
   const value = String(raw || '');
   return /^[a-z0-9-]{1,24}$/.test(value) ? value : 'spark';
 }
+function cleanAvatarKey(raw) {
+  const value = String(raw || '');
+  return AVATARS.some((avatar) => avatar.key === value) ? value : 'hunter';
+}
 function normalizePublicProfile(uidNow, raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const rankCode = (String(src.rankCode || 'F').toUpperCase().replace(/[^A-Z]/g, '') || 'F').slice(0, 2);
@@ -9284,10 +9302,13 @@ function normalizePublicProfile(uidNow, raw) {
     };
   }).filter(Boolean).sort((a, b) => String(a.month).localeCompare(String(b.month)));
   const passCount = clamp(Math.round(Number(src.passCount) || passes.length || 0), 0, 120);
+  const uidValue = String(uidNow || src.uid || '');
+  const ownAvatar = CLOUD.user && CLOUD.user.uid === uidValue && state && state.profile ? equippedAvatarKey() : '';
   return {
-    uid: String(uidNow || src.uid || ''),
+    uid: uidValue,
     displayName: String(src.displayName || 'Hunter').slice(0, 40),
     photoURL: typeof src.photoURL === 'string' && /^https:\/\//i.test(src.photoURL) ? src.photoURL.slice(0, 500) : '',
+    avatar: cleanAvatarKey(ownAvatar || src.avatar),
     level: Math.max(1, Math.round(Number(src.level) || 1)),
     rankCode,
     rankLabel,
@@ -9340,7 +9361,7 @@ function leaderboardRowHTML(entry, rank, mode = 'all') {
       <span><b>${esc(String(entry.streak))}d</b><small>Streak</small></span>`;
   return `<button class="${classes.join(' ')}" type="button" data-action="profile-open" data-uid="${esc(entry.uid)}" aria-label="Inspect ${esc(entry.displayName)}’s profile, ${monthly ? 'monthly ' : ''}rank ${rank > 0 ? rank : 'unranked'}">
     <span class="lb-rank${rankClass}" aria-hidden="true">${esc(rankText)}</span>
-    ${cloudAvatarHTML(entry.displayName, entry.photoURL)}
+    ${avatarEmblemHTML(entry.avatar)}
     <span class="lb-main">
       <span class="lb-name"><em>${esc(entry.displayName)}</em>${isMe ? '<span class="badge cyan">You</span>' : ''}</span>
       <span class="lb-meta"><span class="lb-meta-text">${esc(entry.rankLabel)}${entry.achievements.total ? ` · ${esc(entry.achievements.title)}` : ''}</span>${monthlyHonorChip(primaryHonor)}</span>
@@ -9592,7 +9613,7 @@ function renderProfileModal(uidNow, raw) {
     : '<p class="profile-empty">No monthly passes collected yet.</p>';
   body.innerHTML = `
     <div class="profile-hero">
-      ${cloudAvatarHTML(p.displayName, p.photoURL)}
+      ${avatarEmblemHTML(p.avatar)}
       <div class="profile-hero-copy"><strong>${esc(p.displayName)}</strong><span>${esc(p.rankLabel)} · Level ${p.level}</span></div>
       ${isMe ? '<span class="badge cyan">You</span>' : ''}
     </div>
