@@ -3,7 +3,7 @@
    and caches the app shell so the page still opens (and can continue in local
    mode) when there is no internet. */
 const FOCUS_TAG = 'sololevel-focus-timer';
-const SHELL_CACHE = 'sololevel-shell-v4';
+const SHELL_CACHE = 'sololevel-shell-v6';
 const SHELL_PREFIX = 'sololevel-';
 const SHELL_ASSETS = [
   './',

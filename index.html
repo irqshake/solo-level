@@ -2602,53 +2602,79 @@ p{line-height:1.5}
 .loot-shelf-empty{font-size:11.5px;color:var(--muted);line-height:1.5}
 
 /* ---- avatar selector ---- */
-.avatar-card{margin-top:16px;padding:26px}
-.avatar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line-soft)}
+.avatar-card{position:relative;overflow:hidden;margin-top:16px;padding:26px}
+.avatar-card::before{content:"";position:absolute;left:-12%;top:-120px;width:420px;height:260px;background:radial-gradient(ellipse,rgba(var(--accent-rgb),.12),transparent 68%);pointer-events:none}
+.avatar-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line-soft)}
 .avatar-head .eyebrow{display:block;margin-bottom:8px;color:var(--brass)}
-.avatar-head h3{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.avatar-head h3{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
 .avatar-head p{font-size:12.5px;color:var(--muted);margin-top:7px;max-width:620px;line-height:1.55}
-.avatar-count{flex:none;font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--brass);border:1px solid rgba(var(--accent-rgb),.34);border-radius:999px;padding:4px 8px;white-space:nowrap}
-.avatar-current{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.08),rgba(255,255,255,.012))}
-.avatar-current-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
-.avatar-current-copy .eyebrow{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
-.avatar-current-copy strong{font-size:15px;font-weight:600;color:var(--text)}
-.avatar-current-copy span{font-size:11.5px;color:var(--muted);line-height:1.45}
-.avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
-.avatar-option{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.012);text-align:center;color:var(--text-dim);transition:border-color 150ms ease,background 150ms ease,transform 150ms ease,opacity 150ms ease}
-.avatar-option:hover:not(:disabled){border-color:var(--line);transform:translateY(-1px);background:rgba(255,255,255,.03)}
-.avatar-option.is-selected{border-color:rgba(var(--accent-rgb),.5);background:linear-gradient(180deg,rgba(var(--accent-rgb),.12),rgba(var(--accent-rgb),.03));box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.12)}
-.avatar-option.is-locked{opacity:.62;cursor:not-allowed}
-.avatar-option.is-locked:hover{transform:none;border-color:var(--line-soft);background:rgba(255,255,255,.012)}
-.avatar-option-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
-.avatar-option-copy strong{font-size:12px;font-weight:600;color:var(--text);line-height:1.25}
+.avatar-count{flex:none;font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--brass);border:1px solid rgba(var(--accent-rgb),.34);border-radius:999px;padding:4px 9px;white-space:nowrap;background:rgba(var(--accent-rgb),.06)}
+.avatar-current{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;margin-top:18px;padding:16px 18px;border:1px solid rgba(var(--accent-rgb),.32);border-radius:14px;background:linear-gradient(115deg,rgba(var(--accent-rgb),.14),rgba(255,255,255,.015) 56%,rgba(var(--accent-rgb),.05))}
+.avatar-current::after{content:"";position:absolute;right:-26px;top:-48px;width:170px;height:170px;border-radius:50%;border:1px solid rgba(var(--accent-rgb),.12);box-shadow:0 0 0 18px rgba(var(--accent-rgb),.035),0 0 0 40px rgba(var(--accent-rgb),.018);pointer-events:none}
+.avatar-current .avatar-emblem.is-lg{width:78px;height:78px;border-width:2.5px}
+.avatar-current-copy{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.avatar-current-copy .eyebrow{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass)}
+.avatar-current-copy strong{font-family:var(--serif);font-size:20px;font-weight:500;letter-spacing:-.01em;color:var(--text);line-height:1.15}
+.avatar-current-copy span{font-size:11.5px;color:var(--muted);line-height:1.5}
+.avatar-grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-top:16px}
+.avatar-option{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px 13px;border:1px solid var(--line-soft);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.024),rgba(255,255,255,.006));text-align:center;color:var(--text-dim);transition:border-color 160ms ease,background 160ms ease,transform 160ms ease,opacity 160ms ease,box-shadow 160ms ease}
+.avatar-option::before{content:"";position:absolute;inset:0 0 auto;height:86px;background:radial-gradient(ellipse at 50% 0%,rgba(var(--accent-rgb),.13),transparent 72%);opacity:0;transition:opacity 160ms ease;pointer-events:none}
+.avatar-option:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.38);transform:translateY(-2px);background:rgba(255,255,255,.035);box-shadow:0 12px 26px rgba(0,0,0,.2)}
+.avatar-option:hover:not(:disabled)::before{opacity:1}
+.avatar-option.is-selected{border-color:rgba(var(--accent-rgb),.6);background:linear-gradient(180deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.035));box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.16),0 12px 30px rgba(var(--accent-rgb),.14)}
+.avatar-option.is-selected::before{opacity:1}
+.avatar-option.is-locked{opacity:.68;cursor:not-allowed;filter:saturate(.7)}
+.avatar-option.is-locked:hover{transform:none;border-color:var(--line-soft);background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.004));box-shadow:none}
+.avatar-option .avatar-emblem{width:68px;height:68px;margin-top:2px}
+.avatar-option-copy{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.avatar-option-copy strong{font-family:var(--serif);font-size:14.5px;font-weight:500;color:var(--text);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .avatar-option-copy span{font-size:9.5px;color:var(--muted-2);line-height:1.35}
 .avatar-option.is-selected .avatar-option-copy span{color:var(--brass)}
 .avatar-option.is-locked .avatar-option-copy span{color:var(--muted)}
-.avatar-lock-tag,.avatar-check-tag{position:absolute;top:8px;right:8px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--panel)}
+.avatar-lock-tag,.avatar-check-tag{position:absolute;z-index:2;top:9px;right:9px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .avatar-lock-tag{color:var(--muted)}
-.avatar-check-tag{border-color:rgba(var(--accent-rgb),.4);background:rgba(var(--accent-rgb),.16);color:var(--brass)}
-.avatar-lock-tag .ico,.avatar-check-tag .ico{width:10px;height:10px}
-.avatar-emblem{--av:#818CF8;--av-rgb:129,140,248;position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(var(--av-rgb),.45);background:radial-gradient(circle at 50% 32%,rgba(var(--av-rgb),.24),rgba(var(--av-rgb),.05) 70%);color:var(--av);box-shadow:inset 0 0 18px rgba(var(--av-rgb),.1)}
-.avatar-emblem::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(var(--av-rgb),.24)}
+.avatar-check-tag{border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.2);color:var(--brass)}
+.avatar-lock-tag .ico,.avatar-check-tag .ico{width:11px;height:11px}
+.avatar-emblem{--av:#818CF8;--av-rgb:129,140,248;--av-bright:#E0E7FF;--av-deep:#312E81;--av-line:var(--av-bright);position:relative;isolation:isolate;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(var(--av-rgb),.62);background:repeating-conic-gradient(from 0deg,rgba(var(--av-rgb),.22) 0 1deg,transparent 1deg 30deg),radial-gradient(circle at 50% 36%,rgba(var(--av-rgb),.32),rgba(var(--av-rgb),.09) 58%,rgba(8,8,12,.48) 100%);color:var(--av);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 0 18px rgba(var(--av-rgb),.24),0 4px 14px rgba(var(--av-rgb),.2);overflow:hidden}
+.avatar-emblem::before{content:"";position:absolute;inset:3px;border-radius:50%;border:1px solid rgba(var(--av-rgb),.42);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12);pointer-events:none;z-index:0}
+.avatar-emblem::after{content:"";position:absolute;inset:1px;border-radius:50%;background:linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.04) 36%,transparent 60%);pointer-events:none;z-index:2}
+.avatar-emblem.source-achievement{border-color:rgba(var(--av-rgb),.72)}
+.avatar-emblem.source-loot{border-color:rgba(var(--av-rgb),.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 0 18px rgba(var(--av-rgb),.34),0 0 20px rgba(var(--av-rgb),.3)}
+.avatar-emblem.source-loot::before{border-style:dashed;border-color:rgba(var(--av-rgb),.65)}
 .avatar-emblem .ico{width:20px;height:20px;position:relative;z-index:1}
-.avatar-emblem.tone-amber{--av:#F59E0B;--av-rgb:245,158,11}
-.avatar-emblem.tone-red{--av:#F87171;--av-rgb:248,113,113}
-.avatar-emblem.tone-orange{--av:#FB923C;--av-rgb:251,146,60}
-.avatar-emblem.tone-green{--av:#34D399;--av-rgb:52,211,153}
-.avatar-emblem.tone-violet{--av:#A78BFA;--av-rgb:167,139,250}
-.avatar-emblem.tone-cyan{--av:#38BDF8;--av-rgb:56,189,248}
-.avatar-emblem.tone-gold{--av:#FBBF24;--av-rgb:251,191,36}
-.avatar-emblem.tone-indigo{--av:#818CF8;--av-rgb:129,140,248}
+.avatar-emblem.tone-amber{--av:#F59E0B;--av-rgb:245,158,11;--av-bright:#FDE68A;--av-deep:#78350F}
+.avatar-emblem.tone-red{--av:#F87171;--av-rgb:248,113,113;--av-bright:#FECACA;--av-deep:#7F1D1D}
+.avatar-emblem.tone-orange{--av:#FB923C;--av-rgb:251,146,60;--av-bright:#FED7AA;--av-deep:#7C2D12}
+.avatar-emblem.tone-green{--av:#34D399;--av-rgb:52,211,153;--av-bright:#A7F3D0;--av-deep:#064E3B}
+.avatar-emblem.tone-violet{--av:#A78BFA;--av-rgb:167,139,250;--av-bright:#DDD6FE;--av-deep:#4C1D95}
+.avatar-emblem.tone-cyan{--av:#38BDF8;--av-rgb:56,189,248;--av-bright:#BAE6FD;--av-deep:#0C4A6E}
+.avatar-emblem.tone-gold{--av:#FBBF24;--av-rgb:251,191,36;--av-bright:#FEF3C7;--av-deep:#78350F}
+.avatar-emblem.tone-indigo{--av:#818CF8;--av-rgb:129,140,248;--av-bright:#E0E7FF;--av-deep:#312E81}
 .avatar-emblem.is-lg{width:64px;height:64px}
-.avatar-emblem.is-lg .ico{width:28px;height:28px}
-.avatar-emblem.is-sm{width:28px;height:28px}
-.avatar-emblem.is-sm .ico{width:13px;height:13px}
-.avatar-emblem.is-sm::before{inset:3px}
-.avatar-option.is-locked .avatar-emblem{filter:grayscale(.6);opacity:.82}
+.avatar-emblem.is-sm{width:28px;height:28px;border-width:1.5px}
+.avatar-emblem.is-sm::before{inset:2px}
+.avatar-art{position:relative;z-index:1;width:80%;height:80%;display:block;overflow:visible;filter:drop-shadow(0 0 3px rgba(var(--av-rgb),.35))}
+.avatar-emblem.is-sm .avatar-art{width:84%;height:84%}
+.avatar-art .a-line{fill:none;stroke:var(--av-line);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.avatar-art .a-line-soft{fill:none;stroke:var(--av-line);stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.avatar-art .a-facet{fill:var(--av);fill-opacity:.17;stroke:var(--av-line);stroke-width:1.25;stroke-linejoin:round}
+.avatar-art .a-facet-strong{fill:var(--av);fill-opacity:.34;stroke:var(--av-line);stroke-width:1.5;stroke-linejoin:round}
+.avatar-art .a-dot{fill:var(--av-line);stroke:none}
+.avatar-emblem.is-sm .avatar-art .a-line{stroke-width:2.2}
+.avatar-emblem.is-sm .avatar-art .a-line-soft{stroke-width:1.4;opacity:.72}
+.avatar-emblem.is-sm .avatar-art .a-facet,.avatar-emblem.is-sm .avatar-art .a-facet-strong{stroke-width:1.8}
+.avatar-option.is-locked .avatar-emblem{filter:grayscale(.75);opacity:.72;box-shadow:none}
+@media (prefers-reduced-motion:no-preference){
+  .avatar-emblem.source-loot::after{animation:avatarSheen 4.5s ease-in-out infinite}
+  @keyframes avatarSheen{0%,100%{opacity:.62}50%{opacity:1}}
+}
 @media (max-width:680px){
   .avatar-card{padding:18px}
   .avatar-head{flex-direction:column;gap:12px}
-  .avatar-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+  .avatar-current{padding:14px}
+  .avatar-current .avatar-emblem.is-lg{width:66px;height:66px}
+  .avatar-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+  .avatar-option .avatar-emblem{width:60px;height:60px}
 }
 
 /* ---- vault ---- */
@@ -3245,6 +3271,10 @@ p{line-height:1.5}
 :root[data-mode="light"] .avatar-option.is-selected,
 :root[data-mode="light"] .avatar-current{background:linear-gradient(180deg,rgba(var(--accent-rgb),.12),rgba(24,24,27,.02))}
 :root[data-mode="light"] .avatar-option:hover:not(:disabled){background:rgba(24,24,27,.045)}
+:root[data-mode="light"] .avatar-emblem{--av-line:var(--av);background:repeating-conic-gradient(from 0deg,rgba(var(--av-rgb),.17) 0 1deg,transparent 1deg 30deg),radial-gradient(circle at 50% 36%,rgba(var(--av-rgb),.22),rgba(var(--av-rgb),.05) 60%,rgba(24,24,27,.05) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 16px rgba(var(--av-rgb),.16),0 4px 12px rgba(var(--av-rgb),.16)}
+:root[data-mode="light"] .avatar-art{filter:none}
+:root[data-mode="light"] .avatar-art .a-facet{fill-opacity:.14}
+:root[data-mode="light"] .avatar-art .a-facet-strong{fill-opacity:.26}
 :root[data-mode="light"] .avatar-emblem.tone-amber,
 :root[data-mode="light"] .avatar-emblem.tone-gold{--av:#B45309}
 :root[data-mode="light"] .avatar-emblem.tone-red{--av:#DC2626}
@@ -3639,9 +3669,9 @@ p{line-height:1.5}
         <div class="card avatar-card" id="avatarCard">
           <div class="avatar-head">
             <div>
-              <span class="eyebrow">Hunter emblem</span>
-              <h3>Avatar</h3>
-              <p>Pick the emblem shown beside your name. Some unlock through achievements; others drop from loot caches.</p>
+              <span class="eyebrow">Beast crests</span>
+              <h3>Hunter Avatar</h3>
+              <p>Choose the creature crest shown beside your name. Starter beasts are ready now; rare creatures awaken through achievements or drop from loot caches.</p>
             </div>
             <span class="avatar-count" id="avatarUnlockCount"></span>
           </div>
@@ -4059,21 +4089,102 @@ const LOOT_BADGES = [
   { key: 'banner-ash', label: 'Banner of Ash', icon: 'flag' },
   { key: 'long-watch', label: 'The Long Watch', icon: 'clock' }
 ];
-/* Profile avatars. Starter emblems are always available, achievement ones
-   unlock from lifetime stats, and loot ones only drop from loot caches. */
+/* Profile avatars. Starter crests are always available, achievement ones
+   unlock from lifetime stats, and loot ones only drop from loot caches.
+   Keys stay stable so existing saves and public profiles keep working. */
 const AVATARS = [
-  { key: 'hunter', label: 'Stray Hunter', icon: 'user', tone: 'indigo', source: 'starter', detail: 'Where every ledger begins.' },
-  { key: 'initiate', label: 'Initiate', icon: 'spark', tone: 'amber', source: 'starter', detail: 'A small spark kept alive by showing up.' },
-  { key: 'first-blood', label: 'First Blood', icon: 'bolt', tone: 'red', source: 'achievement', requirement: 'First focus session', detail: 'For the first honest focus session logged.', check: (m) => m.sessionCount >= 1 },
-  { key: 'chainkeeper', label: 'Chainkeeper', icon: 'flame', tone: 'orange', source: 'achievement', requirement: '7-day streak', detail: 'For seven days kept without breaking the chain.', check: (m) => m.bestStreak >= 7 },
-  { key: 'warforged', label: 'Warforged', icon: 'target', tone: 'green', source: 'achievement', requirement: '25 tasks cleared', detail: 'For twenty-five tasks completed.', check: (m) => m.completedTasks >= 25 },
-  { key: 'trophy-born', label: 'Trophy Born', icon: 'trophy', tone: 'gold', source: 'achievement', requirement: 'Complete an objective', detail: 'For finishing a first objective.', check: (m) => m.completedGoals >= 1 },
-  { key: 'aegis', label: 'Aegis', icon: 'shield', tone: 'violet', source: 'achievement', requirement: 'Bank both shields', detail: 'For banking both chain shields.', check: (m) => m.shields >= MAX_SHIELDS },
-  { key: 'relic-seeker', label: 'Relic Seeker', icon: 'oracle', tone: 'cyan', source: 'achievement', requirement: 'Find a Mystery relic', detail: 'For pulling a relic from the weekly cache.', check: (m) => m.relics >= 1 },
-  { key: 'cache-wraith', label: 'Cache Wraith', icon: 'hourglass', tone: 'violet', source: 'loot', detail: 'A rare drop pulled from a loot cache.' },
-  { key: 'eclipse-seer', label: 'Eclipse Seer', icon: 'brain', tone: 'cyan', source: 'loot', detail: 'A rare drop pulled from a loot cache.' },
-  { key: 'ashen-crown', label: 'Ashen Crown', icon: 'crown', tone: 'gold', source: 'loot', detail: 'A rare drop pulled from a loot cache.' }
+  { key: 'hunter', label: 'Lionheart', art: 'lion', icon: 'crown', tone: 'gold', source: 'starter', detail: 'A lion’s pride begins with one small roar.' },
+  { key: 'initiate', label: 'Honeyguard', art: 'bear', icon: 'shield', tone: 'amber', source: 'starter', detail: 'A steady bear that grows stronger every day.' },
+  { key: 'first-blood', label: 'Ember Lion', art: 'lion', icon: 'flame', tone: 'red', source: 'achievement', requirement: 'First focus session', detail: 'A blazing lion earned from your first honest focus session.', check: (m) => m.sessionCount >= 1 },
+  { key: 'chainkeeper', label: 'Flame Dragon', art: 'dragon', icon: 'flame', tone: 'orange', source: 'achievement', requirement: '7-day streak', detail: 'A dragon forged by seven days of unbroken chain.', check: (m) => m.bestStreak >= 7 },
+  { key: 'warforged', label: 'Thunder Hammer', art: 'hammer', icon: 'bolt', tone: 'cyan', source: 'achievement', requirement: '25 tasks cleared', detail: 'A storm-forged hammer for twenty-five completed tasks.', check: (m) => m.completedTasks >= 25 },
+  { key: 'trophy-born', label: 'Crown Bear', art: 'bear', crown: true, icon: 'trophy', tone: 'gold', source: 'achievement', requirement: 'Complete an objective', detail: 'A crowned bear for finishing your first objective.', check: (m) => m.completedGoals >= 1 },
+  { key: 'aegis', label: 'Aegis Tortoise', art: 'turtle', icon: 'shield', tone: 'green', source: 'achievement', requirement: 'Bank both shields', detail: 'An unbreakable shell earned by banking both chain shields.', check: (m) => m.shields >= MAX_SHIELDS },
+  { key: 'relic-seeker', label: 'Rune Dragon', art: 'dragon', icon: 'oracle', tone: 'violet', source: 'achievement', requirement: 'Find a Mystery relic', detail: 'A rune-scarred dragon drawn to hidden relics.', check: (m) => m.relics >= 1 },
+  { key: 'cache-wraith', label: 'Shadow Wolf', art: 'wolf', icon: 'target', tone: 'indigo', source: 'loot', detail: 'A rare shadow beast pulled from a loot cache.' },
+  { key: 'eclipse-seer', label: 'Eclipse Phoenix', art: 'phoenix', icon: 'spark', tone: 'violet', source: 'loot', detail: 'A rare eclipse beast pulled from a loot cache.' },
+  { key: 'ashen-crown', label: 'Ashen Dragon', art: 'dragon', crown: true, icon: 'crown', tone: 'gold', source: 'loot', detail: 'A crowned ashen beast pulled from a loot cache.' }
 ];
+const AVATAR_ART = {
+  lion: `<svg class="avatar-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path class="a-facet" d="M32 4 L39 10 L47 7 L48 16 L57 20 L53 29 L59 37 L50 42 L49 52 L40 50 L36 59 L32 53 L28 59 L24 50 L15 52 L14 42 L5 37 L11 29 L7 20 L16 16 L17 7 L25 10 Z"/>
+    <path class="a-facet-strong" d="M32 11 L37 15 L43 14 L45 21 L51 25 L48 32 L52 37 L45 40 L43 47 L37 46 L34 52 L32 49 L30 52 L27 46 L21 47 L19 40 L12 37 L16 32 L13 25 L19 21 L21 14 L27 15 Z"/>
+    <path class="a-line-soft" d="M32 4 V11M47 7 L43 14M57 20 L51 25M59 37 L52 37M49 52 L43 47M36 59 L34 52M28 59 L30 52M15 52 L21 47M5 37 L12 37M7 20 L13 25M17 7 L21 14M25 10 L27 15"/>
+    <path class="a-facet" d="M32 18 L41 25 L39 38 L32 48 L25 38 L23 25 Z"/>
+    <path class="a-line" d="M32 18 V28M32 28 L36 34 L32 38 L28 34 Z"/>
+    <path class="a-line-soft" d="M24 39 L19 41M40 39 L45 41M30 42 L25 46M34 42 L39 46M23 31 L28 33M41 31 L36 33"/>
+    <path class="a-line" d="M19 22 L20 13 L27 17 ZM45 22 L44 13 L37 17 Z"/>
+    <circle class="a-dot" cx="26" cy="32" r="1.3"/><circle class="a-dot" cx="38" cy="32" r="1.3"/>
+    <circle class="a-dot" cx="32" cy="4" r="1" opacity=".7"/><circle class="a-dot" cx="57" cy="20" r="1" opacity=".7"/><circle class="a-dot" cx="59" cy="37" r="1" opacity=".7"/><circle class="a-dot" cx="49" cy="52" r="1" opacity=".7"/><circle class="a-dot" cx="15" cy="52" r="1" opacity=".7"/><circle class="a-dot" cx="5" cy="37" r="1" opacity=".7"/>
+  </svg>`,
+  bear: `<svg class="avatar-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path class="a-facet" d="M15 23 L14 10 L26 16 ZM49 23 L50 10 L38 16 Z"/>
+    <path class="a-line-soft" d="M18 20 L18 14 L23 17 ZM46 20 L46 14 L41 17 Z"/>
+    <path class="a-facet-strong" d="M14 30 L18 20 L25 17 L32 15 L39 17 L46 20 L50 30 L48 43 L41 51 L32 57 L23 51 L16 43 Z"/>
+    <path class="a-line-soft" d="M32 15 V28M25 17 L28 28M39 17 L36 28M14 30 L28 28M50 30 L36 28M32 57 V46M23 51 L28 45M41 51 L36 45"/>
+    <path class="a-facet" d="M32 34 L40 38 L37 46 L32 50 L27 46 L24 38 Z"/>
+    <path class="a-line" d="M29 38 L35 38 L32 42 ZM32 42 V46M28 46 L32 48 L36 46"/>
+    <path class="a-dot" d="M23 31 L28 32 L25 35 ZM41 31 L36 32 L39 35 Z"/>
+  </svg>`,
+  dragon: `<svg class="avatar-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path class="a-facet" d="M15 21 L9 4 L23 15 ZM49 21 L55 4 L41 15 Z"/>
+    <path class="a-facet-strong" d="M32 8 L39 14 L47 13 L51 21 L58 25 L52 32 L55 41 L45 40 L41 49 L36 45 L32 56 L28 45 L23 49 L19 40 L9 41 L12 32 L6 25 L13 21 L17 13 L25 14 Z"/>
+    <path class="a-line-soft" d="M32 8 V17M39 14 L35 22M25 14 L29 22M47 13 L44 21M17 13 L20 21M58 25 L51 28M6 25 L13 28M55 41 L47 39M9 41 L17 39"/>
+    <path class="a-facet" d="M18 27 L29 30 L25 36 L17 33 ZM46 27 L35 30 L39 36 L47 33 Z"/>
+    <path class="a-facet-strong" d="M24 37 L32 33 L40 37 L37 45 L32 52 L27 45 Z"/>
+    <path class="a-line" d="M32 16 L35 22 L32 27 L29 22 ZM27 45 L32 48 L37 45"/>
+    <path class="a-line-soft" d="M24 42 L12 45 L6 52M40 42 L52 45 L58 52"/>
+    <circle class="a-dot" cx="23" cy="31.5" r="1.4"/><circle class="a-dot" cx="41" cy="31.5" r="1.4"/>
+    <circle class="a-dot" cx="29" cy="41" r="1.1"/><circle class="a-dot" cx="35" cy="41" r="1.1"/>
+    <circle class="a-dot" cx="9" cy="4" r="1" opacity=".7"/><circle class="a-dot" cx="55" cy="4" r="1" opacity=".7"/>
+  </svg>`,
+  hammer: `<svg class="avatar-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path class="a-facet" d="M9 15 L15 11 H49 L55 15 V27 L49 31 H15 L9 27 Z"/>
+    <path class="a-line-soft" d="M15 11 V31M49 11 V31M9 21 H55M32 11 V15"/>
+    <path class="a-facet" d="M30 29 H34 V52 H30 Z"/>
+    <path class="a-line-soft" d="M32 31 V51M30 36 H34M30 43 H34M30 49 H34"/>
+    <path class="a-line" d="M32 52 L37 56 L32 60 L27 56 Z"/>
+    <path class="a-facet-strong" d="M36 4 L21 26 H30 L25 44 L43 20 H33 L40 4 Z"/>
+    <path class="a-line-soft" d="M6 18 L3 17M8 36 L5 39M58 17 L61 15M57 35 L60 38"/>
+    <circle class="a-dot" cx="32" cy="56" r="1.1" opacity=".8"/>
+  </svg>`,
+  turtle: `<svg class="avatar-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path class="a-facet" d="M26 17 L28 8 L36 8 L38 17 L32 21 Z"/>
+    <path class="a-facet-strong" d="M32 18 L48 25 L54 40 L45 51 H19 L10 40 L16 25 Z"/>
+    <path class="a-line-soft" d="M32 18 V25M48 25 L42 30M16 25 L22 30M54 40 L44 39M10 40 L20 39M45 51 L37 46M19 51 L27 46"/>
+    <path class="a-facet" d="M32 26 L42 31 L44 39 L32 47 L20 39 L22 31 Z"/>
+    <path class="a-line" d="M32 30 L37 35 L32 42 L27 35 Z"/>
+    <path class="a-facet" d="M14 46 L8 51 L14 56 L20 51 ZM50 46 L56 51 L50 56 L44 51 Z"/>
+    <path class="a-line" d="M22 51 H28 L27 58 H21 ZM42 51 H36 L37 58 H43 Z"/>
+    <path class="a-line-soft" d="M29.5 17 H33.5"/>
+    <circle class="a-dot" cx="29" cy="13" r="1.1"/><circle class="a-dot" cx="35" cy="13" r="1.1"/>
+    <circle class="a-dot" cx="32" cy="31" r="1.1" opacity=".8"/>
+  </svg>`,
+  wolf: `<svg class="avatar-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path class="a-facet" d="M13 28 L16 5 L30 18 ZM51 28 L48 5 L34 18 Z"/>
+    <path class="a-line-soft" d="M18 22 L19 12 L25 18 ZM46 22 L45 12 L39 18 Z"/>
+    <path class="a-facet-strong" d="M14 25 L32 16 L50 25 L47 38 L51 43 L41 43 L37 50 L32 57 L27 50 L23 43 L13 43 L17 38 Z"/>
+    <path class="a-line-soft" d="M32 16 V34M14 25 L26 30M50 25 L38 30M17 38 L26 36M47 38 L38 36M32 57 V48"/>
+    <path class="a-facet" d="M25 37 L32 33 L39 37 L36 46 L32 52 L28 46 Z"/>
+    <path class="a-line" d="M29 39 L35 39 L32 43 ZM32 43 V47M28 47 L32 49 L36 47"/>
+    <path class="a-dot" d="M20 28 L28 30 L25 34 L19 32 ZM44 28 L36 30 L39 34 L45 32 Z"/>
+    <circle class="a-dot" cx="18" cy="8" r="1" opacity=".6"/><circle class="a-dot" cx="46" cy="8" r="1" opacity=".6"/>
+  </svg>`,
+  phoenix: `<svg class="avatar-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+    <path class="a-facet" d="M31 29 L13 27 L5 9 L18 17 L24 7 L29 22 Z"/>
+    <path class="a-facet" d="M33 29 L51 27 L59 9 L46 17 L40 7 L35 22 Z"/>
+    <path class="a-line-soft" d="M31 29 L18 17M33 29 L46 17M13 27 L18 17M51 27 L46 17"/>
+    <path class="a-facet" d="M27 40 L21 51 L24 60 L29 47 ZM37 40 L43 51 L40 60 L35 47 Z"/>
+    <path class="a-facet-strong" d="M32 18 L38 29 L35 38 L32 45 L29 38 L26 29 Z"/>
+    <path class="a-line" d="M32 24 L34 30 L32 38 L30 30 Z"/>
+    <path class="a-facet" d="M32 11 L38 16 L32 21 L26 16 Z"/>
+    <path class="a-line" d="M32 11 L28 4 L31 8 L33 2 L36 10"/>
+    <path class="a-facet" d="M36 15 L43 18 L36 20 Z"/>
+    <path class="a-facet" d="M32 44 L36 51 L32 61 L28 51 Z"/>
+    <circle class="a-dot" cx="33" cy="16" r="1.1"/>
+    <circle class="a-dot" cx="7" cy="22" r="1" opacity=".7"/><circle class="a-dot" cx="57" cy="22" r="1" opacity=".7"/><circle class="a-dot" cx="18" cy="57" r="1" opacity=".6"/><circle class="a-dot" cx="46" cy="57" r="1" opacity=".6"/>
+  </svg>`
+};
 
 const CATEGORIES = {
   skill:    { label: 'Skill',    color: 'var(--accent)', icon: 'bolt' },
@@ -6283,7 +6394,13 @@ function equippedAvatarKey(metrics = achievementStats().metrics) {
 }
 function avatarEmblemHTML(key, sizeClass = '') {
   const avatar = avatarByKey(key);
-  return `<span class="avatar-emblem tone-${esc(avatar.tone || 'indigo')}${sizeClass ? ` ${sizeClass}` : ''}" aria-hidden="true">${icon(avatar.icon || 'user')}</span>`;
+  const art = AVATAR_ART[avatar.art] || AVATAR_ART.lion;
+  const crownArt = avatar.crown
+    ? `<path class="a-facet" d="M20 14 L18 4 L26 9 L32 2 L38 9 L46 4 L44 14 Z"/><path class="a-line-soft" d="M20 14 H44"/><circle class="a-dot" cx="18" cy="4" r="1.2"/><circle class="a-dot" cx="32" cy="2" r="1.2"/><circle class="a-dot" cx="46" cy="4" r="1.2"/>`
+    : '';
+  const inner = crownArt ? art.replace('</svg>', `${crownArt}</svg>`) : art;
+  const source = avatar.source ? ` source-${esc(avatar.source)}` : '';
+  return `<span class="avatar-emblem tone-${esc(avatar.tone || 'indigo')}${source}${sizeClass ? ` ${sizeClass}` : ''}" aria-hidden="true">${inner}</span>`;
 }
 function renderAvatarPanel() {
   const grid = $('#avatarGrid');
@@ -6295,7 +6412,7 @@ function renderAvatarPanel() {
   const count = $('#avatarUnlockCount');
   if (count) count.textContent = `${unlocked.length} / ${AVATARS.length} unlocked`;
   if (current) {
-    const sourceLine = active.source === 'loot' ? 'Loot cache drop' : active.source === 'achievement' ? 'Achievement reward' : 'Starter emblem';
+    const sourceLine = active.source === 'loot' ? 'Loot cache beast' : active.source === 'achievement' ? 'Achievement beast' : 'Starter crest';
     current.innerHTML = `${avatarEmblemHTML(active.key, 'is-lg')}
       <div class="avatar-current-copy">
         <span class="eyebrow">Equipped · ${esc(sourceLine)}</span>
@@ -6343,7 +6460,7 @@ function selectAvatar(key) {
   saveState();
   renderShell();
   renderProfile();
-  showToast('Avatar equipped', `“${avatar.label}” is now your hunter emblem.`, 'success', 3600, avatar.icon);
+  showToast('Avatar equipped', `“${avatar.label}” is now your hunter crest.`, 'success', 3600, avatar.icon);
   return true;
 }
 function renderVault() {
