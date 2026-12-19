@@ -5631,9 +5631,40 @@ p{line-height:1.5}
 }
 /* ===== SOLO LEVEL THEME END ===== */
 
-
-
-
+/* ===== MOBILE TOP HEADER ALIGNMENT FIX ===== */
+.topbar-left > div{min-width:0;max-width:100%}
+@media (max-width:680px){
+  .topbar{padding:10px 14px;gap:8px;min-height:56px;align-items:center;flex-wrap:nowrap}
+  .topbar-left{flex:1 1 0%;min-width:0;overflow:hidden;align-items:center;gap:8px}
+  .topbar-left > div{min-width:0;max-width:100%;overflow:hidden}
+  .page-kicker,.page-title{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .page-title{font-size:17px;line-height:1.2;letter-spacing:-.015em}
+  .page-kicker{font-size:8px;line-height:1.25;margin-bottom:2px;letter-spacing:.13em}
+  .topbar-right{flex:0 0 auto;gap:6px;align-items:center;justify-content:flex-end;min-width:0}
+  .topbar-right .rank-chip{flex:none;box-sizing:border-box;width:36px;height:36px;min-height:36px;max-height:36px;padding:0;gap:0;justify-content:center}
+  .topbar-right .rank-chip .rank-letter{width:24px;height:24px}
+  .topbar-right .xp-chip{flex:none;box-sizing:border-box;height:36px;padding:0 9px;gap:4px;white-space:nowrap}
+  .topbar-right .boost-chip{flex:none;height:30px}
+  .topbar-right .streak-chip{flex:none;height:34px}
+  .topbar-right .btn,
+  .topbar-right .icon-btn{flex:none;box-sizing:border-box;width:36px;height:36px;min-width:36px;min-height:36px;padding:0}
+  .topbar-right #topSettingsBtn{display:inline-flex;align-items:center;justify-content:center}
+}
+@media (max-width:560px){
+  .topbar-right .streak-chip{display:none}
+  .topbar-right .streak-chip.is-at-risk{display:inline-flex;height:32px;padding:0 8px;font-size:9px}
+  .topbar-right .streak-chip.is-at-risk .streak-days,
+  .topbar-right .streak-chip.is-at-risk .streak-freeze{display:none}
+  .topbar-right .streak-chip.is-at-risk .streak-risk{margin-left:0;padding-left:0;border-left:none}
+}
+@media (max-width:420px){
+  .topbar{padding:10px 12px;gap:6px}
+  .page-title{font-size:16px}
+  .topbar-right{gap:5px}
+  .topbar-right .xp-chip{padding:0 8px}
+  .topbar-right .xp-chip .xp-short{display:none}
+}
+/* ===== MOBILE TOP HEADER ALIGNMENT FIX END ===== */
 </style>
 </head>
 <body>
