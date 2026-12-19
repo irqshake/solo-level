@@ -148,6 +148,7 @@ ul,ol{margin:0;padding:0}
   background:var(--panel);margin-bottom:28px;
 }
 .side-profile-top{display:flex;align-items:center;gap:11px}
+.side-avatar{flex:none;display:grid;place-items:center}
 .mini-rank{
   width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:50%;
   border:1px solid var(--brass);background:var(--brass-soft);
@@ -2600,6 +2601,82 @@ p{line-height:1.5}
 .loot-chip.is-relic .ico{color:var(--amber)}
 .loot-shelf-empty{font-size:11.5px;color:var(--muted);line-height:1.5}
 
+/* ---- avatar selector ---- */
+.avatar-card{margin-top:16px;padding:26px}
+.avatar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line-soft)}
+.avatar-head .eyebrow{display:block;margin-bottom:8px;color:var(--brass)}
+.avatar-head h3{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.avatar-head p{font-size:12.5px;color:var(--muted);margin-top:7px;max-width:620px;line-height:1.55}
+.avatar-count{flex:none;font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--brass);border:1px solid rgba(var(--accent-rgb),.34);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.avatar-current{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.08),rgba(255,255,255,.012))}
+.avatar-current-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.avatar-current-copy .eyebrow{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+.avatar-current-copy strong{font-size:15px;font-weight:600;color:var(--text)}
+.avatar-current-copy span{font-size:11.5px;color:var(--muted);line-height:1.45}
+.avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.avatar-option{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:14px 10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.012);text-align:center;color:var(--text-dim);transition:border-color 150ms ease,background 150ms ease,transform 150ms ease,opacity 150ms ease}
+.avatar-option:hover:not(:disabled){border-color:var(--line);transform:translateY(-1px);background:rgba(255,255,255,.03)}
+.avatar-option.is-selected{border-color:rgba(var(--accent-rgb),.5);background:linear-gradient(180deg,rgba(var(--accent-rgb),.12),rgba(var(--accent-rgb),.03));box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.12)}
+.avatar-option.is-locked{opacity:.62;cursor:not-allowed}
+.avatar-option.is-locked:hover{transform:none;border-color:var(--line-soft);background:rgba(255,255,255,.012)}
+.avatar-option-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.avatar-option-copy strong{font-size:12px;font-weight:600;color:var(--text);line-height:1.25}
+.avatar-option-copy span{font-size:9.5px;color:var(--muted-2);line-height:1.35}
+.avatar-option.is-selected .avatar-option-copy span{color:var(--brass)}
+.avatar-option.is-locked .avatar-option-copy span{color:var(--muted)}
+.avatar-lock-tag,.avatar-check-tag{position:absolute;top:8px;right:8px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--panel)}
+.avatar-lock-tag{color:var(--muted)}
+.avatar-check-tag{border-color:rgba(var(--accent-rgb),.4);background:rgba(var(--accent-rgb),.16);color:var(--brass)}
+.avatar-lock-tag .ico,.avatar-check-tag .ico{width:10px;height:10px}
+.avatar-emblem{--av:#818CF8;--av-rgb:129,140,248;position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(var(--av-rgb),.45);background:radial-gradient(circle at 50% 32%,rgba(var(--av-rgb),.24),rgba(var(--av-rgb),.05) 70%);color:var(--av);box-shadow:inset 0 0 18px rgba(var(--av-rgb),.1)}
+.avatar-emblem::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(var(--av-rgb),.24)}
+.avatar-emblem .ico{width:20px;height:20px;position:relative;z-index:1}
+.avatar-emblem.tone-amber{--av:#F59E0B;--av-rgb:245,158,11}
+.avatar-emblem.tone-red{--av:#F87171;--av-rgb:248,113,113}
+.avatar-emblem.tone-orange{--av:#FB923C;--av-rgb:251,146,60}
+.avatar-emblem.tone-green{--av:#34D399;--av-rgb:52,211,153}
+.avatar-emblem.tone-violet{--av:#A78BFA;--av-rgb:167,139,250}
+.avatar-emblem.tone-cyan{--av:#38BDF8;--av-rgb:56,189,248}
+.avatar-emblem.tone-gold{--av:#FBBF24;--av-rgb:251,191,36}
+.avatar-emblem.tone-indigo{--av:#818CF8;--av-rgb:129,140,248}
+.avatar-emblem.is-lg{width:64px;height:64px}
+.avatar-emblem.is-lg .ico{width:28px;height:28px}
+.avatar-emblem.is-sm{width:28px;height:28px}
+.avatar-emblem.is-sm .ico{width:13px;height:13px}
+.avatar-emblem.is-sm::before{inset:3px}
+.avatar-option.is-locked .avatar-emblem{filter:grayscale(.6);opacity:.82}
+@media (max-width:680px){
+  .avatar-card{padding:18px}
+  .avatar-head{flex-direction:column;gap:12px}
+  .avatar-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+}
+
+/* ---- vault ---- */
+.vault-card{margin-top:16px;padding:26px}
+.vault-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--line-soft)}
+.vault-head .eyebrow{display:block;margin-bottom:8px;color:var(--brass)}
+.vault-head h3{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.vault-head p{font-size:12.5px;color:var(--muted);margin-top:7px;max-width:620px;line-height:1.55}
+.vault-count{flex:none;font-family:var(--mono);font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(245,158,11,.34);border-radius:999px;padding:4px 8px;white-space:nowrap}
+.vault-count:empty{display:none}
+.vault-caches{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:18px}
+.vault-caches-empty{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:11.5px;line-height:1.5}
+.vault-caches-empty .ico{width:16px;height:16px;flex:none;color:var(--muted-2)}
+.vault-cache{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(245,158,11,.32);border-radius:12px;background:linear-gradient(145deg,rgba(245,158,11,.12),rgba(var(--accent-rgb),.04) 55%,rgba(255,255,255,.012))}
+.vault-cache-chest{position:relative;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:11px;border:1px solid rgba(245,158,11,.45);background:linear-gradient(180deg,rgba(245,158,11,.2),rgba(245,158,11,.05));color:var(--amber);box-shadow:inset 0 0 16px rgba(245,158,11,.08)}
+.vault-cache-chest .ico{width:20px;height:20px}
+.vault-cache-chest::after{content:"";position:absolute;left:8px;right:8px;bottom:9px;height:1px;background:rgba(245,158,11,.45)}
+.vault-cache-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vault-cache-copy strong{font-size:12.5px;font-weight:600;color:var(--text)}
+.vault-cache-copy span{font-size:10.5px;color:var(--muted);line-height:1.4}
+.vault-cache .btn{flex:none}
+.vault-card .loot-shelf{margin:18px 0 0}
+@media (max-width:680px){
+  .vault-card{padding:18px}
+  .vault-head{flex-direction:column;gap:12px}
+  .vault-caches{grid-template-columns:1fr}
+}
+
 /* ---- monthly pass ---- */
 .boost-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;border:1px solid rgba(245,158,11,.42);background:rgba(245,158,11,.1);color:var(--amber);font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
 .boost-chip[hidden]{display:none}
@@ -3139,6 +3216,9 @@ p{line-height:1.5}
 :root[data-mode="light"] .cloud-signin,
 :root[data-mode="light"] .loot-shelf,
 :root[data-mode="light"] .loot-chip,
+:root[data-mode="light"] .vault-cache,
+:root[data-mode="light"] .avatar-option,
+:root[data-mode="light"] .avatar-current,
 :root[data-mode="light"] .focus-timer,
 :root[data-mode="light"] .pass-level,
 :root[data-mode="light"] .pass-meta > span,
@@ -3155,6 +3235,18 @@ p{line-height:1.5}
 :root[data-mode="light"] .select:hover,
 :root[data-mode="light"] .textarea:hover{border-color:rgba(24,24,27,.24)}
 :root[data-mode="light"] .monthly-card{background:linear-gradient(180deg,rgba(var(--accent-rgb),.07),rgba(24,24,27,.02)),var(--panel)}
+:root[data-mode="light"] .vault-cache{background:linear-gradient(145deg,rgba(245,158,11,.14),rgba(24,24,27,.02))}
+:root[data-mode="light"] .avatar-option.is-selected,
+:root[data-mode="light"] .avatar-current{background:linear-gradient(180deg,rgba(var(--accent-rgb),.12),rgba(24,24,27,.02))}
+:root[data-mode="light"] .avatar-option:hover:not(:disabled){background:rgba(24,24,27,.045)}
+:root[data-mode="light"] .avatar-emblem.tone-amber,
+:root[data-mode="light"] .avatar-emblem.tone-gold{--av:#B45309}
+:root[data-mode="light"] .avatar-emblem.tone-red{--av:#DC2626}
+:root[data-mode="light"] .avatar-emblem.tone-orange{--av:#C2410C}
+:root[data-mode="light"] .avatar-emblem.tone-green{--av:#059669}
+:root[data-mode="light"] .avatar-emblem.tone-violet{--av:#7C3AED}
+:root[data-mode="light"] .avatar-emblem.tone-cyan{--av:#0284C7}
+:root[data-mode="light"] .avatar-emblem.tone-indigo{--av:#4F46E5}
 :root[data-mode="light"] .pass-orb,
 :root[data-mode="light"] .mystery-orb{border-color:rgba(24,24,27,.2)}
 :root[data-mode="light"] .pass-track{scrollbar-color:rgba(24,24,27,.18) transparent}
@@ -3287,6 +3379,7 @@ p{line-height:1.5}
       <div class="side-profile-top">
         <div class="mini-rank rank-f"><span id="navRank">F</span></div>
         <div class="side-profile-name"><strong id="navName">Hunter</strong><span id="navLevel">LEVEL 01 · F-RANK</span></div>
+        <span class="side-avatar" id="navAvatar" aria-hidden="true"></span>
       </div>
       <div class="side-xp">
         <div class="side-xp-bar"><i id="navXpFill"></i></div>
@@ -3299,6 +3392,7 @@ p{line-height:1.5}
       <button class="nav-link" data-view="dashboard"><svg class="ico"><use href="#i-grid"/></svg>Today</button>
       <button class="nav-link" data-view="quests"><svg class="ico"><use href="#i-quests"/></svg>Plan</button>
       <button class="nav-link" data-view="analytics"><svg class="ico"><use href="#i-chart"/></svg>Progress</button>
+      <button class="nav-link" data-view="profile"><svg class="ico"><use href="#i-user"/></svg>Profile</button>
       <button class="nav-link" data-view="events"><svg class="ico"><use href="#i-calendar"/></svg>Events</button>
       <button class="nav-link" data-view="leaderboard"><svg class="ico"><use href="#i-trophy"/></svg>Leaderboard</button>
     </nav>
@@ -3447,6 +3541,7 @@ p{line-height:1.5}
         <div class="view-intro">
           <div>
             <span class="eyebrow">Today’s work</span>
+            <h2>Tasks</h2>
             <p id="questIntroLine">A few concrete tasks, chosen around your goals. Log 20 minutes of focus to make the day count.</p>
           </div>
           <div class="view-intro-actions">
@@ -3494,7 +3589,12 @@ p{line-height:1.5}
         </section>
       </section>
       <section class="view" id="view-analytics" data-view-panel="analytics">
-        <div class="view-intro view-intro-actions-only">
+        <div class="view-intro">
+          <div>
+            <span class="eyebrow">Patterns over time</span>
+            <h2>Progress</h2>
+            <p>Focus load and completion, calculated from the hours and tasks you actually logged.</p>
+          </div>
           <div class="view-intro-actions">
             <div class="segmented" id="rangeTabs">
               <button data-range="7">7D</button>
@@ -3521,6 +3621,27 @@ p{line-height:1.5}
           <div class="rhythm-bars" id="rhythmBars"></div>
           <div class="rhythm-foot" id="rhythmFoot"></div>
         </div>
+      </section>
+      <section class="view" id="view-profile" data-view-panel="profile">
+        <div class="view-intro">
+          <div>
+            <span class="eyebrow">Hunter record</span>
+            <h2>Profile</h2>
+            <p>Trophies, titles, and the vault of rare drops collected along the way.</p>
+          </div>
+        </div>
+        <div class="card avatar-card" id="avatarCard">
+          <div class="avatar-head">
+            <div>
+              <span class="eyebrow">Hunter emblem</span>
+              <h3>Avatar</h3>
+              <p>Pick the emblem shown beside your name. Some unlock through achievements; others drop from loot caches.</p>
+            </div>
+            <span class="avatar-count" id="avatarUnlockCount"></span>
+          </div>
+          <div class="avatar-current" id="avatarCurrent"></div>
+          <div class="avatar-grid" id="avatarGrid"></div>
+        </div>
         <div class="card achievements-card">
           <div class="achievements-head">
             <div class="achievements-title">
@@ -3535,8 +3656,19 @@ p{line-height:1.5}
               </div>
             </div>
           </div>
-          <div class="loot-shelf" id="lootShelf"></div>
           <div class="achievements-groups" id="achievementsGrid"></div>
+        </div>
+        <div class="card vault-card" id="vaultCard">
+          <div class="vault-head">
+            <div>
+              <span class="eyebrow">Lootboxes</span>
+              <h3>Vault</h3>
+              <p>Loot caches earned from the monthly pass wait here. Open one whenever you are ready to reveal what dropped.</p>
+            </div>
+            <span class="vault-count" id="vaultCacheCount"></span>
+          </div>
+          <div class="vault-caches" id="vaultCaches"></div>
+          <div class="loot-shelf" id="lootShelf"></div>
         </div>
       </section>
       <section class="view" id="view-events" data-view-panel="events">
@@ -3560,6 +3692,7 @@ p{line-height:1.5}
   <button class="mobile-link" data-view="dashboard"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span>Today</span></button>
   <button class="mobile-link" data-view="quests"><svg class="ico" aria-hidden="true"><use href="#i-quests"/></svg><span>Plan</span></button>
   <button class="mobile-link" data-view="analytics"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Progress</span></button>
+  <button class="mobile-link" data-view="profile"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></button>
   <button class="mobile-link" data-view="events"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>Events</span></button>
   <button class="mobile-link" data-view="leaderboard"><svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg><span>Ranks</span></button>
 </nav>
@@ -3920,6 +4053,21 @@ const LOOT_BADGES = [
   { key: 'banner-ash', label: 'Banner of Ash', icon: 'flag' },
   { key: 'long-watch', label: 'The Long Watch', icon: 'clock' }
 ];
+/* Profile avatars. Starter emblems are always available, achievement ones
+   unlock from lifetime stats, and loot ones only drop from loot caches. */
+const AVATARS = [
+  { key: 'hunter', label: 'Stray Hunter', icon: 'user', tone: 'indigo', source: 'starter', detail: 'Where every ledger begins.' },
+  { key: 'initiate', label: 'Initiate', icon: 'spark', tone: 'amber', source: 'starter', detail: 'A small spark kept alive by showing up.' },
+  { key: 'first-blood', label: 'First Blood', icon: 'bolt', tone: 'red', source: 'achievement', requirement: 'First focus session', detail: 'For the first honest focus session logged.', check: (m) => m.sessionCount >= 1 },
+  { key: 'chainkeeper', label: 'Chainkeeper', icon: 'flame', tone: 'orange', source: 'achievement', requirement: '7-day streak', detail: 'For seven days kept without breaking the chain.', check: (m) => m.bestStreak >= 7 },
+  { key: 'warforged', label: 'Warforged', icon: 'target', tone: 'green', source: 'achievement', requirement: '25 tasks cleared', detail: 'For twenty-five tasks completed.', check: (m) => m.completedTasks >= 25 },
+  { key: 'trophy-born', label: 'Trophy Born', icon: 'trophy', tone: 'gold', source: 'achievement', requirement: 'Complete an objective', detail: 'For finishing a first objective.', check: (m) => m.completedGoals >= 1 },
+  { key: 'aegis', label: 'Aegis', icon: 'shield', tone: 'violet', source: 'achievement', requirement: 'Bank both shields', detail: 'For banking both chain shields.', check: (m) => m.shields >= MAX_SHIELDS },
+  { key: 'relic-seeker', label: 'Relic Seeker', icon: 'oracle', tone: 'cyan', source: 'achievement', requirement: 'Find a Mystery relic', detail: 'For pulling a relic from the weekly cache.', check: (m) => m.relics >= 1 },
+  { key: 'cache-wraith', label: 'Cache Wraith', icon: 'hourglass', tone: 'violet', source: 'loot', detail: 'A rare drop pulled from a loot cache.' },
+  { key: 'eclipse-seer', label: 'Eclipse Seer', icon: 'brain', tone: 'cyan', source: 'loot', detail: 'A rare drop pulled from a loot cache.' },
+  { key: 'ashen-crown', label: 'Ashen Crown', icon: 'crown', tone: 'gold', source: 'loot', detail: 'A rare drop pulled from a loot cache.' }
+];
 
 const CATEGORIES = {
   skill:    { label: 'Skill',    color: 'var(--accent)', icon: 'bolt' },
@@ -3941,6 +4089,7 @@ const PAGE_META = {
   dashboard: { title: 'Today',    eyebrow: 'Your day' },
   quests:    { title: 'Plan',     eyebrow: '' },
   analytics: { title: 'Progress', eyebrow: '' },
+  profile:   { title: 'Profile',  eyebrow: '' },
   events:    { title: 'Events',   eyebrow: '' },
   leaderboard: { title: 'Leaderboard', eyebrow: '' }
 };
@@ -4022,7 +4171,7 @@ function createDefaultState() {
     version: 2,
     onboarded: false,
     profile: {
-      name: 'Hunter', createdAt: new Date().toISOString(), startDate: today, xp: 0, levelBest: 1
+      name: 'Hunter', createdAt: new Date().toISOString(), startDate: today, xp: 0, levelBest: 1, avatar: 'hunter'
     },
     goals: [], quests: [], sessions: [], focusDaily: {}, recurring: [],
     precommits: [], forecasts: [], commitments: [], restDays: [],
@@ -4030,7 +4179,7 @@ function createDefaultState() {
     meta: {
       dailyBonuses: {}, dailyChecklist: {}, lastOpenedDate: today,
       planBaseline: {}, shields: 0, shieldMilestones: [], shieldUses: [], freezeWeeks: {},
-      loot: [], lootRolls: {}, lootXp: {}, questAwards: {}, critQuests: {}, critAnnounced: {}, critHits: {}, mysteryWeeks: {}, mysteryNotified: {}, mysteryRelics: [],
+      loot: [], lootCaches: [], avatars: [], lootRolls: {}, lootXp: {}, questAwards: {}, critQuests: {}, critAnnounced: {}, critHits: {}, mysteryWeeks: {}, mysteryNotified: {}, mysteryRelics: [],
       monthlyPass: {}, monthlyBadges: [], monthXp: {}, monthlyHonors: {},
       rankCode: 'F', rankExposedWarned: {},
       brokenChain: null, repairMonths: [], precommitAwards: {}
@@ -4191,6 +4340,7 @@ function normalizeState(raw) {
     levelFromXp(next.profile.xp)
   );
   next.profile.startDate = validDateKey(next.profile.startDate) ? next.profile.startDate : dateKey(next.profile.createdAt || new Date());
+  next.profile.avatar = AVATARS.some((avatar) => avatar.key === next.profile.avatar) ? next.profile.avatar : 'hunter';
   next.goals = Array.isArray(raw.goals) ? raw.goals.filter((g) => g && typeof g === 'object').map(normalizeGoal) : [];
   /* Only one objective may be active at a time. Legacy ledgers with several
      active goals keep the newest one active and pause the rest. */
@@ -4284,6 +4434,31 @@ function normalizeState(raw) {
     : [];
   next.meta.lootRolls = Object.fromEntries(Object.entries(next.meta.lootRolls && typeof next.meta.lootRolls === 'object' ? next.meta.lootRolls : {})
     .filter(([id, value]) => id && value).slice(-600).map(([id]) => [String(id).slice(0, 80), true]));
+  const seenCacheIds = new Set();
+  next.meta.lootCaches = Array.isArray(next.meta.lootCaches)
+    ? next.meta.lootCaches
+      .filter((entry) => entry && typeof entry === 'object' && entry.id)
+      .slice(-100)
+      .map((entry) => {
+        const id = String(entry.id).slice(0, 80);
+        return {
+          id,
+          source: 'monthly-pass',
+          month: /^\d{4}-\d{2}$/.test(String(entry.month)) ? String(entry.month) : currentMonthKey(),
+          level: Math.round(clamp(Number(entry.level) || 1, 1, MONTHLY_PASS_LEVELS)),
+          earnedAt: validDateKey(entry.earnedAt) ? entry.earnedAt : todayKey()
+        };
+      })
+      .filter((entry) => {
+        if (seenCacheIds.has(entry.id)) return false;
+        seenCacheIds.add(entry.id);
+        return true;
+      })
+    : [];
+  const lootAvatarKeys = new Set(AVATARS.filter((avatar) => avatar.source === 'loot').map((avatar) => avatar.key));
+  next.meta.avatars = Array.isArray(next.meta.avatars)
+    ? Array.from(new Set(next.meta.avatars.map((key) => String(key)).filter((key) => lootAvatarKeys.has(key))))
+    : [];
   next.meta.lootXp = Object.fromEntries(Object.entries(next.meta.lootXp && typeof next.meta.lootXp === 'object' ? next.meta.lootXp : {})
     .filter(([key, value]) => validDateKey(key) && Number(value) > 0)
     .sort((a, b) => a[0].localeCompare(b[0])).slice(-90)
@@ -4394,6 +4569,10 @@ function normalizeState(raw) {
     next.meta.shields = Math.min(MAX_SHIELDS, earned.length);
   }
   next.meta.lastOpenedDate = validDateKey(next.meta.lastOpenedDate) ? next.meta.lastOpenedDate : todayKey();
+  const selectedAvatar = AVATARS.find((avatar) => avatar.key === next.profile.avatar);
+  if (selectedAvatar && selectedAvatar.source === 'loot' && !next.meta.avatars.includes(selectedAvatar.key)) {
+    next.profile.avatar = 'hunter';
+  }
   return next;
 }
 /* Legacy browser-storage keys from earlier versions. They are removed on boot. */
@@ -5557,13 +5736,17 @@ function applyMonthlyPassReward(entry, level) {
   } else if (reward.type === 'freeze') {
     entry.freezesLeft = Math.max(0, Number(entry.freezesLeft) || 0) + reward.amount;
   } else if (reward.type === 'loot') {
-    const loot = randomLoot('quest');
-    if (loot.type === 'xp') {
-      const applied = adjustXP(loot.xp);
-      return { ...reward, loot, xp: applied };
-    }
-    addLootToVault(loot, 'quest');
-    return { ...reward, loot };
+    if (!Array.isArray(state.meta.lootCaches)) state.meta.lootCaches = [];
+    const cache = {
+      id: uid('cache'),
+      source: 'monthly-pass',
+      month: currentMonthKey(),
+      level: reward.tier,
+      earnedAt: todayKey()
+    };
+    state.meta.lootCaches.push(cache);
+    if (state.meta.lootCaches.length > 100) state.meta.lootCaches = state.meta.lootCaches.slice(-100);
+    return { ...reward, cache };
   } else if (reward.type === 'mastery') {
     entry.boostsLeft = Math.max(0, Number(entry.boostsLeft) || 0) + (reward.boosts || 0);
     entry.freezesLeft = Math.max(0, Number(entry.freezesLeft) || 0) + (reward.freezes || 0);
@@ -5591,10 +5774,10 @@ function claimMonthlyPassReward(level) {
   entry.claimedLevels = claimed.concat(clean).sort((a, b) => a - b);
   saveState();
   renderAll();
-  const detail = reward && reward.loot
-    ? `${reward.detail}: ${reward.loot.type === 'xp' ? `${reward.xp} XP` : `“${reward.loot.label}”`}`
-    : reward.detail;
-  showToast('Pass reward claimed', `${detail} added.`, reward.type === 'mastery' ? 'levelup' : 'success', 4400, reward.icon);
+  const message = reward && reward.type === 'loot'
+    ? 'Loot cache sent to your Vault. Open it from Profile whenever you are ready.'
+    : `${reward.detail} added.`;
+  showToast('Pass reward claimed', message, reward.type === 'mastery' ? 'levelup' : 'success', 4400, reward.icon);
   return true;
 }
 function claimAllMonthlyPassRewards() {
@@ -5613,8 +5796,7 @@ function claimAllMonthlyPassRewards() {
   }
   let surges = 0;
   let freezes = 0;
-  let loot = 0;
-  let bonusXp = 0;
+  let lootCaches = 0;
   let mastered = false;
   available.forEach((level) => {
     const reward = applyMonthlyPassReward(entry, level);
@@ -5622,7 +5804,7 @@ function claimAllMonthlyPassRewards() {
     if (!reward) return;
     if (reward.type === 'surge') surges += reward.amount;
     else if (reward.type === 'freeze') freezes += reward.amount;
-    else if (reward.type === 'loot') { loot += 1; if (reward.xp) bonusXp += reward.xp; }
+    else if (reward.type === 'loot') lootCaches += 1;
     else if (reward.type === 'mastery') { mastered = true; surges += reward.boosts || 0; freezes += reward.freezes || 0; }
   });
   entry.claimedLevels.sort((a, b) => a - b);
@@ -5631,9 +5813,9 @@ function claimAllMonthlyPassRewards() {
   const parts = [];
   if (surges) parts.push(`+${surges} Surge`);
   if (freezes) parts.push(`+${plural(freezes, 'freeze')}`);
-  if (loot) parts.push(plural(loot, 'loot cache', 'loot caches'));
-  if (bonusXp) parts.push(`+${bonusXp} XP`);
-  showToast(`${plural(available.length, 'reward')} claimed`, `${parts.join(' · ')}${mastered ? ' · pass mastered' : ''}.`, mastered ? 'levelup' : 'success', 5200, mastered ? 'spark' : 'check');
+  if (lootCaches) parts.push(`${plural(lootCaches, 'loot cache', 'loot caches')} to Vault`);
+  if (mastered) parts.push('pass mastered');
+  showToast(`${plural(available.length, 'reward')} claimed`, `${parts.join(' · ')}.${lootCaches ? ' Open the caches from Profile → Vault.' : ''}`, mastered ? 'levelup' : 'success', 5200, mastered ? 'spark' : 'check');
   return true;
 }
 function activateSurge() {
@@ -5705,9 +5887,19 @@ function randomLoot(kind = 'quest') {
   const roll = Math.random();
   const want = mystery
     ? (roll < 0.72 ? 'xp' : surgeReady ? 'surge' : 'xp')
-    : (roll < 0.55 ? 'xp' : roll < 0.78 ? 'badge' : 'title');
+    : (roll < 0.5 ? 'xp' : roll < 0.72 ? 'badge' : roll < 0.9 ? 'title' : 'avatar');
   if (want === 'surge') {
     return { type: 'surge', key: 'surge', label: 'Surge charge', surge: 1, xp: 0, icon: 'bolt' };
+  }
+  if (want === 'avatar') {
+    const owned = new Set(Array.isArray(state.meta.avatars) ? state.meta.avatars : []);
+    const options = AVATARS.filter((item) => item.source === 'loot' && !owned.has(item.key));
+    if (options.length) {
+      const pick = options[Math.floor(Math.random() * options.length)];
+      return { type: 'avatar', key: pick.key, label: pick.label, icon: pick.icon, xp: 0 };
+    }
+    const xp = 30 + Math.floor(Math.random() * 31);
+    return { type: 'xp', key: 'xp', label: `${xp} XP`, xp, icon: 'bolt' };
   }
   if (want === 'xp') {
     const xp = mystery ? 60 + Math.floor(Math.random() * 91) : 20 + Math.floor(Math.random() * 41);
@@ -5722,6 +5914,13 @@ function randomLoot(kind = 'quest') {
   }
   const pick = options[Math.floor(Math.random() * options.length)];
   return { type: want, key: pick.key, label: pick.label, icon: pick.icon, xp: 0 };
+}
+function unlockAvatar(key) {
+  const avatar = AVATARS.find((item) => item.key === key);
+  if (!avatar) return null;
+  if (!Array.isArray(state.meta.avatars)) state.meta.avatars = [];
+  if (!state.meta.avatars.includes(avatar.key)) state.meta.avatars.push(avatar.key);
+  return avatar;
 }
 function addLootToVault(reward, source = 'quest') {
   const entry = {
@@ -5739,6 +5938,9 @@ function dropLoot(kind = 'quest', sourceEl = null) {
     state.meta.lootXp[todayKey()] = (Number(state.meta.lootXp[todayKey()]) || 0) + applied;
     burstXP($('#xpChip') || sourceEl, applied, `+${applied} XP loot`);
     showToast('Loot dropped', `A random cache paid +${applied} XP.`, 'success', 4800, 'spark');
+  } else if (reward.type === 'avatar') {
+    unlockAvatar(reward.key);
+    showToast('New avatar unlocked', `“${reward.label}” dropped. Equip it from Profile → Avatar.`, 'levelup', 5600, reward.icon);
   } else {
     addLootToVault(reward, kind);
     showToast(reward.type === 'title' ? 'Rare title dropped' : 'Rare badge dropped', `“${reward.label}” joined your vault.`, 'levelup', 5200, reward.icon);
@@ -6057,6 +6259,128 @@ function renderMysteryCard() {
       </div>
     </div>`;
 }
+function avatarByKey(key) {
+  return AVATARS.find((avatar) => avatar.key === key) || AVATARS[0];
+}
+function avatarUnlocked(avatar, metrics = achievementStats().metrics) {
+  if (!avatar) return false;
+  if (avatar.source === 'loot') return Array.isArray(state.meta.avatars) && state.meta.avatars.includes(avatar.key);
+  if (avatar.source === 'achievement' && typeof avatar.check === 'function') return Boolean(avatar.check(metrics || {}));
+  return true;
+}
+function avatarEmblemHTML(key, sizeClass = '') {
+  const avatar = avatarByKey(key);
+  return `<span class="avatar-emblem tone-${esc(avatar.tone || 'indigo')}${sizeClass ? ` ${sizeClass}` : ''}" aria-hidden="true">${icon(avatar.icon || 'user')}</span>`;
+}
+function renderAvatarPanel() {
+  const grid = $('#avatarGrid');
+  const current = $('#avatarCurrent');
+  if (!grid && !current) return;
+  const metrics = achievementStats().metrics || {};
+  const unlocked = AVATARS.filter((avatar) => avatarUnlocked(avatar, metrics));
+  const selected = avatarByKey(state.profile.avatar);
+  const active = avatarUnlocked(selected, metrics) ? selected : AVATARS[0];
+  const count = $('#avatarUnlockCount');
+  if (count) count.textContent = `${unlocked.length} / ${AVATARS.length} unlocked`;
+  if (current) {
+    const sourceLine = active.source === 'loot' ? 'Loot cache drop' : active.source === 'achievement' ? 'Achievement reward' : 'Starter emblem';
+    current.innerHTML = `${avatarEmblemHTML(active.key, 'is-lg')}
+      <div class="avatar-current-copy">
+        <span class="eyebrow">Equipped · ${esc(sourceLine)}</span>
+        <strong>${esc(active.label)}</strong>
+        <span>${esc(active.detail || '')}</span>
+      </div>`;
+  }
+  if (grid) {
+    grid.innerHTML = AVATARS.map((avatar) => {
+      const unlockedNow = avatarUnlocked(avatar, metrics);
+      const isSelected = unlockedNow && avatar.key === active.key;
+      const stateText = isSelected
+        ? 'Equipped'
+        : unlockedNow
+          ? 'Tap to equip'
+          : avatar.source === 'loot'
+            ? 'Locked · Loot cache drop'
+            : `Locked · ${avatar.requirement || 'Achievement'}`;
+      const classes = ['avatar-option'];
+      if (isSelected) classes.push('is-selected');
+      if (!unlockedNow) classes.push('is-locked');
+      const title = unlockedNow
+        ? `${avatar.label} · ${isSelected ? 'Equipped' : 'Equip avatar'}`
+        : `${avatar.label} · Locked · ${avatar.source === 'loot' ? 'Found in loot caches' : avatar.requirement}`;
+      return `<button class="${classes.join(' ')}" type="button" data-action="select-avatar" data-avatar="${esc(avatar.key)}" aria-pressed="${isSelected ? 'true' : 'false'}" aria-label="${esc(title)}" title="${esc(title)}"${unlockedNow ? '' : ' disabled'}>
+        ${avatarEmblemHTML(avatar.key)}
+        <span class="avatar-option-copy"><strong>${esc(avatar.label)}</strong><span>${esc(stateText)}</span></span>
+        ${isSelected ? `<span class="avatar-check-tag" aria-hidden="true">${icon('check')}</span>` : !unlockedNow ? `<span class="avatar-lock-tag" aria-hidden="true">${icon('lock')}</span>` : ''}
+      </button>`;
+    }).join('');
+  }
+}
+function selectAvatar(key) {
+  const avatar = AVATARS.find((item) => item.key === key);
+  if (!avatar) return false;
+  const metrics = achievementStats().metrics || {};
+  if (!avatarUnlocked(avatar, metrics)) {
+    showToast('Avatar locked', avatar.source === 'loot'
+      ? `“${avatar.label}” can drop from loot caches. Keep opening them from the Vault.`
+      : `“${avatar.label}” unlocks by ${avatar.requirement}. Keep pushing your record.`, 'amber', 4600, 'lock');
+    return false;
+  }
+  if (state.profile.avatar === avatar.key) return true;
+  state.profile.avatar = avatar.key;
+  saveState();
+  renderShell();
+  renderProfile();
+  showToast('Avatar equipped', `“${avatar.label}” is now your hunter emblem.`, 'success', 3600, avatar.icon);
+  return true;
+}
+function renderVault() {
+  const cachesEl = $('#vaultCaches');
+  const caches = Array.isArray(state.meta.lootCaches) ? state.meta.lootCaches : [];
+  const countEl = $('#vaultCacheCount');
+  if (countEl) countEl.textContent = caches.length ? `${plural(caches.length, 'cache')} waiting` : '';
+  if (cachesEl) {
+    if (!caches.length) {
+      cachesEl.innerHTML = `<div class="vault-caches-empty">${icon('lock')}<span>No loot caches waiting. Claim Loot cache rewards from the monthly pass and they will be stored here to open whenever you like.</span></div>`;
+    } else {
+      cachesEl.innerHTML = caches.slice().reverse().map((cache) => {
+        const metaLine = `${monthLabel(cache.month)} pass · LV ${cache.level}${cache.earnedAt ? ` · ${formatDate(cache.earnedAt)}` : ''}`;
+        return `<div class="vault-cache">
+          <span class="vault-cache-chest" aria-hidden="true">${icon('spark')}</span>
+          <div class="vault-cache-copy"><strong>Loot cache</strong><span>${esc(metaLine)}</span></div>
+          <button class="btn btn-primary btn-sm" type="button" data-action="open-loot-cache" data-cache-id="${esc(cache.id)}">${icon('spark', 'ico-sm')}Open</button>
+        </div>`;
+      }).join('');
+    }
+  }
+  renderLootShelf();
+}
+function openLootCache(cacheId, sourceEl = null) {
+  const caches = Array.isArray(state.meta.lootCaches) ? state.meta.lootCaches : [];
+  const index = caches.findIndex((entry) => entry.id === cacheId);
+  if (index < 0) return false;
+  caches.splice(index, 1);
+  const reward = randomLoot('quest');
+  if (reward.type === 'xp') {
+    const applied = adjustXP(reward.xp);
+    state.meta.lootXp[todayKey()] = (Number(state.meta.lootXp[todayKey()]) || 0) + applied;
+    burstXP(sourceEl || $('#xpChip'), applied, `+${applied} XP loot`);
+    saveState();
+    renderAll();
+    showToast('Loot cache opened', `The cache held +${applied} XP.`, 'success', 4800, 'spark');
+  } else if (reward.type === 'avatar') {
+    unlockAvatar(reward.key);
+    saveState();
+    renderAll();
+    showToast('New avatar unlocked', `The cache held “${reward.label}”. Equip it from Profile → Avatar.`, 'levelup', 5800, reward.icon);
+  } else {
+    addLootToVault(reward, 'quest');
+    saveState();
+    renderAll();
+    showToast(reward.type === 'title' ? 'Rare title found' : 'Rare badge found', `“${reward.label}” joined your vault.`, 'levelup', 5200, reward.icon);
+  }
+  return true;
+}
 function renderLootShelf() {
   const el = $('#lootShelf');
   if (!el) return;
@@ -6066,8 +6390,8 @@ function renderLootShelf() {
   const relics = loot.filter((entry) => entry.type === 'relic').length;
   const typeLabel = (type) => (type === 'title' ? 'Rare title' : type === 'relic' ? 'Cache relic' : 'Rare badge');
   const chips = loot.map((entry) => `<span class="loot-chip is-${entry.type}" title="${typeLabel(entry.type)}${entry.at ? ` · dropped ${esc(formatDate(entry.at))}` : ''}${entry.source === 'mystery' ? ' · weekly cache' : ''}">${icon(entry.icon || 'spark')}<b>${esc(entry.label)}</b></span>`).join('');
-  el.innerHTML = `<div class="loot-shelf-head"><span>Vault</span><em>${plural(badges, 'badge')} · ${plural(titles, 'title')} · ${plural(relics, 'relic')}</em></div>
-    <div class="loot-shelf-list">${chips || '<span class="loot-shelf-empty">Cleared tasks can drop rare badges and cosmetic titles. The weekly cache can drop exclusive relics.</span>'}</div>`;
+  el.innerHTML = `<div class="loot-shelf-head"><span>Collected</span><em>${plural(badges, 'badge')} · ${plural(titles, 'title')} · ${plural(relics, 'relic')}</em></div>
+    <div class="loot-shelf-list">${chips || '<span class="loot-shelf-empty">Cleared tasks and opened loot caches can drop rare badges and cosmetic titles. The weekly cache can drop exclusive relics.</span>'}</div>`;
 }
 function checkDailyBonus({ announce = true } = {}) {
   const key = todayKey();
@@ -6702,8 +7026,14 @@ function renderAll() {
   renderQuests();
   renderGoals();
   renderAnalytics();
+  renderProfile();
   renderEvents();
   syncFocusContextUI();
+}
+function renderProfile() {
+  renderAvatarPanel();
+  renderAchievements();
+  renderVault();
 }
 function renderEvents() {
   renderMonthlyCard();
@@ -6737,6 +7067,8 @@ function renderShell() {
     count.setAttribute('aria-label', `${plural(remaining, 'task')} remaining`);
   }
   $('#navName').textContent = state.profile.name;
+  const navAvatar = $('#navAvatar');
+  if (navAvatar) navAvatar.innerHTML = avatarEmblemHTML(state.profile.avatar, 'is-sm');
   $('#navRank').textContent = rank.code;
   $('#navLevel').textContent = `LEVEL ${String(level.level).padStart(2, '0')} · ${rank.label.toUpperCase()}`;
   $('#navXpFill').style.width = `${level.pct}%`;
@@ -7212,8 +7544,6 @@ function renderAnalytics() {
   if (shell.scrollWidth > shell.clientWidth + 2) shell.scrollLeft = shell.scrollWidth;
   renderAllocation();
   renderRhythm();
-  renderAchievements();
-  renderLootShelf();
 }
 
 function focusChartHTML(days) {
@@ -7419,7 +7749,11 @@ function achievementStats() {
   ];
   const allItems = groups.flatMap((group) => group.items);
   const earnedCount = allItems.filter((item) => item.value >= item.target).length;
-  return { groups, earnedCount, total: allItems.length, percent: Math.round((earnedCount / allItems.length) * 100) };
+  const metrics = {
+    sessionCount, totalHours, bestStreak, completedGoals, totalGoals, shields,
+    relics: relics.size, completedTasks, focusDays, maxSessionHours, flawlessDays, earnedCount
+  };
+  return { groups, earnedCount, total: allItems.length, percent: Math.round((earnedCount / allItems.length) * 100), metrics };
 }
 function hunterTitle(earnedCount) {
   const titles = [
@@ -7487,6 +7821,7 @@ function switchView(view) {
   activeView = view;
   $$('.view').forEach((section) => section.classList.toggle('active', section.dataset.viewPanel === view));
   renderShell();
+  if (view === 'profile') renderProfile();
   if (view === 'events') renderEvents();
   if (view === 'leaderboard') {
     if (CLOUD.user && CLOUD.monthlyLeaderboardMonth && CLOUD.monthlyLeaderboardMonth !== currentMonthKey()) cloudStartLeaderboard(CLOUD.user.uid);
@@ -7777,6 +8112,17 @@ function focusBlockActive() {
 function focusClockRemaining() {
   if (!focusTimerState.running || !focusTimerState.endsAt) return focusTimerState.remaining;
   return Math.max(0, Math.ceil((focusTimerState.endsAt - Date.now()) / 1000));
+}
+/* Register the service worker at startup so the app shell is cached for offline opens. */
+function registerOfflineShell() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    navigator.serviceWorker.register('sw.js').catch((err) => {
+      console.warn('Offline shell worker failed:', err);
+    });
+  } catch (err) {
+    console.warn('Offline shell worker failed:', err);
+  }
 }
 async function registerFocusServiceWorker() {
   if (focusNotify.registration && focusNotify.registration.active) return focusNotify.registration;
@@ -8270,6 +8616,7 @@ function renderCloudGate() {
   let buttons = '';
   let foot = '';
   const localButton = '<button class="btn btn-ghost" type="button" data-action="local-start">Continue locally</button>';
+  const localSessionButton = '<button class="btn btn-ghost" type="button" data-action="local-start" data-local-persist="0">Continue in local mode</button>';
   if (mode === 'unconfigured') {
     eyebrowText = 'Cloud unavailable';
     heading = 'Cloud unavailable';
@@ -8288,10 +8635,11 @@ function renderCloudGate() {
     eyebrowText = 'Connection lost';
     heading = 'You’re offline';
     body = CLOUD.ready
-      ? 'SOLO LEVEL saves everything to the cloud, so it needs a connection to continue. Reconnect, then try again. Your latest changes are still open in this tab.'
-      : 'SOLO LEVEL saves everything to the cloud, so it needs a connection to load your progress. Reconnect, then try again.';
+      ? 'You can keep working in local mode and everything is saved in this browser. Reconnect when you want to sync to the cloud again.'
+      : 'Your cloud progress could not load without a connection. You can continue in local mode and keep progress in this browser, or reconnect and try again.';
     const signOutBtn = CLOUD.user ? '<button class="btn btn-ghost" type="button" data-action="cloud-gate-signout">Sign out</button>' : '';
-    buttons = `<button class="btn btn-primary" type="button" data-action="cloud-gate-retry">Try again</button>${signOutBtn}`;
+    buttons = `<button class="btn btn-primary" type="button" data-action="cloud-gate-retry">Try again</button>${localSessionButton}${signOutBtn}`;
+    foot = 'Local mode is separate from your cloud progress and stays in this browser.';
   } else if (mode === 'save-error') {
     eyebrowText = 'Cloud save failed';
     heading = 'Couldn’t save to the cloud';
@@ -8300,9 +8648,10 @@ function renderCloudGate() {
   } else if (mode === 'error') {
     eyebrowText = 'Cloud unavailable';
     heading = 'Could not load your progress';
-    body = `${CLOUD.gateDetail || 'Firebase could not be reached.'} Check your connection and try again.`;
+    body = `${CLOUD.gateDetail || 'Firebase could not be reached.'} Check your connection and try again, or continue in local mode and keep progress in this browser.`;
     const signOutErr = CLOUD.user ? '<button class="btn btn-ghost" type="button" data-action="cloud-gate-signout">Sign out</button>' : '';
-    buttons = `<button class="btn btn-primary" type="button" data-action="cloud-gate-retry">Try again</button>${signOutErr}`;
+    buttons = `<button class="btn btn-primary" type="button" data-action="cloud-gate-retry">Try again</button>${localSessionButton}${signOutErr}`;
+    foot = 'Local mode is separate from your cloud progress and stays in this browser.';
   }
   if (eyebrowEl) eyebrowEl.textContent = eyebrowText;
   if (titleEl) titleEl.textContent = heading;
@@ -8707,9 +9056,11 @@ function cloudResetSession() {
   switchView('dashboard');
   populateCategorySelects();
 }
-function startLocalMode({ announce = true } = {}) {
+function startLocalMode({ announce = true, persist = true } = {}) {
   LOCAL_MODE = true;
-  writeLocalMode(true);
+  /* Offline fallbacks use persist: false so the app returns to cloud mode on
+     the next online reload instead of silently staying local forever. */
+  writeLocalMode(persist);
   CLOUD.user = null;
   CLOUD.ready = true;
   CLOUD.linked = false;
@@ -9420,7 +9771,7 @@ function renderCloudSettings() {
 function cloudHandleAction(action, button) {
   switch (action) {
     case 'cloud-signin': cloudSignIn(); return true;
-    case 'local-start': startLocalMode(); return true;
+    case 'local-start': startLocalMode({ persist: button.dataset.localPersist !== '0' }); return true;
     case 'open-account': openSettingsModal(); return true;
     case 'cloud-sync-now': cloudSyncNow(); return true;
     case 'cloud-signout': cloudSignOut(); return true;
@@ -9440,6 +9791,11 @@ function cloudBoot() {
   }
   cloudInitialMeta();
   renderCloudAccount();
+  if (navigator.onLine === false) {
+    CLOUD.status = 'offline';
+    cloudShowGate('offline');
+    return;
+  }
   cloudShowGate('loading');
   if (!CLOUD.api) {
     setTimeout(() => {
@@ -9462,7 +9818,9 @@ window.SoloCloudBridge = {
       CLOUD.user = null; CLOUD.ready = false; CLOUD.linked = false; CLOUD.dirty = false;
       CLOUD.status = 'disabled';
       CLOUD.authSettled = true;
-      cloudShowGate('unconfigured');
+      /* Keep the offline screen when the SDK failed only because we have no
+         connection; it offers the session-local fallback instead. */
+      if (CLOUD.gate !== 'offline') cloudShowGate('unconfigured');
       renderCloudAccount();
       renderLeaderboard();
       return;
@@ -9523,6 +9881,8 @@ function setupEventListeners() {
     else if (action === 'activate-surge') activateSurge();
     else if (action === 'claim-pass-reward') claimMonthlyPassReward(actionButton.dataset.level);
     else if (action === 'claim-pass-rewards') claimAllMonthlyPassRewards();
+    else if (action === 'open-loot-cache') openLootCache(actionButton.dataset.cacheId, actionButton);
+    else if (action === 'select-avatar') selectAvatar(actionButton.dataset.avatar);
     else if (action === 'monthly-passes') showMonthlyPassList();
     else if (action === 'toggle-quest') toggleQuest(actionButton.dataset.questId, actionButton);
     else if (action === 'focus-quest') openTaskFocus(actionButton.dataset.questId);
@@ -9742,6 +10102,10 @@ function init() {
   if (deadlineInput) deadlineInput.min = todayKey();
   setupEventListeners();
   setupMicroInteractions();
+  registerOfflineShell();
+  window.addEventListener('online', () => {
+    if (!LOCAL_MODE && CLOUD.gate === 'offline') cloudRetryGate();
+  });
   if (LOCAL_MODE) startLocalMode({ announce: false });
   else cloudBoot();
   setInterval(() => {

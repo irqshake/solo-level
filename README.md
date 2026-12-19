@@ -52,6 +52,7 @@ In **Settings → Account & sync**, cloud users can use **Sync now** or sign out
 - Focus sessions stay in the log for the day they were logged, then their details are cleared at the day rollover. Earned XP and daily focus totals stay, so goals, streaks, and progress charts keep their history.
 - The top 3 hunters each month earn permanent **Champion**, **Silver**, or **Bronze** titles.
 - A connection is required in cloud mode. Local mode keeps progress in this browser only, and clearing browser data erases it.
+- If there is no connection, the app still opens from its offline cache and offers **Continue in local mode** on the offline screen. Progress saved that way stays in this browser and does not sync to the cloud.
 - Signing in with Google from local mode switches to your cloud ledger. Local progress stays saved in this browser and returns if you choose local mode again.
 - While the focus timer runs, allow notifications to see the countdown on your phone. The screen stays awake where supported.
 - Choose **Dark** or **Light** mode and an accent theme (or custom hex color) in Settings → Appearance. Your choices stay with this browser.
