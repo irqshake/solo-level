@@ -2359,6 +2359,7 @@ p{line-height:1.5}
 .achievement-group.tone-green{--ach:52,211,153;--ach-solid:#34D399}
 .achievement-group.tone-white{--ach:228,228,231;--ach-solid:#E4E4E7}
 .achievement-group.tone-amber{--ach:245,158,11;--ach-solid:#F59E0B}
+.achievement-group.tone-violet{--ach:167,139,250;--ach-solid:#A78BFA}
 .achievement-group .achievement-group-head span{color:var(--ach-solid)}
 .achievement-group .achievement-group-head::after{background:linear-gradient(90deg,rgba(var(--ach),.32),var(--line-soft))}
 .achievement-group .achievement-group-head em{color:rgba(var(--ach),.7)}
@@ -2587,20 +2588,6 @@ p{line-height:1.5}
 .quest-row.is-crit:not(.completed){background:linear-gradient(90deg,rgba(245,158,11,.07),transparent 72%)}
 .quest-xp.is-crit{color:var(--amber)}
 
-.loot-shelf{margin:14px 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.015)}
-.loot-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.loot-shelf-head span{font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2)}
-.loot-shelf-head em{font-style:normal;font-family:var(--mono);font-size:9px;color:var(--muted-2)}
-.loot-shelf-list{display:flex;flex-wrap:wrap;gap:6px}
-.loot-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--text-dim);font-size:11px;line-height:1.4}
-.loot-chip .ico{width:11px;height:11px;color:var(--brass)}
-.loot-chip b{font-weight:600;font-size:11px}
-.loot-chip.is-title{border-color:rgba(var(--accent-rgb),.36);background:rgba(var(--accent-rgb),.07);color:var(--text)}
-.loot-chip.is-title .ico{color:var(--amber)}
-.loot-chip.is-relic{border-color:rgba(245,158,11,.42);background:rgba(245,158,11,.08);color:var(--text);box-shadow:0 0 16px rgba(245,158,11,.08)}
-.loot-chip.is-relic .ico{color:var(--amber)}
-.loot-shelf-empty{font-size:11.5px;color:var(--muted);line-height:1.5}
-
 /* ---- avatar selector ---- */
 .avatar-card{position:relative;overflow:hidden;margin-top:16px;padding:26px}
 .avatar-card::before{content:"";position:absolute;left:-12%;top:-120px;width:420px;height:260px;background:radial-gradient(ellipse,rgba(var(--accent-rgb),.12),transparent 68%);pointer-events:none}
@@ -2696,7 +2683,6 @@ p{line-height:1.5}
 .vault-cache-copy strong{font-size:12.5px;font-weight:600;color:var(--text)}
 .vault-cache-copy span{font-size:10.5px;color:var(--muted);line-height:1.4}
 .vault-cache .btn{flex:none}
-.vault-card .loot-shelf{margin:18px 0 0}
 @media (max-width:680px){
   .vault-card{padding:18px}
   .vault-head{flex-direction:column;gap:12px}
@@ -3246,8 +3232,6 @@ p{line-height:1.5}
 :root[data-mode="light"] .mobile-link:active{background:rgba(24,24,27,.05)}
 :root[data-mode="light"] .quest-row:hover{background:rgba(24,24,27,.035)}
 :root[data-mode="light"] .cloud-signin,
-:root[data-mode="light"] .loot-shelf,
-:root[data-mode="light"] .loot-chip,
 :root[data-mode="light"] .vault-cache,
 :root[data-mode="light"] .avatar-option,
 :root[data-mode="light"] .avatar-current,
@@ -3320,6 +3304,7 @@ p{line-height:1.5}
 :root[data-mode="light"] .achievement-group.tone-green{--ach-solid:#047857}
 :root[data-mode="light"] .achievement-group.tone-white{--ach:113,113,122;--ach-solid:#3F3F46}
 :root[data-mode="light"] .achievement-group.tone-amber{--ach-solid:#B45309}
+:root[data-mode="light"] .achievement-group.tone-violet{--ach-solid:#6D28D9}
 :root[data-mode="light"] .achievement-group .achievement-group-head em{color:var(--muted)}
 :root[data-mode="light"] .achievement-group .achievement:not(.earned) .achievement-icon{color:var(--ach-solid);opacity:.75}
 :root[data-mode="light"] .rank-f{--rank:#71717A;--rank-soft:rgba(113,113,122,.1);--rank-edge:rgba(113,113,122,.3)}
@@ -3663,7 +3648,7 @@ p{line-height:1.5}
           <div>
             <span class="eyebrow">Hunter record</span>
             <h2>Profile</h2>
-            <p>Trophies, titles, and the vault of rare drops collected along the way.</p>
+            <p>Trophies, titles, relics, and the loot caches collected along the way.</p>
           </div>
         </div>
         <div class="card avatar-card" id="avatarCard">
@@ -3699,12 +3684,11 @@ p{line-height:1.5}
             <div>
               <span class="eyebrow">Lootboxes</span>
               <h3>Vault</h3>
-              <p>Loot caches earned from the monthly pass wait here. Open one whenever you are ready to reveal what dropped.</p>
+              <p>Loot caches earned from the monthly pass wait here. Open one whenever you are ready to reveal its drop: XP, a rare title, or a loot avatar.</p>
             </div>
             <span class="vault-count" id="vaultCacheCount"></span>
           </div>
           <div class="vault-caches" id="vaultCaches"></div>
-          <div class="loot-shelf" id="lootShelf"></div>
         </div>
       </section>
       <section class="view" id="view-events" data-view-panel="events">
@@ -4076,18 +4060,6 @@ const LOOT_TITLES = [
   { key: 'gilded-fang', label: 'Gilded Fang', icon: 'target' },
   { key: 'timekeeper', label: 'Timekeeper of Ash', icon: 'hourglass' },
   { key: 'vale-whisper', label: 'Whisper of the Vale', icon: 'eye' }
-];
-const LOOT_BADGES = [
-  { key: 'wyrmscale-sigil', label: 'Wyrmscale Sigil', icon: 'shield' },
-  { key: 'molten-crest', label: 'Molten Crest', icon: 'flame' },
-  { key: 'thunder-mark', label: 'Thunder Mark', icon: 'bolt' },
-  { key: 'oracle-eye', label: 'Oracle’s Eye', icon: 'eye' },
-  { key: 'titan-seal', label: 'Titan’s Seal', icon: 'target' },
-  { key: 'chrono-ward', label: 'Chrono Ward', icon: 'hourglass' },
-  { key: 'ember-sigil', label: 'Ember Sigil', icon: 'spark' },
-  { key: 'runeblade', label: 'Runeblade', icon: 'edit' },
-  { key: 'banner-ash', label: 'Banner of Ash', icon: 'flag' },
-  { key: 'long-watch', label: 'The Long Watch', icon: 'clock' }
 ];
 /* Profile avatars. Starter crests are always available, achievement ones
    unlock from lifetime stats, and loot ones only drop from loot caches.
@@ -4539,7 +4511,7 @@ function normalizeState(raw) {
     .sort((a, b) => a[0].localeCompare(b[0]))
     .slice(-FREEZE_WEEKS_KEPT)
     .map(([week, entry]) => [weekStartKey(week), { date: entry.date, covered: validDateKey(entry.covered) ? entry.covered : null }]));
-  const lootType = (value) => (value === 'badge' || value === 'title' || value === 'relic' ? value : null);
+  const lootType = (value) => (value === 'title' || value === 'relic' ? value : null);
   next.meta.loot = Array.isArray(next.meta.loot)
     ? next.meta.loot.filter((entry) => entry && typeof entry === 'object' && lootType(entry.type) && entry.key)
       .slice(-60)
@@ -4597,7 +4569,7 @@ function normalizeState(raw) {
     : [];
   const mysterySource = next.meta.mysteryWeeks && typeof next.meta.mysteryWeeks === 'object' ? next.meta.mysteryWeeks : {};
   next.meta.mysteryWeeks = Object.fromEntries(Object.entries(mysterySource)
-    .filter(([week, entry]) => validDateKey(week) && entry && typeof entry === 'object' && ['xp', 'badge', 'title', 'relic', 'surge'].includes(entry.type) && validDateKey(entry.at))
+    .filter(([week, entry]) => validDateKey(week) && entry && typeof entry === 'object' && ['xp', 'title', 'relic', 'surge'].includes(entry.type) && validDateKey(entry.at))
     .sort((a, b) => a[0].localeCompare(b[0])).slice(-MYSTERY_WEEKS_KEPT)
     .map(([week, entry]) => [weekStartKey(week), {
       type: entry.type, key: String(entry.key || '').slice(0, 60), label: String(entry.label || '').slice(0, 60),
@@ -5765,7 +5737,7 @@ function monthlyTrackReward(level) {
     return { tier, type: 'freeze', amount: def.amount, icon: 'shield', label: `Freeze ×${def.amount}`, detail: plural(def.amount, 'streak freeze') };
   }
   if (def.type === 'loot') {
-    return { tier, type: 'loot', amount: 1, icon: 'spark', label: 'Loot cache', detail: 'a rare badge or title' };
+    return { tier, type: 'loot', amount: 1, icon: 'spark', label: 'Loot cache', detail: 'a rare title or loot avatar' };
   }
   return { tier, type: 'mastery', amount: 1, icon: 'lock', label: 'Mastery', detail: `mastery seal · ${plural(def.boosts, 'Surge charge')} · ${plural(def.freezes, 'streak freeze')}`, boosts: def.boosts, freezes: def.freezes };
 }
@@ -6004,7 +5976,7 @@ function randomLoot(kind = 'quest') {
   const roll = Math.random();
   const want = mystery
     ? (roll < 0.72 ? 'xp' : surgeReady ? 'surge' : 'xp')
-    : (roll < 0.5 ? 'xp' : roll < 0.72 ? 'badge' : roll < 0.9 ? 'title' : 'avatar');
+    : (roll < 0.55 ? 'xp' : roll < 0.82 ? 'title' : 'avatar');
   if (want === 'surge') {
     return { type: 'surge', key: 'surge', label: 'Surge charge', surge: 1, xp: 0, icon: 'bolt' };
   }
@@ -6022,15 +5994,15 @@ function randomLoot(kind = 'quest') {
     const xp = mystery ? 60 + Math.floor(Math.random() * 91) : 20 + Math.floor(Math.random() * 41);
     return { type: 'xp', key: 'xp', label: `${xp} XP`, xp, icon: 'bolt' };
   }
-  const pool = want === 'badge' ? LOOT_BADGES : LOOT_TITLES;
-  const owned = ownedLootKeys(want);
+  const pool = LOOT_TITLES;
+  const owned = ownedLootKeys('title');
   const options = pool.filter((item) => !owned.has(item.key));
   if (!options.length) {
     const xp = mystery ? 80 + Math.floor(Math.random() * 71) : 25 + Math.floor(Math.random() * 36);
     return { type: 'xp', key: 'xp', label: `${xp} XP`, xp, icon: 'bolt' };
   }
   const pick = options[Math.floor(Math.random() * options.length)];
-  return { type: want, key: pick.key, label: pick.label, icon: pick.icon, xp: 0 };
+  return { type: 'title', key: pick.key, label: pick.label, icon: pick.icon, xp: 0 };
 }
 function unlockAvatar(key) {
   const avatar = AVATARS.find((item) => item.key === key);
@@ -6060,7 +6032,7 @@ function dropLoot(kind = 'quest', sourceEl = null) {
     showToast('New avatar unlocked', `“${reward.label}” dropped. Equip it from Profile → Avatar.`, 'levelup', 5600, reward.icon);
   } else {
     addLootToVault(reward, kind);
-    showToast(reward.type === 'title' ? 'Rare title dropped' : 'Rare badge dropped', `“${reward.label}” joined your vault.`, 'levelup', 5200, reward.icon);
+    showToast('Rare title dropped', `“${reward.label}” joined your Trophy hall.`, 'levelup', 5200, reward.icon);
   }
   return reward;
 }
@@ -6229,13 +6201,13 @@ function revealMysteryReward() {
   saveState();
   renderAll();
   if (reward.type === 'relic') {
-    showToast('Cache relic unlocked', `“${reward.label}” now sits in your achievements. It cannot drop anywhere else.`, 'levelup', 7000, reward.icon || 'spark');
+    showToast('Cache relic unlocked', `“${reward.label}” now sits in your Trophy hall. It cannot drop anywhere else.`, 'levelup', 7000, reward.icon || 'spark');
   } else if (reward.type === 'xp') {
     showToast('Mystery cache opened', `The cache held +${reward.awarded} XP.`, 'levelup', 6000, 'spark');
   } else if (reward.type === 'surge') {
     showToast('Mystery cache opened', 'The cache held a Surge charge. Activate it from the Monthly Pass card to double positive XP for a day.', 'levelup', 6400, 'bolt');
   } else {
-    showToast('Mystery cache opened', `The cache held a rare badge: “${reward.label}”.`, 'levelup', 6000, reward.icon || 'spark');
+    showToast('Mystery cache opened', `The cache held a rare title: “${reward.label}”.`, 'levelup', 6000, reward.icon || 'spark');
   }
 }
 function renderMonthlyCard() {
@@ -6350,7 +6322,7 @@ function renderMysteryCard() {
   if (reward) { stateLabel = 'Opened'; orb = reward.icon || 'spark'; }
   else if (info.eligible) { stateLabel = 'Ready'; orb = 'spark'; }
   const rewardTag = reward && reward.type !== 'xp'
-    ? (reward.type === 'relic' ? 'Cache relic' : reward.type === 'surge' ? 'Pass benefit' : reward.type === 'title' ? 'Rare title' : 'Rare badge')
+    ? (reward.type === 'relic' ? 'Cache relic' : reward.type === 'surge' ? 'Pass benefit' : reward.type === 'title' ? 'Rare title' : '')
     : '';
   const rewardHTML = reward
     ? `<div class="mystery-reward">${icon(reward.icon || 'spark')}<span>${esc(reward.label)}</span>${rewardTag ? `<small>${rewardTag}</small>` : ''}</div>`
@@ -6358,7 +6330,7 @@ function renderMysteryCard() {
   const copy = reward
     ? (reward.type === 'surge'
       ? 'Revealed this week. The Surge charge is waiting on the Monthly Pass card. Activate it to double positive XP for a day.'
-      : 'Revealed this week. The vault keeps every drop.')
+      : 'Revealed this week. The Trophy hall keeps every find.')
     : info.eligible
       ? 'Five days counted. The cache is unlocked and waiting. It can hide a cache-exclusive relic, a Surge charge, or a burst of XP.'
       : `Count ${plural(Math.max(0, info.required - info.logged), 'more day')} this week to unlock the cache. A day counts once you log 20 minutes of focus.`;
@@ -6482,7 +6454,6 @@ function renderVault() {
       }).join('');
     }
   }
-  renderLootShelf();
 }
 function openLootCache(cacheId, sourceEl = null) {
   const caches = Array.isArray(state.meta.lootCaches) ? state.meta.lootCaches : [];
@@ -6506,21 +6477,9 @@ function openLootCache(cacheId, sourceEl = null) {
     addLootToVault(reward, 'quest');
     saveState();
     renderAll();
-    showToast(reward.type === 'title' ? 'Rare title found' : 'Rare badge found', `“${reward.label}” joined your vault.`, 'levelup', 5200, reward.icon);
+    showToast('Rare title found', `“${reward.label}” joined your Trophy hall.`, 'levelup', 5200, reward.icon);
   }
   return true;
-}
-function renderLootShelf() {
-  const el = $('#lootShelf');
-  if (!el) return;
-  const loot = state.meta.loot.slice().reverse();
-  const badges = loot.filter((entry) => entry.type === 'badge').length;
-  const titles = loot.filter((entry) => entry.type === 'title').length;
-  const relics = loot.filter((entry) => entry.type === 'relic').length;
-  const typeLabel = (type) => (type === 'title' ? 'Rare title' : type === 'relic' ? 'Cache relic' : 'Rare badge');
-  const chips = loot.map((entry) => `<span class="loot-chip is-${entry.type}" title="${typeLabel(entry.type)}${entry.at ? ` · dropped ${esc(formatDate(entry.at))}` : ''}${entry.source === 'mystery' ? ' · weekly cache' : ''}">${icon(entry.icon || 'spark')}<b>${esc(entry.label)}</b></span>`).join('');
-  el.innerHTML = `<div class="loot-shelf-head"><span>Collected</span><em>${plural(badges, 'badge')} · ${plural(titles, 'title')} · ${plural(relics, 'relic')}</em></div>
-    <div class="loot-shelf-list">${chips || '<span class="loot-shelf-empty">Cleared tasks and opened loot caches can drop rare badges and cosmetic titles. The weekly cache can drop exclusive relics.</span>'}</div>`;
 }
 function checkDailyBonus({ announce = true } = {}) {
   const key = todayKey();
@@ -7807,6 +7766,10 @@ function achievementStats() {
     const metrics = dayMetrics(date);
     if (metrics.total > 0 && metrics.allDone && metrics.hoursMet) flawlessDays += 1;
   });
+  const lootTitleKeys = new Set((Array.isArray(state.meta.loot) ? state.meta.loot : [])
+    .filter((entry) => entry && entry.type === 'title')
+    .map((entry) => entry.key));
+  const honors = stateMonthlyHonors();
   const tally = (value, singular, plural) => `${value} ${value === 1 ? singular : plural}`;
   const groups = [
     {
@@ -7861,7 +7824,21 @@ function achievementStats() {
       ]
     },
     {
-      label: 'Mystery Cache',
+      label: 'Loot cache drops',
+      tone: 'violet',
+      items: LOOT_TITLES.map((title) => ({
+        icon: title.icon,
+        title: title.label,
+        detail: 'A rare title found in a loot cache drop',
+        value: lootTitleKeys.has(title.key) ? 1 : 0,
+        target: 1,
+        format: (value) => (value >= 1 ? 'Collected' : 'Not found'),
+        progressLabel: (value) => (value >= 1 ? 'Collected' : 'Not found'),
+        targetLabel: () => 'Loot cache'
+      }))
+    },
+    {
+      label: 'Relics',
       tone: 'amber',
       cache: true,
       items: MYSTERY_RELICS.map((relic) => ({
@@ -7870,10 +7847,36 @@ function achievementStats() {
         detail: relic.detail,
         value: relics.has(relic.key) ? 1 : 0,
         target: 1,
-        format: (value) => (value >= 1 ? 'In vault' : 'Sealed'),
-        progressLabel: (value) => (value >= 1 ? 'In vault' : 'Sealed'),
+        format: (value) => (value >= 1 ? 'Collected' : 'Sealed'),
+        progressLabel: (value) => (value >= 1 ? 'Collected' : 'Sealed'),
         targetLabel: () => 'Mystery cache'
       }))
+    },
+    {
+      key: 'honors',
+      label: 'Monthly leaderboard titles',
+      tone: 'white',
+      items: honors.length
+        ? honors.slice().reverse().map((honor) => ({
+            icon: honor.icon,
+            title: honor.title,
+            detail: `Finished ${honor.rank} on the ${monthLabel(honor.month)} monthly leaderboard`,
+            value: 1,
+            target: 1,
+            format: () => 'Earned',
+            progressLabel: () => 'Earned',
+            targetLabel: () => 'Top 3 monthly'
+          }))
+        : [{
+            icon: 'trophy',
+            title: 'Monthly leaderboard title',
+            detail: 'Finish in the top 3 of a monthly leaderboard to earn a permanent title here.',
+            value: 0,
+            target: 1,
+            format: () => 'Not yet earned',
+            progressLabel: () => 'Locked',
+            targetLabel: () => 'Top 3 monthly'
+          }]
     }
   ];
   const allItems = groups.flatMap((group) => group.items);
@@ -8808,6 +8811,7 @@ function friendlyCloudError(err) {
 function publicAchievementSummary() {
   const summary = achievementStats();
   const items = summary.groups
+    .filter((group) => group.key !== 'honors')
     .flatMap((group) => group.items)
     .filter((item) => item.value >= item.target)
     .map((item) => ({ title: String(item.title || '').slice(0, 48), icon: String(item.icon || 'spark').slice(0, 24) }))
